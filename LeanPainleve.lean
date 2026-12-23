@@ -3,3 +3,4 @@ import LeanPainleve.Defs
 import LeanPainleve.Threshold
 import LeanPainleve.Inconsistency
 import LeanPainleve.Classification
+import LeanPainleve.UniformRod

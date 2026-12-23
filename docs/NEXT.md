@@ -7,8 +7,7 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
-**Phase 6 — write-up.** Outline of the preprint `paper/main.tex` (see `docs/PLAN.md`). Decide first
-whether to generalise the rod to a body with radius of gyration `r`.
+**Phase 6 — write-up.** Outline of the preprint `paper/main.tex` (see `docs/PLAN.md`).
 
 ## Done
 
@@ -18,3 +17,4 @@ whether to generalise the rod to a body with radius of gyration `r`.
 - Phase 3 — `LeanPainleve/Inconsistency.lean`.
 - Phase 4 — `LeanPainleve/Classification.lean`, `Audit.lean`.
 - Phase 5 — `numerics/`, `tests/`, `figures/`.
+- Generalisation to radius of gyration `r`; the rod is now `LeanPainleve/UniformRod.lean`.

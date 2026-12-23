@@ -17,13 +17,22 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-23 — Claude Code — general body
+- **Did:** with Berkay's approval, changed `Defs.lean` from the uniform rod to a body with radius of gyration `r` (inertia `m r²`); minimum of the threshold is now `μMin r l = 2 r √(r² + ℓ²) / ℓ²`. The rod theorems are kept as the case `r = ℓ/√3`. Statements reviewed by GPT-6.3 Astra.
+- **Files:** `LeanPainleve/`, `Audit.lean`, `numerics/painleve.py`, `tests/`, `README.md`, `docs/`
+- **Result:** `make check` ok, `make numerics` ok (10 tests, three values of `r`), figure unchanged
+- **Fixed:** `leanchecker LeanPainleve` loaded Mathlib once per module, all at once, and exhausted the memory (it froze the PC and stalled CI). `make checker` and CI now check one module per process, two at a time.
+- **Commit:** see `git log`; Phases 0–5 pushed
+- **Next:** Phase 6 — preprint outline
+- **Open questions:** none
+
 ## 2026-12-23 — Claude Code — Phases 4–5
 - **Did:** counted the solutions in all nine cases; numerical solver on the raw equations, compared with the Lean statements on 200,000 random states; figure of the regions. Phases renumbered with Berkay's permission (classification is new, write-up is now Phase 6).
 - **Files:** `LeanPainleve/Classification.lean`, `Audit.lean`, `numerics/`, `tests/`, `figures/`, `Makefile`, `README.md`, `docs/`
 - **Result:** `make check` ok, `make numerics` ok (4 tests)
-- **Commit:** see `git log`; Phases 0–3 pushed, Phases 4–5 not yet
+- **Commit:** see `git log`; pushed
 - **Next:** Phase 6 — preprint outline
-- **Open questions:** generalise to a body with radius of gyration `r`?
+- **Open questions:** none
 
 ## 2026-12-23 — Claude Code — Phases 0–3, audit
 - **Did:** Phase 0–3 theorems and `Audit.lean`. Berkay signed off on the equations and chose the complementarity form (`N ≥ 0`, `aₙ ≥ 0`, `N * aₙ = 0`) for "consistent solution". GPT-6.3 Astra derived the equations blind (agrees) and reviewed the statements (no blocker, minor remarks applied).

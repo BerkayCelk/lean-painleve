@@ -13,23 +13,27 @@ after every commit.
 
 - `SlidingDynamics`: Newton–Euler equations and `F = μ * N` of `docs/DERIVATION.md`
 - `SlidingContact`: adds `N ≥ 0`, `aₙ ≥ 0`, `N * aₙ = 0`
-- `HasConsistentSolution m l g μ θ ω`: some `(a, aₙ, α, N, F)` satisfies `SlidingContact`
+- body with radius of gyration `r`, distance `ℓ` from the contact to the centre of mass
+- `HasConsistentSolution m r l g μ θ ω`: some `(a, aₙ, α, N, F)` satisfies `SlidingContact`
 
 ## Phase 2 — threshold (`LeanPainleve/Threshold.lean`) — done
 
-- `μP θ := (1/3 + cos²θ) / (sin θ cos θ)`; `μP_eq_tan`: equals `(tan²θ + 4) / (3 tan θ)`
-- `four_thirds_le_μP`, `μP_eq_four_thirds_iff` (equality iff `tan θ = 2`), `μP_arctan_two`
+- `μP r l θ := (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)`; `μP_eq_tan`: form in `tan θ`
+- `μMin r l := 2 r √(r² + ℓ²) / ℓ²`; `μMin_le_μP`, `μP_eq_μMin_iff` (iff `tan θ = √(r² + ℓ²) / r`)
 
 ## Phase 3 — main theorem (`LeanPainleve/Inconsistency.lean`) — done
 
-- `painleve_paradox`: `ℓ sin θ ω² < g` and `μ > μP θ` → no consistent solution
-- `hasConsistentSolution_iff`: under the same condition on `ω`, a solution exists iff `μ < μP θ`
-- `exists_paradox_iff`: for `ω = 0` some acute angle has no solution iff `4/3 ≤ μ`
-- `normal_force_arctan_two`: numeric check `N = −3.125 mg`
+- `painleve_paradox`: `ℓ sin θ ω² < g` and `μ > μP r l θ` → no consistent solution
+- `hasConsistentSolution_iff`: under the same condition on `ω`, a solution exists iff `μ < μP r l θ`
+- `exists_paradox_iff`: for `ω = 0` some acute angle has no solution iff `μMin r l ≤ μ`
+
+`LeanPainleve/UniformRod.lean`: the case `r = ℓ/√3` — `four_thirds_le_μP`,
+`μP_eq_four_thirds_iff` (iff `tan θ = 2`), `rod_paradox`, `exists_rod_paradox_iff`,
+`normal_force_arctan_two` (numeric check `N = −3.125 mg`).
 
 ## Phase 4 — classification (`LeanPainleve/Classification.lean`) — done
 
-Solutions are counted by `normalForces m l g μ θ ω : Set ℝ`; `SlidingDynamics.unique_of_normal` shows
+Solutions are counted by `normalForces m r l g μ θ ω : Set ℝ`; `SlidingDynamics.unique_of_normal` shows
 that `N` determines the rest of the solution.
 
 | | `μ < μP θ` | `μ = μP θ` | `μ > μP θ` |
@@ -49,7 +53,6 @@ that `N` determines the rest of the solution.
 
 - arXiv preprint (`paper/main.tex`, tectonic)
 - 2-minute explainer video; CV line.
-- Optional: general body with radius of gyration `r` (needs a change in `Defs.lean`).
 
 ## Acceptance
 
