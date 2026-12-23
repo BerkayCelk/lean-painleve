@@ -1,0 +1,5 @@
+theorem reachesThreshold_iff (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) :
+    ReachesThreshold m r l g μ ↔ μCrit r l < μ
+
+theorem rod_reachesThreshold_iff (hm : 0 < m) (hl : 0 < l) (hg : 0 < g) :
+    ReachesThreshold m (rodRadius l) l g μ ↔ 8 / (3 * √3) < μ

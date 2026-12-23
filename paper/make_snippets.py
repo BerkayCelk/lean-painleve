@@ -1,17 +1,22 @@
-"""Copy the Lean statements quoted in the paper from the sources, without proofs and docstrings."""
+"""Copy the Lean statements quoted in the papers from the sources, without proofs and docstrings."""
 
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "paper" / "snippets"
 SNIPPETS = {
-    "defs": ("Defs", ["structure SlidingDynamics", "structure SlidingContact", "def HasConsistentSolution"]),
-    "threshold": ("Threshold", ["noncomputable def μP", "noncomputable def μMin", "theorem μP_eq_μMin_iff"]),
-    "paradox": ("Inconsistency", ["theorem painleve_paradox", "theorem hasConsistentSolution_iff",
-                                  "theorem exists_paradox_iff"]),
-    "count": ("Classification", ["def normalForces", "theorem SlidingDynamics.unique_of_normal",
-                                 "theorem ncard_normalForces_of_fast_of_gt"]),
+    "paper/defs": ("Defs", ["structure SlidingDynamics", "structure SlidingContact", "def HasConsistentSolution"]),
+    "paper/threshold": ("Threshold", ["noncomputable def μP", "noncomputable def μMin", "theorem μP_eq_μMin_iff"]),
+    "paper/paradox": ("Inconsistency", ["theorem painleve_paradox", "theorem hasConsistentSolution_iff",
+                                        "theorem exists_paradox_iff"]),
+    "paper/count": ("Classification", ["def normalForces", "theorem SlidingDynamics.unique_of_normal",
+                                       "theorem ncard_normalForces_of_fast_of_gt"]),
+    "paper2/motion": ("Motion", ["structure SlidingMotion"]),
+    "paper2/reaches": ("Motion", ["def ReachesThreshold", "def ForceDiverges"]),
+    "paper2/crit": ("Critical", ["noncomputable def μCrit"]),
+    "paper2/reach": ("Reachable", ["theorem reachesThreshold_iff", "theorem rod_reachesThreshold_iff"]),
+    "paper2/force": ("Force", ["theorem forceDiverges_iff"]),
+    "paper2/bounded": ("Bounded", ["theorem SlidingMotion.force_bounded"]),
 }
 
 
@@ -26,11 +31,13 @@ def declaration(source, head):
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
     for name, (module, heads) in SNIPPETS.items():
         source = (ROOT / "LeanPainleve" / f"{module}.lean").read_text()
         text = "\n\n".join(declaration(source, h) for h in heads)
-        (OUT / f"{name}.txt").write_text(text + "\n")
+        folder, stem = name.split("/")
+        out = ROOT / folder / "snippets"
+        out.mkdir(exist_ok=True)
+        (out / f"{stem}.txt").write_text(text + "\n")
 
 
 if __name__ == "__main__":

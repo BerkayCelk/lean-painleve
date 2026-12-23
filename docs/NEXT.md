@@ -11,6 +11,11 @@ Session protocol: see `AGENTS.md`.
 author and reads it (affiliation is set, no e-mail in the paper, ORCID to be added later); then tag a release, cite the tag in the paper, and submit to
 arXiv (cs.LO, cross-list physics.class-ph).
 
+**Phase 7 — second paper**, on the local branch `reachability` (not pushed). The Lean proofs are complete and
+`paper2/main.tex` is a full draft. Berkay has to approve the new definitions in `LeanPainleve/Motion.lean` and
+read the draft. Tag the release for the first paper from `main` before merging this branch: that paper
+describes the library without Phase 7.
+
 ## Done
 
 - Phase 0 — `LeanPainleve/Warmup.lean` (`detJ`, `detJ_zero_iff`).

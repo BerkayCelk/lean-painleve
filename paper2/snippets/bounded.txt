@@ -1,0 +1,3 @@
+theorem SlidingMotion.force_bounded (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m)
+    (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) (ht₀ : t₀ < T) (hμc : μ ≤ μCrit r l) :
+    ∃ M, ∀ᶠ t in 𝓝[<] T, N t ≤ M

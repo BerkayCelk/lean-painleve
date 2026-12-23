@@ -7,7 +7,15 @@
 - **Stewart (2000)**, *Rigid-body dynamics with friction and impact*, SIAM Review 42(1):3–39 —
   linear complementarity formulation; existence/uniqueness of the contact problem.
 - **Génot & Brogliato (1999)**, *New results on Painlevé paradoxes*, Eur. J. Mech. A 18(4):653–677,
-  doi:10.1016/S0997-7538(99)00144-8.
+  doi:10.1016/S0997-7538(99)00144-8 — read in full; critical value `8/(3√3)` of the uniform rod, proof by
+  linearization in rescaled time and the centre-manifold theorem.
+- **Kristiansen & Hogan (2018)**, *Le canard de Painlevé*, SIAM J. Appl. Dyn. Syst. 17(1):859–908,
+  doi:10.1137/17M1122256, arXiv:1703.07665 — Eq. (16): `μ_C = (2/√3) μ_min` for general bodies, stated there
+  as new. The general formula is therefore **not** ours.
+- **Or & Rimon (2012)**, *Investigation of Painlevé's paradox and dynamic jamming during mechanism sliding
+  motion*, Nonlinear Dyn. 67:1647–1668, doi:10.1007/s11071-011-0094-3 — read only through later citations.
+- **Nordmark, Várkonyi, Champneys (2018)**, *Dynamics beyond dynamic jam*, SIAM J. Appl. Dyn. Syst.
+  17:1267–1309, doi:10.1137/17M1141242, arXiv:1707.08343 — beyond the singular point, with compliance.
 - **Hogan & Kristiansen (2017)**, *On the regularization of impact without collision: the
   Painlevé paradox and compliance*, Proc. R. Soc. A 473:20160773.
 - **Cheesman, Hogan, Kristiansen (2022)**, *The geometry of the Painlevé paradox*, SIAM J. Appl.

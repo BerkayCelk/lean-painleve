@@ -55,6 +55,14 @@ that `N` determines the rest of the solution.
 - arXiv preprint (`paper/main.tex`, `make paper`) — draft complete
 - 2-minute explainer video; CV line.
 
+## Phase 7 — sliding motions in time (second paper) — Lean and draft done, branch `reachability`
+
+- `Critical.lean`: `μCrit r l = 2/√3 · μMin r l`; `Motion.lean`: `SlidingMotion`, `ReachesThreshold`, `ForceDiverges`
+- `Unreachable.lean`, `Analysis.lean`, `Reachable.lean`: `reachesThreshold_iff` (iff `μCrit r l < μ`)
+- `Force.lean`, `Bounded.lean`: `forceDiverges_iff`, `SlidingMotion.force_bounded`
+- `numerics/motion.py`, `numerics/run_orbits.py`, `tests/test_motion.py`: independent time integration
+- `paper2/main.tex`: preprint draft
+
 ## Acceptance
 
 - `lake build` passes, `grep -rn sorry` = 0, axioms ⊆ {propext, Classical.choice, Quot.sound}

@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₁}{\ensuremath{{}_1}}
+\newunicodechar{ₙ}{\ensuremath{{}_n}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm f}}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal N}}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\snippet}[1]{\VerbatimInput[fontsize=\fontsize{8}{10}\selectfont,xleftmargin=0.5em]{snippets/#1.txt}}
+\newcommand{\muP}{\mu_{\mathrm P}}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\muC}{\mu_{\mathrm C}}
+\newcommand{\ts}{\theta_*}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{Which sliding motions reach the Painlev\'e paradox?\\ A machine-checked proof of the critical friction coefficient}
+\author{Berkay \c{C}elik\\[2pt]
+  \small Department of Mechanical Engineering, Manisa Celal Bayar University, Manisa, T\"urkiye}
+\date{December 2026}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rod that slides on a rough floor can be in a state for which rigid-body mechanics with Coulomb friction
+has no solution. For a uniform rod such states exist when the friction coefficient $\mu$ is at least
+$4/3$. G\'enot and Brogliato showed in 1999 that a sliding motion can approach the singular configuration, where
+the equation for the contact force degenerates, only for larger friction, above $\muC=8/(3\sqrt3)\approx1.54$. We give a proof of this result that
+is checked by the Lean~4 proof assistant. It covers planar bodies with one fixed contact point and
+arbitrary radius of gyration, for which $\muC$ is $2/\sqrt3$ times the smallest friction coefficient of the
+paradox. We prove that a sliding motion can reach the Painlev\'e threshold if and only if $\mu>\muC$, that
+the contact force can tend to infinity if and only if $\mu>\muC$, and that otherwise it stays bounded up
+to the end of every finite time interval. Earlier proofs linearize a rescaled system near its singular point. Ours uses instead a differential
+equation for the contact force and elementary comparison arguments. All theorems depend only on the three
+standard axioms of Lean.
+\end{abstract}
+
+\section{Introduction}
+
+Let the lower end $P$ of a rigid body slide on a rough floor (Figure~\ref{fig:model}). For large friction
+coefficients $\mu$ there are states of the body in which no acceleration and no contact force satisfy
+Newton's laws, Coulomb's law and the condition that the floor can only push. This is the Painlev\'e
+paradox \cite{painleve1895,champneys2016}. For a uniform rod these inconsistent states exist when
+$\mu\ge4/3$.
+
+A state can exist on paper without ever being reached by a motion. G\'enot and Brogliato \cite{genot1999}
+asked how a rod that slides consistently can come to such a state. Their
+answer has a second critical value, $\muC=8/(3\sqrt3)$. It decides whether the rod can reach the singular
+configuration, in which the coefficient of the contact force in the equations of motion vanishes. For $4/3\le\mu<\muC$ this
+is impossible, and the contact force stays bounded. For $\mu>\muC$ some motions reach it, and the contact force can become infinite on the way.
+Kristiansen and Hogan \cite{kristiansen2018} determined $\muC$ for a large class of rigid bodies, and
+Or and Rimon \cite{or2012} studied the same phenomenon, called dynamic jamming, for a sliding mechanism.
+
+The proofs in \cite{genot1999,kristiansen2018} rescale time so that the singular configuration becomes an equilibrium, linearize there, and
+compare eigenvalues. We formalize the result in Lean~4 \cite{lean4} with its library Mathlib
+\cite{mathlib}, by a different and more elementary route. We contribute the following.
+\begin{itemize}
+\item A definition of sliding motion in time, built on the formalized contact conditions of our earlier
+  work \cite{celik2026} (Section~\ref{sec:model}).
+\item Machine-checked proofs that a sliding motion can reach the threshold, and that its contact force can
+  diverge, exactly when $\mu>\muC$, for every radius of gyration (Theorems~\ref{thm:reach}
+  and~\ref{thm:force}).
+\item A proof that needs no linearization and no centre manifold. Its core is the differential equation of
+  the contact force (Lemma~\ref{lem:force}).
+\end{itemize}
+
+The value of $\muC$ and the phenomenon itself are not new. New are the formal development and, as far as we
+know, the form of the proof. We searched arXiv, GitHub and the web in December 2026 and found no earlier
+formalization; such a search cannot exclude that one exists.
+
+Results marked (Lean) are proved in Lean; the proofs in the text are for the reader.
+Appendix~\ref{app:names} gives the name of each formal statement.
+
+\section{Model}\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},scale=1.05]
+  \fill[black!8] (-2.6,-0.25) rectangle (4.6,0);
+  \draw[thick] (-2.6,0) -- (4.6,0);
+  \draw[line width=4pt,black!30,line cap=round] (0,0) -- (50:4.4);
+  \draw[densely dashed] (0,0) -- (50:2.2);
+  \draw (0.9,0) arc (0:50:0.9);
+  \node at (25:1.2) {$\theta$};
+  \node[anchor=south east] at (50:1.35) {$\ell$};
+  \fill (50:2.2) circle (2pt);
+  \node[anchor=west] at ([xshift=4pt]50:2.2) {centre of mass};
+  \draw[->,thick] (50:2.2) -- ++(0,-0.95) node[right] {$mg$};
+  \draw[->,thick] (0,0) -- (0,1.5) node[left] {$N$};
+  \draw[->,thick] (0,0) -- (1.7,0) node[below=3pt] {$F=\mu N$};
+  \draw[->] (-0.5,0.3) -- (-1.7,0.3) node[midway,above] {sliding};
+  \fill (0,0) circle (2pt);
+  \node[anchor=north] at (0,-0.25) {$P$};
+\end{tikzpicture}
+\caption{The body, here a rod, with the forces that act on it. The point $P$ slides to the left, so
+friction acts to the right.}
+\label{fig:model}
+\end{figure}
+
+A planar rigid body of mass $m>0$ touches a horizontal floor at the point $P$, which is fixed in the body.
+The centre of mass has distance $\ell>0$ from $P$, and the line from $P$ to it makes the angle
+$\theta\in(0,\pi/2)$ with the floor. The moment of inertia about the centre of mass is $mr^2$, where $r>0$
+is the radius of gyration; a uniform rod of length $2\ell$ has $r=\ell/\sqrt3$. The gravitational
+acceleration is $g>0$. We write $\omega=\dot\theta$, and $v$ for the velocity of $P$ along the floor.
+
+We follow a motion during which $P$ stays on the floor and slides in the negative direction, $v<0$. The
+floor then exerts the normal force $N\ge0$ and the friction force $\mu N$ in the positive direction. The
+Newton--Euler equations are
+\begin{align}
+m\,(\dot v-\ell\omega^2\cos\theta-\ell\dot\omega\sin\theta)&=\mu N,\label{eq:x}\\
+m\,(\ell\dot\omega\cos\theta-\ell\omega^2\sin\theta)&=N-mg,\label{eq:y}\\
+mr^2\dot\omega&=\ell N(\mu\sin\theta-\cos\theta).\label{eq:moment}
+\end{align}
+
+A \emph{sliding motion} on a bounded time interval $(t_0,T)$, $t_0<T$, consists of functions $\theta,\omega,v,N$
+with $0<\theta<\pi/2$, $\dot\theta=\omega$, $v<0$ and $N\ge0$ that satisfy
+\eqref{eq:x}--\eqref{eq:moment} at every instant. Physically $\mu\ge0$, but the results below hold for every real $\mu$. In Lean:
+
+\snippet{motion}
+\snippet{reaches}
+
+The structure \lean{SlidingContact} contains the Newton--Euler equations, Coulomb's law and the contact
+conditions at one instant \cite{celik2026}; its argument \lean{0} says that $P$ has no normal acceleration.
+\lean{Ioo t₀ T} is the open interval, \lean{Tendsto} expresses convergence, \lean{𝓝[<] T} stands for times that
+approach $T$ from below, \lean{atTop} for $+\infty$, and \lean{∀ᶠ} for ``at all times close enough to $T$''. Nothing is assumed about the
+continuity of $N$ or about the motion at the time $T$.
+
+Let $q=\ell^2/r^2$ and
+\[
+b(\theta)=1+q\cos\theta\,(\cos\theta-\mu\sin\theta),\qquad
+\muP(\theta)=\frac{r^2+\ell^2\cos^2\theta}{\ell^2\sin\theta\cos\theta}.
+\]
+Eliminating $\dot\omega$ from \eqref{eq:y} and \eqref{eq:moment} gives
+\begin{equation}\label{eq:nb}
+\frac Nm\,b(\theta)=g-\ell\omega^2\sin\theta .
+\end{equation}
+The coefficient $b(\theta)$ is positive, zero or negative exactly when $\mu$ is below, at or above
+$\muP(\theta)$. The function $\muP$ is the \emph{Painlev\'e threshold}. If gravity presses $P$ onto the
+floor, that is $g>\ell\omega^2\sin\theta$, there is no consistent solution for $\mu\ge\muP(\theta)$
+\cite{celik2026}. The smallest value of the threshold is $\mumin=2r\sqrt{r^2+\ell^2}/\ell^2$.
+
+A motion \emph{reaches the threshold} if $\theta(t)\to\ts$ as $t\to T$ for some $\ts\in(0,\pi/2)$ with
+$\muP(\ts)=\mu$, that is, $b(\ts)=0$. Since $n=N/m\ge0$ is multiplied by $b$ in \eqref{eq:nb}, this is the
+configuration in which the force can become infinite.
+
+\section{Results}\label{sec:results}
+
+Let
+\[
+\muC=\frac2{\sqrt3}\,\mumin=\frac{4r\sqrt{r^2+\ell^2}}{\sqrt3\,\ell^2}.
+\]
+For the uniform rod $\mumin=4/3$ and $\muC=8/(3\sqrt3)$.
+
+\begin{theorem}[Lean]\label{thm:reach}
+Let $m,r,\ell,g>0$. Some sliding motion reaches the threshold if and only if $\mu>\muC$. Moreover, for
+$\mu\le\muC$ every sliding motion satisfies $\muP(\theta(t))\ne\mu$ at all times.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:force}
+Let $m,r,\ell,g>0$. Some sliding motion on a bounded time interval $(t_0,T)$ has $N(t)\to\infty$ as
+$t\to T$ if and only if $\mu>\muC$. For $\mu\le\muC$ the normal force of every sliding motion on
+$(t_0,T)$ is bounded near $T$.
+\end{theorem}
+
+\snippet{reach}
+\snippet{force}
+\snippet{bounded}
+
+Friction coefficients between $\mumin$ and $\muC$ therefore allow inconsistent states, but a sliding
+motion cannot arrive at them through the threshold. The interval is short: $\muC/\mumin=2/\sqrt3\approx1.15$ for
+every body. Figure~\ref{fig:orbits} shows a value of $\mu$ on each side of $\muC$.
+
+The inconsistent states with $\mu>\muP(\theta)$ have a second boundary, where $g=\ell\omega^2\sin\theta$ and $b<0$.
+Theorem~\ref{thm:reach} does not exclude it. A motion with $\omega<0$ can arrive there for every $\mu>\mumin$: at such a
+point $N=0$ and $\dot\omega=0$, so $g-\ell\omega^2\sin\theta$ has the derivative $-\ell\omega^3\cos\theta>0$ and was negative just
+before, with $N>0$. The contact force then tends to zero, not to infinity. This remark is not part of the formalization.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/orbits.pdf}
+\caption{Numerical sliding motions of the uniform rod, for which $\muC\approx1.54$. The vertical line is the
+smaller angle $\ts$ with $\muP(\ts)=\mu$. On the dashed curve $g=\ell\omega^2\sin\theta$, so the contact
+force vanishes, except at the marked point, where \eqref{eq:nb} reads $0=0$ and leaves the force open. The force of the blue motions vanishes
+before the threshold; orange motions come closer than $10^{-10}$ to the threshold angle with a positive force. In the left panel some blue motions end very close
+to the marked point.}
+\label{fig:orbits}
+\end{figure}
+
+\section{Proof}\label{sec:proof}
+
+We write $n=N/m$ and $C(\theta)=(\ell/r^2)(\mu\sin\theta-\cos\theta)$. By \eqref{eq:moment} and
+\eqref{eq:x},
+\begin{equation}\label{eq:rates}
+\dot\omega=C(\theta)\,n,\qquad \frac{d}{dt}(v-\ell\omega\sin\theta)=\mu n .
+\end{equation}
+The second equation says that friction pushes the centre of mass in the positive direction.
+
+\begin{lemma}[Lean]\label{lem:force}
+Where $b(\theta)\ne0$, the normal force is differentiable and
+\begin{equation}\label{eq:force}
+\dot n=-\frac{\omega}{b(\theta)}\bigl(\ell\omega^2\cos\theta+n\,E(\theta)\bigr)+\omega n\,X(\theta),
+\end{equation}
+where
+\[
+E(\theta)=\frac{3\sin^2\theta-(1+q)\cos^2\theta}{\sin\theta\cos\theta},\qquad
+X(\theta)=\frac{3\sin^2\theta-\cos^2\theta}{\sin\theta\cos\theta}.
+\]
+\end{lemma}
+\begin{proof}
+A prime denotes the derivative with respect to $\theta$. Differentiate $n=(g-\ell\omega^2\sin\theta)/b(\theta)$ and insert $\dot\omega=C(\theta)n$. The factor of
+$-\omega n/b$ is $2\ell C(\theta)\sin\theta+b'(\theta)$, which equals $E(\theta)-b(\theta)X(\theta)$.
+\end{proof}
+
+The friction coefficient has disappeared from $E$, whose sign changes at $\tan^2\theta=(1+q)/3$.
+
+\begin{lemma}[Lean]\label{lem:angle}
+If $\ts\in(0,\pi/2)$ and $\muP(\ts)=\mu\le\muC$, then $\tan^2\ts\ge(1+q)/3$. If $\mu>\muC$, then some $\ts\in(0,\pi/2)$ has
+$\muP(\ts)=\mu$ and $\tan^2\ts<(1+q)/3$.
+\end{lemma}
+\begin{proof}
+With $x=\tan\theta$, the equation $\muP(\theta)=\mu$ reads $x^2-\mu qx+(1+q)=0$. At $x_0=\sqrt{(1+q)/3}$ the left side is
+$4(1+q)/3-\mu qx_0$, which vanishes for $\mu=\muC$ and is negative for $\mu>\muC$. In the second case there is a root in
+$(0,x_0)$. For $\mu\le\muC$ a root satisfies $x^2+(1+q)\le\muC qx$, that is $(x-x_0)(x-3x_0)\le0$, hence
+$x\ge x_0$.
+\end{proof}
+
+\subsection{No motion reaches the threshold for \texorpdfstring{$\mu\le\muC$}{mu <= muC}}\label{sec:unreach}
+
+Suppose that $\theta(t)\to\ts$ with $b(\ts)=0$ and $\mu\le\muC$, and first that $\theta\ne\ts$ before $T$.
+Then the motion approaches $\ts$ from one side. Let $\delta=|\theta-\ts|$. All statements below hold for
+times close to $T$, and $c,c',M$ denote positive constants. Since $b(\ts)=0$, we have $C(\ts)>0$, so
+$\omega$ is nondecreasing by \eqref{eq:rates}. The motion moves towards $\ts$; therefore $\omega$ does
+not vanish, $\dot\delta=-|\omega|$, and $|b(\theta)|\le K\delta$ for some $K>0$.
+
+\emph{Case 1: $\omega/b>0$.} Here $\ell\omega^2\cos\theta\ge c$: if $\omega>0$ because $\omega$ is
+nondecreasing, and if $\omega<0$ because then $b<0$ and \eqref{eq:nb} gives $\ell\omega^2\sin\theta\ge g$.
+Lemma~\ref{lem:angle} and the factorization
+\[
+b(\theta)=\cos^2\theta\,(\tan\theta-\tan\ts)\Bigl(\tan\theta-\frac{1+q}{\tan\ts}\Bigr)
+\]
+show that $E/|b|\ge-M$. Indeed, if $E(\ts)>0$ the quotient is positive near $\ts$; this includes the double zero of $b$ at
+$\mu=\mumin$. If $E(\ts)=0$, then $\mu=\muC$ and $\ts$ is a simple zero of both $E$ and $b$. Since $X$ is bounded near $\ts$, \eqref{eq:force} gives, with a
+larger $M$,
+\[
+\frac{d}{dt}\bigl(n\,e^{M\delta}\bigr)\le-\frac{c\,|\omega|}{K\delta}=\frac cK\,\frac{d}{dt}\log\delta .
+\]
+The right side integrates to $-\infty$, so $n$ becomes negative, a contradiction.
+
+\emph{Case 2: $\omega/b<0$.} Let $D=g-\ell\omega^2\sin\theta=nb$. Its derivative is
+$-\omega\,(2\ell\dot\omega\sin\theta+\ell\omega^2\cos\theta)$, where the bracket is positive. So $\dot D$ has the sign of $-\omega$, which is the sign of $b$, and $D$
+has this sign or vanishes. Hence $|D|$ is strictly increasing, $|D|\ge c$ close to $T$, and $n\ge c/(K\delta)$. The velocity
+$\omega$ is bounded: if $\omega<0$ because it is nondecreasing, and if $\omega>0$ because $v<0$ and
+\eqref{eq:rates} bound $\ell\omega\sin\theta$ from above. Hence
+$\dot\omega=C(\theta)n\ge c'|\omega|/\delta=-c'\frac{d}{dt}\log\delta$, and $\omega$ is unbounded, a
+contradiction.
+
+It remains to exclude that $\theta(t_1)=\ts$ at some time $t_1<T$. At such a time \eqref{eq:nb} gives
+$\ell\omega^2\sin\theta=g$, so $\omega\ne0$ and $\theta\ne\ts$ shortly before $t_1$. The argument above, applied with $t_1$ in place of
+$T$, gives a contradiction. This proves one half of Theorem~\ref{thm:reach}, including $\mu=\muC$.
+
+\subsection{Some motions reach the threshold for \texorpdfstring{$\mu>\muC$}{mu > muC}}\label{sec:reach}
+
+Take $\ts$ with $E(\ts)<0$ from Lemma~\ref{lem:angle}. To the left of $\ts$ we have $b>0$, and
+$2\ell C\sin\theta+b'\le-k$ and $C\ge k$ near $\ts$ for some $k>0$. As a function of the angle, $u=\omega^2$ satisfies the linear equation
+\begin{equation}\label{eq:u}
+\frac{du}{d\theta}=2C(\theta)\,\frac{g-\ell u\sin\theta}{b(\theta)},
+\end{equation}
+which has a solution on an interval $(\theta_1,\ts)$ with $b>0$ for each initial value $u(\theta_0)$, $\theta_1<\theta_0<\ts$. We need a solution
+with positive force $n=(g-\ell u\sin\theta)/b$ up to $\ts$. Let $\kappa=2g/k^2$, with $k$ so small that also
+$\sin\theta\cos\theta\ge k$. The function $w=g-\ell u\sin\theta-\kappa b$ satisfies a linear differential
+inequality $w'\ge p\,w$ on $[\theta_0,\ts)$ with the continuous function $p=\cot\theta-2\ell C\sin\theta/b$, because the terms without $w$ add up to
+$-\kappa(2\ell C\sin\theta+b')-(g-\kappa b)\cot\theta\ge\kappa k-g/k>0$. Choose $\theta_0$ so close to $\ts$ that $\kappa b(\theta_0)<g$, and
+$u(\theta_0)>0$ with $w(\theta_0)=0$. Then $w\ge0$, that is $n\ge\kappa$, on $[\theta_0,\ts)$, and $u$ is
+nondecreasing and positive. Moreover $n'\ge g/(kb)$ there, and $b\le K(\ts-\theta)$; the integral of $1/(\ts-\theta)$ diverges, so $n\to\infty$.
+
+Finally $dt=d\theta/\sqrt u$ defines time as a function of the angle, with a finite value at $\ts$ since
+$u\ge u(\theta_0)$. Its inverse is $\theta(t)$. The integral of $n$ over time is finite, because $\dot\omega\ge kn$ and
+$\ell\omega^2\sin\theta\le g$ bounds $\omega$. A sufficiently negative initial velocity of $P$ therefore keeps $v<0$ up to the end. This
+completes Theorem~\ref{thm:reach} and gives one direction of Theorem~\ref{thm:force}.
+
+\subsection{Boundedness of the force}
+
+\begin{lemma}[Lean]\label{lem:limit}
+For every sliding motion on a bounded interval $(t_0,T)$, $\omega$ is bounded near $T$ and $\theta(t)$ has a
+limit as $t\to T$.
+\end{lemma}
+\begin{proof}
+If $C(\theta)<0$ then $b(\theta)\ge1$, so $n\le g$ by \eqref{eq:nb}. Hence $\dot\omega$ is bounded from below, and so is
+$\omega$. For $\mu\le0$ we have $C<0$, and $\omega$ does not increase. Let $\mu>0$, fix a time $s$ and let
+$A=|v(s)-\ell\omega(s)\sin\theta(s)|$. After $s$, \eqref{eq:rates} and $v<0$ give $\ell\omega\sin\theta\le A$. Where $\omega$ increases,
+$C(\theta)>0$, that is $\cos\theta<\mu\sin\theta$, so $\sin\theta>1/(1+\mu)$ and, if $\omega\ge0$, $\omega\le A(1+\mu)/\ell$. Hence $\omega$ cannot increase above
+this level and stays below $\max\{\omega(s),A(1+\mu)/\ell\}$. A bounded $\omega$ gives a limit of $\theta$.
+\end{proof}
+
+Let $\mu\le\muC$ and let $\ts\in[0,\pi/2]$ be the limit of $\theta$. Then $b(\ts)\ne0$: inside $(0,\pi/2)$ by
+Theorem~\ref{thm:reach}, and at the ends because $b(0)=1+q$ and $b(\pi/2)=1$. By \eqref{eq:nb}, $n$ is bounded
+near $T$. This proves Theorem~\ref{thm:force}.
+
+\section{Formalization}
+
+The proofs of this paper are in seven files of about 1700 lines, added to the library of
+\cite{celik2026}. \lean{Critical} contains the algebra of Lemma~\ref{lem:angle}, \lean{Motion} the definitions and
+\eqref{eq:nb}--\eqref{eq:rates}, \lean{Unreachable} Section~\ref{sec:unreach}, \lean{Reachable}
+Section~\ref{sec:reach}, and \lean{Force} and \lean{Bounded} Theorem~\ref{thm:force}. A further file, \lean{Analysis}, contains facts about
+functions on open intervals.
+
+\paragraph{Both sides at once.} In Section~\ref{sec:unreach} the motion may approach $\ts$ from below or from
+above, and $b$ may have either sign. A factor $\varepsilon=\pm1$ for the side reduces the four combinations to
+the two cases of the text, each of which is one lemma. The logarithm enters through a third: a nonnegative
+function cannot decrease as fast as $\log\delta$ when $\delta\to0$.
+
+\paragraph{Differential equations.} The construction in Section~\ref{sec:reach} needs no general existence theorem.
+A linear equation on an open interval is solved with two primitives, the comparison $w\ge0$ follows from
+the monotonicity of $w$ times an integrating factor, and the change from angle to time is an inverse function.
+
+\paragraph{What is checked.} The library contains no \lean{sorry}, Lean's marker for a missing proof. A
+script verifies that every theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}, and \lean{leanchecker} replays the compiled proofs in the kernel.
+
+\section{Numerical check}
+
+As a cross-check of the critical value, a Python program integrates $\theta$ and $\omega$ in time with a Runge--Kutta method. At every step it solves
+the original linear equations \eqref{eq:x}--\eqref{eq:moment} for the accelerations and forces; it uses neither \eqref{eq:force} nor $\muC$. The velocity $v$ does not
+influence $\theta$, $\omega$ and $N$, and the program does not integrate it; the condition $v<0$ is not tested.
+For three radii of gyration ($r=0.2\,\ell$, $r=\ell/\sqrt3$, $r=1.5\,\ell$) we started 300 random motions
+below the smaller threshold angle for each of the values $\mu/\muC=0.9$, $0.95$, $1.1$ and $1.3$. A motion counts as reaching the
+threshold if the computed force is still positive when the distance to this angle falls below $10^{-10}$. For the first two values no motion did, for the last two
+some motions did.
+
+The distance matters. For $\mu=0.95\,\muC$ and $r=0.2\,\ell$, 56 of our 300 motions come closer than $10^{-6}$ before
+the force vanishes, and a program that stops there would report that they reach the threshold.
+
+\section{Discussion}
+
+\paragraph{Relation to earlier proofs.} G\'enot and Brogliato \cite{genot1999} rescale time, linearize at the
+singular point and use the centre-manifold theorem. The quotient of the two eigenvalues decides which
+direction the motions follow. In our proof the sign of $E(\ts)$ plays this role. Their analysis gives more than ours: it describes how the motions enter the singular point and
+identifies one exceptional motion with a finite limit force. Kristiansen and Hogan \cite{kristiansen2018}, who found the general formula for
+$\muC$, and Nordmark, V\'arkonyi and Champneys \cite{nordmark2018} study what happens beyond the singular point when the contact is slightly compliant.
+
+\paragraph{Limitations.} We consider planar bodies whose contact point is fixed in the body; rolling curved surfaces
+are not covered. We do not classify how a sliding motion ends: the contact force may vanish, the sliding may stop, or the angle may leave
+$(0,\pi/2)$. We also do not treat what happens after the threshold is reached, nor impacts. Theorem~\ref{thm:reach} says that some motions reach
+the threshold for $\mu>\muC$, not which ones. The derivation of \eqref{eq:x}--\eqref{eq:moment} is part of the model and
+not proved in Lean.
+
+\section*{Use of AI}
+
+The author chose the problem and the scope and is responsible for the content. The Lean development, the
+proof, the numerical program and the draft of this paper were written with an AI system (Claude Opus~5.6,
+Anthropic). A second system (GPT-6.3 Astra, OpenAI) was used to check the formal statements and the draft.
+
+\section*{Code}
+
+The library, the numerical program and the source of this paper are in the repository
+\url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1 and Mathlib
+4.37.1. The command \texttt{make check} runs all formal checks, and \texttt{make numerics} runs the numerical tests
+and draws Figure~\ref{fig:orbits}.
+
+\clearpage
+\appendix
+\section{Formal statements}\label{app:names}
+
+All names are in the namespace \lean{LeanPainleve}. The two statements for the rod contain only the equivalences.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Result & Lean name\\
+\midrule
+Equation \eqref{eq:nb} & \lean{SlidingMotion.force\_eq}\\
+Equations \eqref{eq:rates} & \lean{SlidingMotion.hasDerivAt\_\ensuremath{\omega}}, \lean{SlidingMotion.hasDerivAt\_centre}\\
+Lemma~\ref{lem:force} & \lean{SlidingMotion.hasDerivAt\_force}\\
+Lemma~\ref{lem:angle} & \lean{le\_tan\_sq\_of\_le\_\textmu Crit}, \lean{exists\_angle}\\
+Factorization of $b$ & \lean{contactCoeff\_eq\_mul}\\
+Section~\ref{sec:unreach}, cases 1 and 2 & \lean{SlidingMotion.false\_of\_force\_falls},\\
+ & \lean{SlidingMotion.false\_of\_force\_rises}\\
+Theorem~\ref{thm:reach} & \lean{reachesThreshold\_iff}, \lean{SlidingMotion.\textmu P\_ne}\\
+Theorem~\ref{thm:reach}, rod & \lean{rod\_reachesThreshold\_iff}\\
+Section~\ref{sec:reach}, construction & \lean{exists\_orbit}, \lean{exists\_motion}\\
+Lemma~\ref{lem:limit} & \lean{SlidingMotion.exists\_abs\_\ensuremath{\omega}\_le}, \lean{SlidingMotion.exists\_tendsto}\\
+Theorem~\ref{thm:force} & \lean{forceDiverges\_iff}, \lean{SlidingMotion.force\_bounded}\\
+Theorem~\ref{thm:force}, rod & \lean{rod\_forceDiverges\_iff}\\
+Value of $\muC$ for the rod & \lean{\textmu Crit\_rod}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\bibliographystyle{plainurl}
+\bibliography{../paper/refs}
+\end{document}

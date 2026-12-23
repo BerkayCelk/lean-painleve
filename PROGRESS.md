@@ -17,6 +17,17 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 7, sliding motions in time
+- **Did:** formalized the Génot–Brogliato result for any radius of gyration: a sliding motion can reach the threshold, and its force can diverge, iff `μ > μCrit = (2/√3) μMin`; otherwise the force stays bounded. The proof uses a differential equation for the force instead of linearization. Independent time integration, figure, draft of the second paper.
+- **Files:** `LeanPainleve/{Critical,Motion,Unreachable,Analysis,Reachable,Force,Bounded}.lean`, `Audit.lean`, `numerics/`, `tests/`, `figures/orbits.*`, `paper2/`, `docs/`
+- **Definitions added (need Berkay's approval):** `μCrit`, `SlidingMotion`, `ReachesThreshold`, `ForceDiverges`
+- **Novelty:** the general formula for `μCrit` is in Kristiansen & Hogan (2018); ours are the formal proof and its form.
+- **Numerics:** with a stopping distance of 1e-6 some motions below `μCrit` seem to reach the threshold; the tests use 1e-10.
+- **Result:** `make check` (94 theorems), `make numerics` (29 tests) and `make paper` ok
+- **Commit:** see `git log` on branch `reachability`, not pushed
+- **Next:** Berkay reads both papers and approves the definitions; tag the first paper's release before merging
+- **Open questions:** ORCID; release tag
+
 ## 2026-12-23 — Claude Code — Phase 6, draft
 - **Did:** first full draft of the preprint; bibliography checked against Crossref/arXiv; two reviews of the draft by GPT-6.3 Astra, findings applied. `make audit` now fails on a missing theorem or a non-standard axiom and runs in CI. New theorem `rod_example` (concrete values).
 - **Files:** `paper/`, `scripts/check_axioms.py`, `LeanPainleve/UniformRod.lean`, `Audit.lean`, `Makefile`, CI, `README.md`, `docs/`

@@ -58,7 +58,7 @@ theorem contactCoeff_eq_mul (hr : 0 < r) (hl : 0 < l) (h₀ : 0 < θs) (h₁ : �
   field_simp
   ring
 
-/-- Up to `μCrit` the threshold is met only at angles with `tan θ ^ 2 ≥ (r ^ 2 + l ^ 2) / (3 r ^ 2)`,
+/-- Up to `μCrit` the threshold is met only where `tan θ ^ 2 ≥ (r ^ 2 + l ^ 2) / (3 * r ^ 2)`,
 a third of the value at the minimum. -/
 theorem le_tan_sq_of_le_μCrit (hr : 0 < r) (hl : 0 < l) (h₀ : 0 < θ) (h₁ : θ < π / 2)
     (hμ : μP r l θ ≤ μCrit r l) : r ^ 2 + l ^ 2 ≤ 3 * (r ^ 2 * tan θ ^ 2) := by

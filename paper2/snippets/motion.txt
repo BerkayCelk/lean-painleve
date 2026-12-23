@@ -1,0 +1,6 @@
+structure SlidingMotion (m r l g μ : ℝ) (θ ω v N : ℝ → ℝ) (t₀ T : ℝ) : Prop where
+  acute : ∀ t ∈ Ioo t₀ T, 0 < θ t ∧ θ t < π / 2
+  angle : ∀ t ∈ Ioo t₀ T, HasDerivAt θ (ω t) t
+  sliding : ∀ t ∈ Ioo t₀ T, v t < 0
+  contact : ∀ t ∈ Ioo t₀ T, ∃ a α F, HasDerivAt v a t ∧ HasDerivAt ω α t ∧
+    SlidingContact m r l g μ (θ t) (ω t) a 0 α (N t) F

@@ -1,0 +1,6 @@
+def ReachesThreshold (m r l g μ : ℝ) : Prop :=
+  ∃ θ ω v N t₀ T θs, t₀ < T ∧ SlidingMotion m r l g μ θ ω v N t₀ T ∧
+    0 < θs ∧ θs < π / 2 ∧ μP r l θs = μ ∧ Tendsto θ (𝓝[<] T) (𝓝 θs)
+
+def ForceDiverges (m r l g μ : ℝ) : Prop :=
+  ∃ θ ω v N t₀ T, t₀ < T ∧ SlidingMotion m r l g μ θ ω v N t₀ T ∧ Tendsto N (𝓝[<] T) atTop

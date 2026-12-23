@@ -53,3 +53,22 @@ Uniform rod: `B = 1 + 3 cos²θ − 3 μ sin θ cos θ`, `μ_P(θ) = (1/3 + cos�
 
 Numeric check, uniform rod, μ = 1.6, maintained contact: `tan θ = 2` gives `B = −0.32`, `N = −3.125 mg`;
 θ = 63° gives `B = −0.3233`, `N = −3.093 mg`.
+
+## Motion in time (Phase 7, definitions not yet signed off by Berkay)
+
+Lean counterpart: `LeanPainleve/Motion.lean`. A sliding motion on `(t₀, T)` satisfies the equations above with
+`aₙ = 0`, `N ≥ 0` and `v = ẋ < 0` at every instant. It *reaches the threshold* if `θ(t) → θs` as `t → T`,
+with `μ_P(θs) = μ` and `0 < θs < π/2`.
+
+With `n = N/m`, `C = (ℓ/r²)(μ sin θ − cos θ)` and `q = ℓ²/r²`:
+
+- `ω̇ = C n`, `d/dt (v − ℓ sin θ ω) = μ n`, `n B = g − ℓ sin θ ω²`
+- force equation: `ṅ = −(ω/B)(ℓ cos θ ω² + n E) + ω n X`, with
+  `E = (3 sin²θ − (1+q) cos²θ)/(sin θ cos θ)` and `X = (3 sin²θ − cos²θ)/(sin θ cos θ)`
+- critical value: `μ_C = (2/√3) μ_min`, that is `4r√(r² + ℓ²)/(√3 ℓ²)`; uniform rod `8/(3√3)`
+- `μ ≤ μ_C` ⟹ `E(θs) ≥ 0` at every angle with `μ_P(θs) = μ`; for `μ > μ_C` the smaller one has `E(θs) < 0`
+
+- not covered by `μ_C`: the second boundary of the inconsistent states, `ℓ sin θ ω² = g` with `B < 0`. Motions
+  with `ω < 0` can arrive there for every `μ > μ_min`, with `N → 0`.
+
+The proof is written out in `paper2/main.tex`, Section 4.

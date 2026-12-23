@@ -32,5 +32,6 @@ numerics:
 paper:
 	python3 paper/make_snippets.py
 	cd paper && tectonic main.tex
+	cd paper2 && tectonic main.tex
 
 check: build sorry audit checker

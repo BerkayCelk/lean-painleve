@@ -173,7 +173,8 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
         have h2 := hk.le.trans (H x (hsub hx)).2.2.2.1
         positivity
     refine fun x hx ↦ ⟨hux₀ ▸ hmono ⟨le_rfl, hx₀.2⟩ (Ioo_subset_Ico_self hx) hx.1.le,
-      hK₀.trans_le (hn x (Ioo_subset_Ico_self hx)), div_mul_cancel₀ _ (H x (hsub hx)).2.1.ne', hu' x (hsub hx), ?_⟩
+      hK₀.trans_le (hn x (Ioo_subset_Ico_self hx)), div_mul_cancel₀ _ (H x (hsub hx)).2.1.ne',
+      hu' x (hsub hx), ?_⟩
     have hb := (H x (hsub hx)).2.1
     refine ⟨_, ((((hasDerivAt_sin x).const_mul l).mul (hu' x (hsub hx))).const_sub g).div
       (hasDerivAt_contactCoeff r l μ x) hb.ne', ?_⟩

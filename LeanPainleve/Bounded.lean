@@ -4,8 +4,8 @@ import LeanPainleve.Force
 # Sliding motions have a limit, and their force is bounded for `μ ≤ μCrit`
 
 On a bounded time interval the angular velocity of a sliding motion is bounded, so the angle has a
-limit at the end of the interval. For `μ ≤ μCrit` this limit is not a threshold angle, and the normal
-force stays bounded.
+limit at the end of the interval. For `μ ≤ μCrit` this limit is not a threshold angle, and the
+normal force stays bounded.
 -/
 
 namespace LeanPainleve

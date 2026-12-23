@@ -1,0 +1,1 @@
+noncomputable def μCrit (r l : ℝ) : ℝ := 2 / √3 * μMin r l

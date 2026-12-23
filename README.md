@@ -7,7 +7,7 @@ A rigid body, such as a rod, slides on a rough floor with one point in contact. 
 push always determine its motion? No: if the friction coefficient is large enough, no motion satisfies
 all of them, and for a rotating body there can also be two.
 
-Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint draft in `paper/`.
+Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/` and `paper2/`.
 
 ## Results
 
@@ -32,6 +32,17 @@ blue corner, and a solution is a point on both.
 | `four_thirds_le_μP`, `μP_eq_four_thirds_iff` | uniform rod: `μ_P(θ) ≥ 4/3`, with equality iff `tan θ = 2` |
 | `ncard_normalForces_of_fast_of_gt` | exactly two solutions if `μ > μ_P(θ)` and `ℓ sin θ ω² > g` |
 
+Motions in time: `μ_C = (2/√3) μ_min` is the critical friction coefficient for reaching the threshold `μ_P(θ) = μ`
+while sliding; for the uniform rod it is `8/(3√3) ≈ 1.54` (Génot and Brogliato, 1999).
+
+![Sliding motions below and above the critical value](figures/orbits.png)
+
+| Theorem | Statement |
+|---|---|
+| `reachesThreshold_iff` | some sliding motion reaches the threshold iff `μ > μ_C` |
+| `forceDiverges_iff` | some sliding motion has a contact force that tends to infinity in finite time iff `μ > μ_C` |
+| `SlidingMotion.force_bounded` | for `μ ≤ μ_C` the contact force of a sliding motion stays bounded near the end of a bounded time interval |
+
 | File | Content |
 |---|---|
 | `LeanPainleve/Defs.lean` | equations of motion, Coulomb friction, unilateral contact |
@@ -39,9 +50,13 @@ blue corner, and a solution is a point on both.
 | `LeanPainleve/Inconsistency.lean` | the paradox and the sharp threshold |
 | `LeanPainleve/Classification.lean` | number of solutions in every case |
 | `LeanPainleve/UniformRod.lean` | the uniform rod as a special case |
+| `LeanPainleve/Critical.lean`, `LeanPainleve/Motion.lean` | `μ_C`; sliding motions in time |
+| `LeanPainleve/Unreachable.lean`, `LeanPainleve/Reachable.lean` | which motions reach the threshold |
+| `LeanPainleve/Force.lean`, `LeanPainleve/Bounded.lean` | divergence and boundedness of the contact force |
+| `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
-| `paper/` | preprint; Lean statements are copied from the sources by `make_snippets.py` |
+| `paper/`, `paper2/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
 | `numerics/`, `tests/` | independent numerical check and the figure |
 
 ## Build
@@ -51,12 +66,12 @@ lake exe cache get   # prebuilt Mathlib
 lake build
 make check         # build, no sorry, axioms, leanchecker
 make numerics      # Python checks and figure (numpy, matplotlib, pytest)
-make paper         # paper/main.pdf (tectonic)
+make paper         # paper/main.pdf and paper2/main.pdf (tectonic)
 ```
 
 ## Use of AI
 
 The author chose the problem, decided on the contact conditions and the generalization, approved the
-definitions, and is responsible for the content. The Lean development, the numerical program and the draft of
-the paper were written with an AI system (Claude Opus 5.6, Anthropic); GPT-6.3 Astra (OpenAI) was used to
-cross-check the equations and the draft.
+definitions, and is responsible for the content. The Lean development, the numerical program and the drafts of
+the papers were written with an AI system (Claude Opus 5.6, Anthropic); GPT-6.3 Astra (OpenAI) was used to
+cross-check the equations and the drafts.
