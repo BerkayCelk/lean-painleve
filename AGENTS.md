@@ -49,6 +49,13 @@ General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r
 - Definitions and hypotheses belong to the human: you may propose them, but flag every change.
 - Comments and docs in English. Commit messages: `feat:`, `fix:`, `docs:`, `chore:`.
 
+## Session protocol (every agent, every session)
+
+1. Read `docs/NEXT.md` first; then this file's rules and the docs it points to.
+2. At the end of the session: prepend an entry to `PROGRESS.md` (date — agent — phase;
+   did / files / result / commit / next / open questions) and update `docs/NEXT.md` if the
+   current task changed. This is how the next agent (a different one) picks up where you stopped.
+
 ## Layout
 
 - `LeanPainleve.lean` — root import
