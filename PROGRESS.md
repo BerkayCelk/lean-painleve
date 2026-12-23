@@ -17,6 +17,15 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-23 — Claude Code — Phase 6, draft
+- **Did:** first full draft of the preprint; bibliography checked against Crossref/arXiv; two reviews of the draft by GPT-6.3 Astra, findings applied. `make audit` now fails on a missing theorem or a non-standard axiom and runs in CI. New theorem `rod_example` (concrete values).
+- **Files:** `paper/`, `scripts/check_axioms.py`, `LeanPainleve/UniformRod.lean`, `Audit.lean`, `Makefile`, CI, `README.md`, `docs/`
+- **Corrected:** arXiv:1601.03545 is by Champneys and Várkonyi, not Nordmark et al.; `−3.1 mg` was labelled a literature value without a source.
+- **Result:** `make check`, `make numerics`, `make paper` ok
+- **Commit:** see `git log`
+- **Next:** Berkay reads the draft
+- **Open questions:** affiliation and e-mail; wording of "Use of AI"; release tag
+
 ## 2026-12-23 — Claude Code — general body
 - **Did:** with Berkay's approval, changed `Defs.lean` from the uniform rod to a body with radius of gyration `r` (inertia `m r²`); minimum of the threshold is now `μMin r l = 2 r √(r² + ℓ²) / ℓ²`. The rod theorems are kept as the case `r = ℓ/√3`. Statements reviewed by GPT-6.3 Astra.
 - **Files:** `LeanPainleve/`, `Audit.lean`, `numerics/painleve.py`, `tests/`, `README.md`, `docs/`

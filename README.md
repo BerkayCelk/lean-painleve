@@ -7,7 +7,7 @@ A rigid body, such as a rod, slides on a rough floor with one point in contact. 
 push always determine its motion? No: if the friction coefficient is large enough, no motion satisfies
 all of them, and for a rotating body there can also be two.
 
-Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint to do.
+Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint draft in `paper/`.
 
 ## Results
 
@@ -36,6 +36,7 @@ seen at angle `θ` from the floor; `ω` is its angular velocity. The critical fr
 | `LeanPainleve/UniformRod.lean` | the uniform rod as a special case |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
+| `paper/` | preprint; Lean statements are copied from the sources by `make_snippets.py` |
 | `numerics/`, `tests/` | independent numerical check and the figure |
 
 ## Build
@@ -44,5 +45,6 @@ seen at angle `θ` from the floor; `ω` is its angular velocity. The critical fr
 lake exe cache get   # prebuilt Mathlib
 lake build
 make check         # build, no sorry, axioms, leanchecker
-make numerics      # Python checks and figure
+make numerics      # Python checks and figure (numpy, matplotlib, pytest)
+make paper         # paper/main.pdf (tectonic)
 ```

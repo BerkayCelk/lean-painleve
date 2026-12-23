@@ -1,0 +1,37 @@
+"""Copy the Lean statements quoted in the paper from the sources, without proofs and docstrings."""
+
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "paper" / "snippets"
+SNIPPETS = {
+    "defs": ("Defs", ["structure SlidingDynamics", "structure SlidingContact", "def HasConsistentSolution"]),
+    "threshold": ("Threshold", ["noncomputable def μP", "noncomputable def μMin", "theorem μP_eq_μMin_iff"]),
+    "paradox": ("Inconsistency", ["theorem painleve_paradox", "theorem hasConsistentSolution_iff",
+                                  "theorem exists_paradox_iff"]),
+    "count": ("Classification", ["def normalForces", "theorem SlidingDynamics.unique_of_normal",
+                                 "theorem ncard_normalForces_of_fast_of_gt"]),
+}
+
+
+def declaration(source, head):
+    match = re.search(rf"^{re.escape(head)}\b.*?(?=\n\n|\Z)", source, re.S | re.M)
+    if match is None:
+        raise SystemExit(f"declaration not found: {head}")
+    text = re.sub(r"^ */--.*?-/\n", "", match.group(), flags=re.S | re.M)
+    if head.startswith("theorem"):
+        text = re.split(r" :=(?: by)?\n", text)[0]
+    return text
+
+
+def main():
+    OUT.mkdir(exist_ok=True)
+    for name, (module, heads) in SNIPPETS.items():
+        source = (ROOT / "LeanPainleve" / f"{module}.lean").read_text()
+        text = "\n\n".join(declaration(source, h) for h in heads)
+        (OUT / f"{name}.txt").write_text(text + "\n")
+
+
+if __name__ == "__main__":
+    main()

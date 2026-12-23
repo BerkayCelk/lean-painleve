@@ -7,7 +7,9 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
-**Phase 6 — write-up.** Outline of the preprint `paper/main.tex` (see `docs/PLAN.md`).
+**Phase 6 — write-up.** `paper/main.tex` is a complete draft (`make paper`). Berkay reads it and decides on
+affiliation, e-mail and the "Use of AI" text; then tag a release, cite the tag in the paper, and submit to
+arXiv (cs.LO, cross-list physics.class-ph).
 
 ## Done
 

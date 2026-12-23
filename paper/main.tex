@@ -1,0 +1,383 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₁}{\ensuremath{{}_1}}
+\newunicodechar{ₙ}{\ensuremath{{}_n}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\snippet}[1]{\VerbatimInput[fontsize=\fontsize{8}{10}\selectfont,xleftmargin=0.5em]{snippets/#1.txt}}
+\newcommand{\muP}{\mu_{\mathrm P}}
+\newcommand{\mumin}{\mu_{\min}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{A machine-checked proof of the Painlev\'e paradox}
+\author{Berkay \c{C}elik}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rigid body that slides on a rough floor with one point in contact should obey Newton's laws,
+Coulomb's law of friction, and the condition that the floor can push but not pull. The Painlev\'e
+paradox is the classical observation that these rules can contradict each other: for a large enough
+friction coefficient, and a body that does not rotate too fast, no acceleration and no contact force
+satisfy all of them. We formalize this
+statement in the Lean~4 proof assistant. For a planar body with arbitrary radius of gyration we prove
+the exact friction threshold for the paradox, its minimum over all acute angles, and the number of
+solutions in every case: one, none, two, or infinitely many. The uniform rod, with its known
+minimal friction coefficient $4/3$, is a special case. All theorems are checked by the Lean kernel
+and use only the three standard axioms of Lean. A separate numerical solver for the original
+equations agrees with the theorems.
+\end{abstract}
+
+\section{Introduction}
+
+Hold a uniform rod at an angle to a rough floor and let its lower end slide in the direction away from
+the side to which the rod leans (Figure~\ref{fig:model}). At one instant, take the angle $\theta$ with
+$\tan\theta=2$, a friction coefficient $\mu=1.6$, and no rotation. If the end stays on
+the floor, the equations of motion require a normal force $N=-3.125\,mg$: the floor would have to
+pull. If the end leaves the floor, then $N=0$, and gravity accelerates the end into the floor. Both
+options are impossible, so rigid-body mechanics with Coulomb friction has no answer.
+
+This is the Painlev\'e paradox, named after Painlev\'e's work on sliding friction
+\cite{painleve1895}; Champneys and V\'arkonyi \cite{champneys2016} review its history, which goes
+back to Jellett, and its modern theory. The paradox matters beyond the falling rod. It limits what
+rigid-body models can predict, and it is one reason why the existence of solutions
+is a delicate question in contact dynamics \cite{lotstedt1982,stewart2000}.
+
+The paradox is a good target for formal verification. The argument is short, but it depends on
+signs: the direction of sliding, the direction of friction, the sign of the moment, and the side on
+which the floor acts. An error in any of them gives a different theorem that may look just as
+plausible. A proof assistant forces each of these choices to be written down.
+
+We contribute the following, all in Lean~4 \cite{lean4} with its library Mathlib \cite{mathlib}.
+\begin{itemize}
+\item A definition of a consistent solution for a planar rigid body that slides with one point in
+  contact, with Newton--Euler equations, Coulomb friction, and unilateral contact
+  (Section~\ref{sec:model}).
+\item A proof of the sharp threshold $\muP(\theta)$ for the paradox and of its minimum over $\theta$,
+  for every radius of gyration (Section~\ref{sec:results}).
+\item A complete count of the solutions, including the boundary cases (Theorem~\ref{thm:count}).
+\end{itemize}
+
+The mechanics is not new. The reduction in Lemma~\ref{lem:reduction}, the threshold, the value $4/3$
+for the uniform rod, and the distinction between inconsistent and indeterminate states are all found
+in \cite{champneys2016}. New is the formal development, in which the hypotheses are explicit and the
+proofs are checked by a machine. We searched arXiv and GitHub in December 2026 and found no
+earlier formalization of the paradox; such a search cannot exclude that one exists.
+
+\section{Model}\label{sec:model}
+
+A rigid body of mass $m>0$ moves in a vertical plane above a horizontal floor. The $x$ axis points
+along the floor and the $y$ axis points up. One point $P$, which is fixed in the body, touches the floor; the
+tip of a rod is an example. The centre of mass lies at distance $\ell>0$ from $P$, and the line from $P$ to it
+makes the angle $\theta\in(0,\pi/2)$ with the floor. The moment of inertia about the centre of mass is
+$mr^2$, where $r>0$ is the radius of gyration. A uniform rod of length $2\ell$ has $r=\ell/\sqrt3$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},scale=1.05]
+  \fill[black!8] (-2.6,-0.25) rectangle (4.6,0);
+  \draw[thick] (-2.6,0) -- (4.6,0);
+  \draw[line width=4pt,black!30,line cap=round] (0,0) -- (50:4.4);
+  \draw[densely dashed] (0,0) -- (50:2.2);
+  \draw (0.9,0) arc (0:50:0.9);
+  \node at (25:1.2) {$\theta$};
+  \node[anchor=south east] at (50:1.35) {$\ell$};
+  \fill (50:2.2) circle (2pt);
+  \node[anchor=west] at ([xshift=4pt]50:2.2) {centre of mass};
+  \draw[->,thick] (50:2.2) -- ++(0,-0.95) node[right] {$mg$};
+  \draw[->,thick] (0,0) -- (0,1.5) node[left] {$N$};
+  \draw[->,thick] (0,0) -- (1.7,0) node[below=3pt] {$F=\mu N$};
+  \draw[->] (-0.5,0.3) -- (-1.7,0.3) node[midway,above] {sliding};
+  \fill (0,0) circle (2pt);
+  \node[anchor=north] at (0,-0.25) {$P$};
+\end{tikzpicture}
+\caption{The body, here a rod, with the forces that act on it. The point $P$ slides to the left, so
+friction acts to the right.}
+\label{fig:model}
+\end{figure}
+
+We look at one instant (Figure~\ref{fig:model}). The gravitational acceleration $g>0$, the friction
+coefficient $\mu\ge0$, the angle $\theta$ and the angular velocity $\omega=\dot\theta$ are given, and $P$ slides in the negative $x$ direction. The unknowns are the tangential and normal accelerations $a$
+and $a_n$ of $P$, the angular acceleration $\alpha=\ddot\theta$, the normal force $N$, and the
+friction force $F$. Angles are positive counterclockwise. The centre of mass is at $P+\ell(\cos\theta,\sin\theta)$, and
+two time derivatives give its acceleration. The contact force $(F,N)$ acts at the position
+$-\ell(\cos\theta,\sin\theta)$ relative to the centre of mass and has the moment
+$\ell(F\sin\theta-N\cos\theta)$. The Newton--Euler equations are therefore
+\begin{align}
+  m\,(a-\ell\omega^2\cos\theta-\ell\alpha\sin\theta) &= F, \label{eq:x}\\
+  m\,(a_n+\ell\alpha\cos\theta-\ell\omega^2\sin\theta) &= N-mg, \label{eq:y}\\
+  mr^2\alpha &= \ell\,(F\sin\theta-N\cos\theta). \label{eq:moment}
+\end{align}
+Because $P$ slides in the negative direction, Coulomb friction acts in the positive direction:
+\begin{equation}
+  F=\mu N. \label{eq:coulomb}
+\end{equation}
+The floor is a unilateral constraint. We assume that the height of $P$ and its normal velocity are zero
+at this instant and that no impulse acts. Then $P$ stays above the floor only if $a_n\ge0$, and we adopt
+the usual contact law at the level of accelerations:
+\begin{equation}
+  N\ge 0,\qquad a_n\ge 0,\qquad N a_n=0. \label{eq:contact}
+\end{equation}
+The floor does not pull, $P$ does not accelerate into the floor, and a force acts only if $P$ does not
+accelerate away. A \emph{consistent solution} is a tuple $(a,a_n,\alpha,N,F)$ that satisfies
+\eqref{eq:x}--\eqref{eq:contact}.
+
+The last condition is essential for the meaning of the paradox. If one only asks for maintained
+contact, $a_n=0$ and $N\ge0$, then the absence of a solution might simply mean that the body lifts
+off. Condition \eqref{eq:contact} allows lift-off, so its failure leaves no option.
+
+In Lean the model consists of two structures and one definition. The variable \lean{l} stands for
+$\ell$.
+\snippet{defs}
+
+\section{Results}\label{sec:results}
+
+\subsection{Reduction to one unknown}
+
+Let
+\begin{equation}
+  \muP(\theta)=\frac{r^2+\ell^2\cos^2\theta}{\ell^2\sin\theta\cos\theta},\qquad
+  B=1+\frac{\ell^2}{r^2}\cos\theta\,(\cos\theta-\mu\sin\theta),\qquad
+  D=m\,(g-\ell\omega^2\sin\theta).
+\end{equation}
+Without a contact force, $P$ would have the normal acceleration $-D/m$. It would accelerate into the
+floor if $D>0$ (slow rotation) and away from it if $D<0$ (fast rotation).
+
+\begin{lemma}\label{lem:reduction}
+Equations \eqref{eq:x}--\eqref{eq:coulomb} imply $m a_n=BN-D$. Conversely, for every real $N$ there
+is exactly one tuple $(a,a_n,\alpha,F)$ that satisfies them.
+\end{lemma}
+\begin{proof}
+Equations \eqref{eq:moment} and \eqref{eq:coulomb} give
+$m\alpha=(\ell/r^2)\,N(\mu\sin\theta-\cos\theta)$. Inserting this into \eqref{eq:y} yields the formula
+for $a_n$. For given $N$, equations \eqref{eq:coulomb}, \eqref{eq:moment}, \eqref{eq:y} and
+\eqref{eq:x} determine $F$, $\alpha$, $a_n$ and $a$ in this order.
+\end{proof}
+
+\begin{lemma}\label{lem:sign}
+$B=\dfrac{\ell^2}{r^2}\sin\theta\cos\theta\,\bigl(\muP(\theta)-\mu\bigr)$. In particular, $B$ is
+positive, zero, or negative exactly when $\mu$ is below, at, or above $\muP(\theta)$.
+\end{lemma}
+\begin{proof}
+Insert the definition of $\muP(\theta)$. The factor before the bracket is positive because
+$\sin\theta$ and $\cos\theta$ are.
+\end{proof}
+
+The coefficient $B$ measures how the floor acts on $P$. The normal force pushes the body up, but
+friction turns the body and thereby moves $P$ down. If $B<0$, the second effect wins: the harder the
+floor pushes, the faster $P$ accelerates downwards.
+
+\subsection{Counting the solutions}
+
+By Lemma~\ref{lem:reduction}, consistent solutions correspond to the numbers $N$ with
+\begin{equation}
+  N\ge0,\qquad BN-D\ge0,\qquad N(BN-D)=0, \label{eq:lcp}
+\end{equation}
+a linear complementarity problem \cite{cottle2009} in one variable.
+
+\begin{theorem}\label{thm:count}
+For $m,r,\ell>0$, $0<\theta<\pi/2$ and real $g,\mu,\omega$, the consistent solutions are the following.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $\mu<\muP(\theta)$ & $\mu=\muP(\theta)$ & $\mu>\muP(\theta)$\\
+\midrule
+$\ell\omega^2\sin\theta<g$ & one, $N=D/B$ & none & none\\
+$\ell\omega^2\sin\theta=g$ & one, $N=0$ & every $N\ge0$ & one, $N=0$\\
+$\ell\omega^2\sin\theta>g$ & one, $N=0$ & one, $N=0$ & two, $N=0$ and $N=D/B$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+A solution of \eqref{eq:lcp} has $N=0$, which requires $D\le0$, or $N>0$ and $BN=D$. In the second
+case $B$ and $D$ are both positive, both negative, or both zero. If they are nonzero, then $N=D/B$; if
+both vanish, every $N>0$ is allowed. Lemma~\ref{lem:sign} translates the sign of $B$ into the position
+of $\mu$ relative to $\muP(\theta)$.
+\end{proof}
+
+The Painlev\'e paradox is the entry ``none''. For slow rotation, the threshold itself belongs to the
+paradoxical range. The second form of the paradox is indeterminacy: for fast rotation above the threshold,
+both lift-off and maintained contact are consistent at this instant, and the model does not decide between
+them. In the degenerate case where both conditions hold with equality, there are even infinitely many
+solutions.
+
+\begin{corollary}\label{cor:paradox}
+If $\ell\omega^2\sin\theta<g$, a consistent solution exists if and only if $\mu<\muP(\theta)$.
+\end{corollary}
+\snippet{paradox}
+
+Figure~\ref{fig:regions} shows the regions for the uniform rod.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/regions.pdf}
+\caption{Consistent solutions of the uniform rod. The colours come from a numerical solution of
+\eqref{eq:x}--\eqref{eq:contact}; the black curves are the boundaries of Theorem~\ref{thm:count}.
+Left: no rotation. Right: $\mu=1.6$.}
+\label{fig:regions}
+\end{figure}
+
+\subsection{The smallest friction coefficient}
+
+\begin{theorem}\label{thm:min}
+For $0<\theta<\pi/2$,
+\begin{equation*}
+  \muP(\theta)\ \ge\ \mumin:=\frac{2r\sqrt{r^2+\ell^2}}{\ell^2},
+\end{equation*}
+with equality if and only if $\tan\theta=\sqrt{r^2+\ell^2}/r$. Hence, if $g>0$ and $\omega=0$, there is an
+angle $\theta\in(0,\pi/2)$ without a consistent solution if and only if $\mu\ge\mumin$.
+\end{theorem}
+\begin{proof}
+With $t=\tan\theta$ and $q=\sqrt{r^2+\ell^2}$ we have $\muP(\theta)=(r^2t^2+q^2)/(\ell^2t)$, and
+$r^2t^2+q^2-2rqt=(rt-q)^2\ge0$, with equality exactly for $t=q/r$. The angle $\arctan(q/r)$ lies in
+$(0,\pi/2)$, so the minimum is attained. For $\omega=0$ and $g>0$, Corollary~\ref{cor:paradox} says that
+there is no consistent solution at $\theta$ exactly when $\mu\ge\muP(\theta)$, and the second claim follows.
+\end{proof}
+
+For the uniform rod, $r=\ell/\sqrt3$ gives $q=2r$, so $\mumin=4/3$ at $\tan\theta=2$. A friction
+coefficient of $4/3$ is large, but $\mumin$ tends to zero with $r/\ell$: bodies whose mass is
+concentrated near the centre show the paradox at small friction, for suitable angles \cite{champneys2016}.
+
+\section{Formalization}\label{sec:lean}
+
+Table~\ref{tab:files} lists the files of the library. The definitions of $\muP$ and $\mumin$ and the
+case of equality in Theorem~\ref{thm:min} read as follows.
+\snippet{threshold}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{llp{5.4cm}}
+\toprule
+File & Content & In this paper\\
+\midrule
+\lean{Defs} & equations, friction, contact & Section~\ref{sec:model}\\
+\lean{Threshold} & $\muP$, $\mumin$ & Theorem~\ref{thm:min}\\
+\lean{Inconsistency} & reduction, paradox, threshold & \raggedright Lemmas~\ref{lem:reduction} and~\ref{lem:sign},
+Corollary~\ref{cor:paradox}, Theorem~\ref{thm:min}\tabularnewline
+\lean{Classification} & number of solutions & Lemma~\ref{lem:reduction},
+Theorem~\ref{thm:count}\\
+\lean{UniformRod} & $r=\ell/\sqrt3$, minimum $4/3$ & Section~\ref{sec:results}\\
+\bottomrule
+\end{tabular}
+\caption{Files of the library. A further file, \lean{Warmup}, is an unrelated exercise.}
+\label{tab:files}
+\end{table}
+
+\paragraph{Counting.} Lean counts elements of sets, so we collect the normal forces of all consistent
+solutions in a set. The theorem \lean{SlidingDynamics.unique\_of\_normal}, the uniqueness part of
+Lemma~\ref{lem:reduction}, shows that the normal force determines the rest of the solution. Counting normal
+forces therefore counts solutions. One theorem
+describes this set for each region of Theorem~\ref{thm:count}. In the indeterminate case the set has
+exactly two elements.
+\snippet{count}
+
+\paragraph{Proofs.} The proofs follow the text above. Lean's tactics \lean{field\_simp} and
+\lean{linear\_combination} verify the algebraic identities, and \lean{linarith} the linear
+inequalities. The trigonometric input is small: the signs of $\sin\theta$, $\cos\theta$ and $\tan\theta$ on
+$(0,\pi/2)$, the identities $\sin^2\theta+\cos^2\theta=1$ and $\tan\theta\cos\theta=\sin\theta$, and basic
+properties of the arctangent.
+
+\paragraph{Non-vacuity.} A theorem of the form ``no solution exists'' is worthless if the definition
+of a solution can never be satisfied. Theorem~\ref{thm:count} rules this out, because it also proves
+that solutions exist in all other cases. The theorem \lean{rod\_example} gives concrete values: the uniform
+rod with $m=\ell=g=1$, $\omega=0$ and $\tan\theta=2$ has a consistent solution for $\mu=1$ and none for
+$\mu=1.6$. Theorem~\ref{thm:count} also shows that the hypothesis
+$\ell\omega^2\sin\theta<g$ cannot be dropped.
+
+\paragraph{What is checked.} The library contains no \lean{sorry}, Lean's marker for a missing proof.
+The file \lean{Audit.lean} prints the axioms behind each theorem, and a script verifies that every theorem
+is listed and that no other axioms appear. Only the three standard axioms of
+Lean occur: \lean{propext}, \lean{Quot.sound} and \lean{Classical.choice}. The tool \lean{leanchecker}
+replays the compiled proofs in the kernel. Continuous integration repeats all these checks on each change.
+
+\section{Numerical check}
+
+The kernel checks proofs, not whether the definitions describe the intended mechanics. As an
+independent test, a Python program solves the linear system \eqref{eq:x}--\eqref{eq:coulomb} twice for
+a given state, once with $a_n=0$ and once with $N=0$, and tests the inequalities in
+\eqref{eq:contact}. It does not use $\muP$ or $B$. For each of three radii of gyration ($r=0.2\,\ell$,
+$r=\ell/\sqrt3$, $r=1.5\,\ell$) we drew 200\,000 random states with a fixed seed. The angle is uniform
+between $0.01$ and $\pi/2-0.01$, and $\omega$ is uniform with $|\omega|\le3\sqrt{g/\ell}$. With probability
+$1/2$ the friction coefficient is uniform in $[0,3\mumin]$, otherwise it is uniform within $20\,\%$ of
+$\muP(\theta)$. In every state the consistent contact modes were those of Theorem~\ref{thm:count}. The
+normal force computed for $a_n=0$, admissible or not, agreed with $D/B$ to a relative tolerance of
+$10^{-6}$. The boundary cases $B=0$ and $D=0$ are not tested; the system with $a_n=0$ is singular for $B=0$.
+
+\section{Limitations}
+
+The theorems concern the equations at one instant. We do not formalize motion in time, and in
+particular we do not prove that a sliding body can reach a paradoxical state. For the uniform rod,
+G\'enot and Brogliato \cite{genot1999} showed that a sliding motion cannot approach the threshold
+$\mu=\muP(\theta)$ if $\mu<8/(3\sqrt3)$, a bound larger than $4/3$; see also \cite{champneys2016}. The point $P$ is a fixed point of the body; a curved surface that rolls is not covered. We assume
+that $P$ slides, and do not treat sticking, impacts, several contacts, or three dimensions. The
+derivation of \eqref{eq:x}--\eqref{eq:moment} is given in the text only: in Lean the equations are part of
+the definition. The kernel checks the proofs of the formal statements; whether these statements describe the
+mechanics must be judged by reading Section~\ref{sec:model}.
+
+The paradox is a statement about the model, not about real bodies. With a compliant contact the
+problem can be regularized \cite{hogan2017,cheesman2022}.
+
+\section{Related work}
+
+The mechanical literature on the paradox is reviewed in \cite{champneys2016}. Stewart
+\cite{stewart2000} surveys rigid-body dynamics with friction and impact, including formulations in which
+impulses replace forces.
+
+In Lean, physics has been formalized in several areas, among them chemical physics \cite{bobbin2024}
+and high energy physics \cite{toobysmith2024}. Closest to our topic are the library
+\lean{lean-mechanics} \cite{leanmechanics}, which includes Coulomb friction for a block on an incline,
+and the work of Milehins and Marghitu \cite{milehins2026}, who verify properties of a hybrid model of
+repeated collinear impacts. We found no treatment of the Painlev\'e paradox in either.
+
+\section{Conclusion}
+
+The Painlev\'e paradox now has a machine-checked proof with explicit hypotheses, a sharp threshold, and
+a complete count of solutions. A natural next step is motion in time: a formal proof of the result of
+G\'enot and Brogliato on which paradoxical states can be reached.
+
+\section*{Use of AI}
+
+This work was done with AI assistants. Claude Opus~5.6 (Anthropic), used through Claude Code, wrote the
+Lean definitions, statements and proofs, the numerical program, and the first draft of this paper. GPT-6.3
+Astra (OpenAI) derived the equations of motion independently and reviewed the formal statements and the draft. The
+author chose the problem, decided on the contact conditions and on the generalization to an arbitrary
+radius of gyration, and approved the definitions. The correctness of the proofs does not rest on the AI
+systems, since the Lean kernel checks them.
+
+\section*{Code}
+
+The library, the numerical program and the source of this paper are available at
+\url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1
+and Mathlib 4.37.1. The command \lean{make check} runs all formal checks, and \lean{make numerics} runs the
+numerical tests (Python with NumPy, Matplotlib and pytest) and draws Figure~\ref{fig:regions}.
+
+\bibliographystyle{plainurl}
+\bibliography{refs}
+\end{document}

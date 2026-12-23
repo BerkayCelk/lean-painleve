@@ -52,4 +52,4 @@ Uniform rod: `B = 1 + 3 cos²θ − 3 μ sin θ cos θ`, `μ_P(θ) = (1/3 + cos�
 `4/3` at `tan θ = 2`.
 
 Numeric check, uniform rod, μ = 1.6, maintained contact: `tan θ = 2` gives `B = −0.32`, `N = −3.125 mg`;
-θ = 63° gives `B = −0.3233`, `N = −3.093 mg` (literature: `−3.1 mg`).
+θ = 63° gives `B = −0.3233`, `N = −3.093 mg`.

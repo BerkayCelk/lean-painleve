@@ -51,7 +51,7 @@ that `N` determines the rest of the solution.
 
 ## Phase 6 — write-up
 
-- arXiv preprint (`paper/main.tex`, tectonic)
+- arXiv preprint (`paper/main.tex`, `make paper`) — draft complete
 - 2-minute explainer video; CV line.
 
 ## Acceptance

@@ -15,7 +15,7 @@ Target statements (uniform rod, length 2ℓ, mass m, lower end in contact, slidi
    **no** tuple `(a, α, N, F)` satisfying Newton–Euler + unilateral contact (`N ≥ 0`) + Coulomb
    sliding friction (`F = μN` in the sign convention of `docs/DERIVATION.md`).
 2. `μ_P` is minimised at `tan θ = 2` with value `4/3` (i.e. `μ_P(θ) ≥ 4/3` for all `θ ∈ (0, π/2)`).
-3. Optional numeric check: `tan θ = 2`, `μ = 1.6` → contradiction; literature value `N = −3.1 mg`.
+3. Optional numeric check: `tan θ = 2`, `μ = 1.6` → contradiction (`N = −3.125 mg`).
 
 General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r² = I/m` (radius of gyration
 squared); uniform rod `r² = ℓ²/3`.
