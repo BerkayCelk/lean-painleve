@@ -22,7 +22,7 @@ jobs:
         run: lake build
 
       - name: Re-check oleans (leanchecker)
-        run: lake env leanchecker LeanPainleve
+        run: make checker
 
       - name: No sorry
         run: |

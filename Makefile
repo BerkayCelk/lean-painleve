@@ -15,8 +15,10 @@ audit:
 	@if [ -f Audit.lean ]; then lake env lean Audit.lean; \
 	else echo "Audit.lean not present yet"; fi
 
+# One process per module, two at a time: `leanchecker LeanPainleve` loads Mathlib once per module, all
+# at the same time, and runs out of memory.
 checker:
-	lake env leanchecker LeanPainleve
+	ls LeanPainleve/*.lean | sed 's|/|.|; s|\.lean$$||' | xargs -P 2 -n 1 lake env leanchecker
 	@echo "olean re-check ok"
 
 numerics:
