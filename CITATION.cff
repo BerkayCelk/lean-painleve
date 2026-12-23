@@ -4,6 +4,7 @@ message: "If you use this library, please cite it as below."
 authors:
   - family-names: Çelik
     given-names: Berkay
+    affiliation: "Manisa Celal Bayar University"
 type: software
 license: MIT
 repository-code: "https://github.com/BerkayCelk/lean-painleve"
