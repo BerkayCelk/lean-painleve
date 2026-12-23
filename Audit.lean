@@ -44,4 +44,5 @@ import LeanPainleve
 #print axioms LeanPainleve.μP_eq_four_thirds_iff
 #print axioms LeanPainleve.rod_paradox
 #print axioms LeanPainleve.exists_rod_paradox_iff
+#print axioms LeanPainleve.rod_example
 #print axioms LeanPainleve.normal_force_arctan_two

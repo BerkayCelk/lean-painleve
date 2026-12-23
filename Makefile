@@ -1,7 +1,9 @@
-.PHONY: build sorry audit checker check numerics
+.PHONY: build sorry audit checker check numerics paper
 
 # PYTHONPATH is cleared because a sourced ROS setup injects broken pytest plugins.
-PY = env -u PYTHONPATH $(HOME)/.venvs/painleve/bin/python
+# Any Python with numpy, matplotlib and pytest works: make numerics PYTHON=python3
+PYTHON ?= $(or $(wildcard $(HOME)/.venvs/painleve/bin/python),python3)
+PY = env -u PYTHONPATH $(PYTHON)
 
 build:
 	lake build
@@ -12,8 +14,8 @@ sorry:
 	@echo "no sorry"
 
 audit:
-	@if [ -f Audit.lean ]; then lake env lean Audit.lean; \
-	else echo "Audit.lean not present yet"; fi
+	@lake env lean Audit.lean > .lake/audit.txt || { cat .lake/audit.txt; exit 1; }
+	@python3 scripts/check_axioms.py < .lake/audit.txt
 
 # One process per module, two at a time: `leanchecker LeanPainleve` loads Mathlib once per module, all
 # at the same time, and runs out of memory.
@@ -24,5 +26,9 @@ checker:
 numerics:
 	$(PY) -m pytest -q -p no:cacheprovider tests
 	$(PY) numerics/run_regions.py
+
+paper:
+	python3 paper/make_snippets.py
+	cd paper && tectonic main.tex
 
 check: build sorry audit checker

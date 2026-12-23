@@ -64,8 +64,21 @@ theorem exists_rod_paradox_iff (hm : 0 < m) (hl : 0 < l) (hg : 0 < g) :
   rw [← μMin_rod hl]
   exact exists_paradox_iff hm (rodRadius_pos hl) hl hg
 
+/-- The hypotheses can be satisfied: the same rod at `tan θ = 2` has a consistent solution for
+`μ = 1` and none for `μ = 1.6`. -/
+theorem rod_example :
+    HasConsistentSolution 1 (rodRadius 1) 1 1 1 (arctan 2) 0 ∧
+      ¬ HasConsistentSolution 1 (rodRadius 1) 1 1 1.6 (arctan 2) 0 := by
+  have h₀ : 0 < arctan 2 := arctan_pos.2 two_pos
+  have h₁ := arctan_lt_pi_div_two 2
+  have hμ := (μP_eq_four_thirds_iff one_pos h₀ h₁).2 (tan_arctan 2)
+  have hr := rodRadius_pos one_pos
+  constructor
+  · exact hasConsistentSolution_of_lt one_pos hr one_pos h₀ h₁ (by rw [hμ]; norm_num)
+  · exact painleve_paradox one_pos hr one_pos h₀ h₁ (by norm_num) (by rw [hμ]; norm_num)
+
 /-- Numeric check: at `tan θ = 2`, `μ = 1.6` and `ω = 0`, maintained contact would need the normal
-force `N = -3.125 * m * g` (literature: `-3.1 * m * g`). -/
+force `N = -3.125 * m * g`. -/
 theorem normal_force_arctan_two (hl : 0 < l)
     (h : SlidingDynamics m (rodRadius l) l g 1.6 (arctan 2) 0 a 0 α N F) :
     N = -3.125 * (m * g) := by
