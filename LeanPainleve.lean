@@ -4,3 +4,8 @@ import LeanPainleve.Threshold
 import LeanPainleve.Inconsistency
 import LeanPainleve.Classification
 import LeanPainleve.UniformRod
+import LeanPainleve.Critical
+import LeanPainleve.Motion
+import LeanPainleve.Unreachable
+import LeanPainleve.Analysis
+import LeanPainleve.Reachable
