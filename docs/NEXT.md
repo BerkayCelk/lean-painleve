@@ -3,12 +3,7 @@
 Single source of truth for "what do I do now". Update this file (and README checkboxes) when a
 step is finished.
 
-## Session protocol (every agent)
-
-1. Read this file first.
-2. At the end of the session: **prepend an entry to `PROGRESS.md`** (date — agent — phase;
-   did / files / result / commit / next / open questions) and update this file when the current
-   task changes. This is how the next agent (a different one) picks up where you stopped.
+Session protocol: see `AGENTS.md`.
 
 ## Now (2027-01-15 onward)
 

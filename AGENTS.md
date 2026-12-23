@@ -17,27 +17,27 @@ Target statements (uniform rod, length 2ℓ, mass m, lower end in contact, slidi
 2. `μ_P` is minimised at `tan θ = 2` with value `4/3` (i.e. `μ_P(θ) ≥ 4/3` for all `θ ∈ (0, π/2)`).
 3. Optional numeric check: `tan θ = 2`, `μ = 1.6` → contradiction; literature value `N = −3.1 mg`.
 
-General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r² = I/(mℓ²)`; uniform rod
-`r² = ℓ²/3`.
+General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r² = I/m` (radius of gyration
+squared); uniform rod `r² = ℓ²/3`.
 
-## Status (2026-12-23)
+## Where to look
 
-- Setup only. `lake build` is green; the library is still the template (`LeanPainleve/Basic.lean`).
-- Work window starts **2027-01-15**. First task: warm-up 2R Jacobian singularity.
-- **What to do now: read `docs/NEXT.md` first**, it is the single source of truth for the current
-  task. Then `docs/PLAN.md` for the phases and `docs/DERIVATION.md` for the equations.
+- Current task: `docs/NEXT.md` (single source of truth, read it first).
+- Phases and planned files: `docs/PLAN.md`. Equations and sign conventions: `docs/DERIVATION.md`.
+- Literature: `docs/REFS.md`. Tools: `docs/TOOLS.md`.
 
 ## Toolchain / commands
 
 - Lean `v4.37.1`, Mathlib `v4.37.1` (pinned in `lean-toolchain`, `lakefile.toml`,
   `lake-manifest.json`). Everything is prebuilt in `.lake`; do not touch it.
-- `make check` = `lake build` + `make sorry` + `make audit` (same as CI).
+- `make check` = `lake build` + `make sorry` + `make audit` + `make checker` (leanchecker).
 - `lake build` — must pass after every change.
-- `lake env lean Audit.lean` — prints the axioms of the audited theorems.
+- `lake env lean Audit.lean` — prints the axioms of the audited theorems (file is added in Phase 4;
+  `make audit` skips it until then).
 - `grep -rn --include='*.lean' -E '\bsorry\b' LeanPainleve LeanPainleve.lean` — must be empty.
 - Do NOT run `lake update`, do NOT edit `lean-toolchain`, do NOT add dependencies without asking.
 - Useful Mathlib search: https://loogle.lean-lang.org , https://leansearch.net
-  or locally `python3 scripts/loogle.py "<pattern>"`. Tool list: `docs/TOOLS.md`.
+  or locally `python3 scripts/loogle.py "<pattern>"`.
 
 ## Hard rules
 
@@ -55,23 +55,6 @@ General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r
 2. At the end of the session: prepend an entry to `PROGRESS.md` (date — agent — phase;
    did / files / result / commit / next / open questions) and update `docs/NEXT.md` if the
    current task changed. This is how the next agent (a different one) picks up where you stopped.
-
-## Layout
-
-- `LeanPainleve.lean` — root import
-- `LeanPainleve/Basic.lean` — template; to be replaced
-- Planned: `Defs.lean` (rod, contact, Coulomb), `Threshold.lean` (`μ_P`, minimum 4/3),
-  `Inconsistency.lean` (no-solution theorem), `Audit.lean`
-- `docs/` — `PLAN.md`, `DERIVATION.md` (draft equations + sign conventions), `REFS.md`
-- `paper/`, `tests/` — later (LaTeX via tectonic; Python venv `~/.venvs/painleve`)
-
-## Key references
-
-- Nordmark, Dankowicz, Champneys (2016), arXiv:1601.03545 — Eq. (5):
-  `μ > μ_P(θ) = (r² + ℓ²cos²θ)/(ℓ² sinθ cosθ)`; min `4/3` at `θ = arctan 2`.
-- Stewart (2000), SIAM Review 42(1):3–39 — rigid-body dynamics with friction and impact (LCP).
-- Génot & Brogliato (1999), Eur. J. Mech. A 18:653–678 — `μ_c = 8/(3√3)`.
-- Hogan & Kristiansen (2017), Proc. R. Soc. A 473 — regularization by compliance.
 
 ## Libraries
 
