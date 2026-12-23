@@ -5,30 +5,15 @@ step is finished.
 
 Session protocol: see `AGENTS.md`.
 
-## Now (2027-01-15 onward)
+## Now
 
-**Phase 0 — warm-up.** Create `LeanPainleve/Warmup.lean`:
+**Phase 4 — ship.** The Lean part is complete and `Audit.lean` exists. Next: Python numerics and
+figure of the inconsistency region, then the preprint (see `docs/PLAN.md`).
 
-```lean
-import Mathlib
+## Done
 
-namespace LeanPainleve
-
-/-- Determinant of the planar 2R Jacobian. -/
-def detJ (l₁ l₂ θ₂ : ℝ) : ℝ := l₁ * l₂ * Real.sin θ₂
-
-theorem detJ_zero_iff (l₁ l₂ : ℝ) (h₁ : l₁ ≠ 0) (h₂ : l₂ ≠ 0) (θ₂ : ℝ) :
-    detJ l₁ l₂ θ₂ = 0 ↔ Real.sin θ₂ = 0 := by
-  sorry
-
-end LeanPainleve
-```
-
-Acceptance: `lake build` passes, `make sorry` clean for every file except this one while the
-`sorry` is being replaced; then replace it with a proof and add `import LeanPainleve.Warmup` to
-`LeanPainleve.lean`.
-
-## Next after that
-
-Phase 1 `Defs.lean` — see `docs/PLAN.md` and `docs/DERIVATION.md`. Do not start Phase 1 before the
-humans sign off on the equations in `docs/DERIVATION.md`.
+- Phase 0 — `LeanPainleve/Warmup.lean` (`detJ`, `detJ_zero_iff`).
+- Phase 1 — `LeanPainleve/Defs.lean`.
+- Phase 2 — `LeanPainleve/Threshold.lean`.
+- Phase 3 — `LeanPainleve/Inconsistency.lean`.
+- Phase 4, audit — `Audit.lean`.

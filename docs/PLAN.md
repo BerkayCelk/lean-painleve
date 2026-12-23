@@ -9,25 +9,23 @@ after every commit.
 - `detJ l₁ l₂ θ := l₁ * l₂ * Real.sin θ`
 - `detJ = 0 ↔ Real.sin θ = 0` (for `l₁, l₂ ≠ 0`)
 
-## Phase 1 — definitions (`LeanPainleve/Defs.lean`)
+## Phase 1 — definitions (`LeanPainleve/Defs.lean`) — done
 
-- `rodContactSolution μ θ θdot : Prop` — exists `(a α N F : ℝ)` satisfying the three equations of
-  `docs/DERIVATION.md` (1)–(3), with `N ≥ 0`, `F = μ * N` (sliding convention of the doc).
-- Hypotheses: `0 < θ`, `θ < π/2`, `0 < m`, `0 < ℓ`, `0 < g`, `0 ≤ μ`.
-- Freeze the statement first with `sorry`, check it against `docs/DERIVATION.md`, then prove.
+- `SlidingDynamics`: Newton–Euler equations and `F = μ * N` of `docs/DERIVATION.md`
+- `SlidingContact`: adds `N ≥ 0`, `aₙ ≥ 0`, `N * aₙ = 0`
+- `HasConsistentSolution m l g μ θ ω`: some `(a, aₙ, α, N, F)` satisfies `SlidingContact`
 
-## Phase 2 — threshold (`LeanPainleve/Threshold.lean`)
+## Phase 2 — threshold (`LeanPainleve/Threshold.lean`) — done
 
-- `μP θ := (Real.tan θ ^ 2 + 4) / (3 * Real.tan θ)`
-- `theorem μP_ge : 4/3 ≤ μP θ` for `0 < θ < π/2`
-- `theorem μP_eq_at_two : μP (arctan 2) = 4/3`
-- `theorem μP_iff : 0 < Real.cos θ → ...` link to `(1 + 3 cos²θ) / (3 sin θ cos θ)` form
+- `μP θ := (1/3 + cos²θ) / (sin θ cos θ)`; `μP_eq_tan`: equals `(tan²θ + 4) / (3 tan θ)`
+- `four_thirds_le_μP`, `μP_eq_four_thirds_iff` (equality iff `tan θ = 2`), `μP_arctan_two`
 
-## Phase 3 — main theorem (`LeanPainleve/Inconsistency.lean`)
+## Phase 3 — main theorem (`LeanPainleve/Inconsistency.lean`) — done
 
-- at rest (`θdot = 0`): `μ > μP θ → ¬ rodContactSolution μ θ 0`
-- general instant: if `ℓ sin θ θdot² < g` and `μ > μP θ` → no solution
-- corollary: `μ ≥ 4/3` gives some `θ` (e.g. `arctan 2`) with no solution.
+- `painleve_paradox`: `ℓ sin θ ω² < g` and `μ > μP θ` → no consistent solution
+- `hasConsistentSolution_iff`: under the same condition on `ω`, a solution exists iff `μ < μP θ`
+- `exists_paradox_iff`: for `ω = 0` some acute angle has no solution iff `4/3 ≤ μ`
+- `normal_force_arctan_two`: numeric check `N = −3.125 mg`
 
 ## Phase 4 — audit + ship
 
