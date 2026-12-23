@@ -27,12 +27,29 @@ after every commit.
 - `exists_paradox_iff`: for `ω = 0` some acute angle has no solution iff `4/3 ≤ μ`
 - `normal_force_arctan_two`: numeric check `N = −3.125 mg`
 
-## Phase 4 — audit + ship
+## Phase 4 — classification (`LeanPainleve/Classification.lean`) — done
 
-- `Audit.lean` with `#print axioms` for every public theorem
-- `README.md`: 3-sentence question + answer, file table; CI green
-- Python numerics (`tests/`, `run_*.py`) + figure; arXiv preprint (`paper/main.tex`, tectonic)
+Solutions are counted by `normalForces m l g μ θ ω : Set ℝ`; `SlidingDynamics.unique_of_normal` shows
+that `N` determines the rest of the solution.
+
+| | `μ < μP θ` | `μ = μP θ` | `μ > μP θ` |
+|---|---|---|---|
+| `ℓ sin θ ω² < g` | one (contact) | none | none |
+| `ℓ sin θ ω² = g` | one (`N = 0`) | every `N ≥ 0` | one (`N = 0`) |
+| `ℓ sin θ ω² > g` | one (lift-off) | one (lift-off) | two (contact, lift-off) |
+
+`Audit.lean` prints the axioms of every public theorem.
+
+## Phase 5 — numerics (`numerics/`, `tests/`) — done
+
+- `numerics/painleve.py` solves the raw equations; `tests/` compares it with the Lean statements
+- `numerics/run_regions.py` draws `figures/regions.{pdf,png}`; run both with `make numerics`
+
+## Phase 6 — write-up
+
+- arXiv preprint (`paper/main.tex`, tectonic)
 - 2-minute explainer video; CV line.
+- Optional: general body with radius of gyration `r` (needs a change in `Defs.lean`).
 
 ## Acceptance
 

@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-23 — Claude Code — Phases 4–5
+- **Did:** counted the solutions in all nine cases; numerical solver on the raw equations, compared with the Lean statements on 200,000 random states; figure of the regions. Phases renumbered with Berkay's permission (classification is new, write-up is now Phase 6).
+- **Files:** `LeanPainleve/Classification.lean`, `Audit.lean`, `numerics/`, `tests/`, `figures/`, `Makefile`, `README.md`, `docs/`
+- **Result:** `make check` ok, `make numerics` ok (4 tests)
+- **Commit:** see `git log`; Phases 0–3 pushed, Phases 4–5 not yet
+- **Next:** Phase 6 — preprint outline
+- **Open questions:** generalise to a body with radius of gyration `r`?
+
 ## 2026-12-23 — Claude Code — Phases 0–3, audit
 - **Did:** Phase 0–3 theorems and `Audit.lean`. Berkay signed off on the equations and chose the complementarity form (`N ≥ 0`, `aₙ ≥ 0`, `N * aₙ = 0`) for "consistent solution". GPT-6.3 Astra derived the equations blind (agrees) and reviewed the statements (no blocker, minor remarks applied).
 - **Files:** `LeanPainleve/{Warmup,Defs,Threshold,Inconsistency}.lean`, `Audit.lean`, `docs/`, `README.md`; template `Basic.lean` removed

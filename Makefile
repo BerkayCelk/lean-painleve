@@ -1,4 +1,7 @@
-.PHONY: build sorry audit checker check
+.PHONY: build sorry audit checker check numerics
+
+# PYTHONPATH is cleared because a sourced ROS setup injects broken pytest plugins.
+PY = env -u PYTHONPATH $(HOME)/.venvs/painleve/bin/python
 
 build:
 	lake build
@@ -15,5 +18,9 @@ audit:
 checker:
 	lake env leanchecker LeanPainleve
 	@echo "olean re-check ok"
+
+numerics:
+	$(PY) -m pytest -q -p no:cacheprovider tests
+	$(PY) numerics/run_regions.py
 
 check: build sorry audit checker

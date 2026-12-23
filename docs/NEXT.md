@@ -7,8 +7,8 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
-**Phase 4 — ship.** The Lean part is complete and `Audit.lean` exists. Next: Python numerics and
-figure of the inconsistency region, then the preprint (see `docs/PLAN.md`).
+**Phase 6 — write-up.** Outline of the preprint `paper/main.tex` (see `docs/PLAN.md`). Decide first
+whether to generalise the rod to a body with radius of gyration `r`.
 
 ## Done
 
@@ -16,4 +16,5 @@ figure of the inconsistency region, then the preprint (see `docs/PLAN.md`).
 - Phase 1 — `LeanPainleve/Defs.lean`.
 - Phase 2 — `LeanPainleve/Threshold.lean`.
 - Phase 3 — `LeanPainleve/Inconsistency.lean`.
-- Phase 4, audit — `Audit.lean`.
+- Phase 4 — `LeanPainleve/Classification.lean`, `Audit.lean`.
+- Phase 5 — `numerics/`, `tests/`, `figures/`.

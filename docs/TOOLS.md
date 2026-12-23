@@ -8,6 +8,7 @@
 | Full check | `make check` = build + sorry grep + Audit + leanchecker |
 | Mathlib search (pattern) | `python3 scripts/loogle.py "Real.sin_zero"` → JSON API of loogle |
 | Mathlib search (natural language) | https://leansearch.net (web) |
+| Numerics | `make numerics` = pytest + `figures/regions.{pdf,png}` |
 | Olean re-check | `make checker` → `lake env leanchecker LeanPainleve` (~5 s) |
 | CI | `.github/workflows/lean.yml`: elan → cache → build → leanchecker → sorry grep |
 | Pre-commit hook | `scripts/install-hooks.sh` (installs `.git/hooks/pre-commit` → `make check`) |
