@@ -20,6 +20,7 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 ## 2026-12-23 — Claude Code — Phase 6, draft
 - **Did:** first full draft of the preprint; bibliography checked against Crossref/arXiv; two reviews of the draft by GPT-6.3 Astra, findings applied. `make audit` now fails on a missing theorem or a non-standard axiom and runs in CI. New theorem `rod_example` (concrete values).
 - **Files:** `paper/`, `scripts/check_axioms.py`, `LeanPainleve/UniformRod.lean`, `Audit.lean`, `Makefile`, CI, `README.md`, `docs/`
+- **Added after a look at `homochirality-bounds`:** overview drawing, two explanatory figures, (Lean) tags, appendix with the Lean names. Its REVTeX template was not adopted: two columns are too narrow for the Lean code.
 - **Corrected:** arXiv:1601.03545 is by Champneys and Várkonyi, not Nordmark et al.; `−3.1 mg` was labelled a literature value without a source.
 - **Result:** `make check`, `make numerics`, `make paper` ok
 - **Commit:** see `git log`

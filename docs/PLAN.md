@@ -47,7 +47,8 @@ that `N` determines the rest of the solution.
 ## Phase 5 — numerics (`numerics/`, `tests/`) — done
 
 - `numerics/painleve.py` solves the raw equations; `tests/` compares it with the Lean statements
-- `numerics/run_regions.py` draws `figures/regions.{pdf,png}`; run both with `make numerics`
+- `numerics/run_regions.py` draws `figures/regions`, `numerics/run_explain.py` draws `figures/solutions`
+  and `figures/minimum`; run all with `make numerics`
 
 ## Phase 6 — write-up
 

@@ -18,6 +18,11 @@ seen at angle `θ` from the floor; `ω` is its angular velocity. The critical fr
 
 ![Number of consistent solutions in parameter space](figures/regions.png)
 
+Why there can be no solution, one, or two: the equations of motion give the black line, the floor allows the
+blue corner, and a solution is a point on both.
+
+![The equations of motion against the contact condition](figures/solutions.png)
+
 | Theorem | Statement (acute `θ`) |
 |---|---|
 | `painleve_paradox` | no consistent solution if `μ > μ_P(θ)` and `ℓ sin θ ω² < g` |

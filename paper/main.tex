@@ -5,6 +5,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{textcomp}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage[hidelinks]{hyperref}
@@ -61,7 +62,37 @@ the side to which the rod leans (Figure~\ref{fig:model}). At one instant, take t
 $\tan\theta=2$, a friction coefficient $\mu=1.6$, and no rotation. If the end stays on
 the floor, the equations of motion require a normal force $N=-3.125\,mg$: the floor would have to
 pull. If the end leaves the floor, then $N=0$, and gravity accelerates the end into the floor. Both
-options are impossible, so rigid-body mechanics with Coulomb friction has no answer.
+options are impossible, so rigid-body mechanics with Coulomb friction has no answer
+(Figure~\ref{fig:overview}).
+
+\begin{figure}[t]
+\centering
+\newcommand{\scene}{%
+  \fill[black!8] (-1.5,-0.22) rectangle (2.9,0);
+  \draw[thick] (-1.5,0) -- (2.9,0);}
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},every node/.style={font=\small}]
+  \begin{scope}
+    \scene
+    \draw[line width=4pt,black!30,line cap=round] (0,0) -- (63.43:2.5);
+    \draw[->,very thick,red!75!black] (0,0) -- (0,-1.05) node[right] {$N=-3.125\,mg$};
+    \fill (0,0) circle (2pt);
+    \node[anchor=north,align=center] at (0.7,-1.3) {\textbf{The end stays on the floor.}\\
+      The floor would have to pull.};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \scene
+    \draw[line width=4pt,black!30,line cap=round] (0,0) -- (63.43:2.5);
+    \draw[->,very thick,red!75!black] (0,0) -- (0,-1.05) node[right] {$a_n=-g$};
+    \fill (0,0) circle (2pt);
+    \node[anchor=north,align=center] at (0.7,-1.3) {\textbf{The end leaves the floor, $N=0$.}\\
+      The end would accelerate into the floor.};
+  \end{scope}
+\end{tikzpicture}
+\caption{The paradox for a uniform rod with $\tan\theta=2$, $\mu=1.6$ and no rotation, whose lower end
+slides to the left. The arrows show the force that would act on the end (left) and the acceleration it
+would have (right).}
+\label{fig:overview}
+\end{figure}
 
 This is the Painlev\'e paradox, named after Painlev\'e's work on sliding friction
 \cite{painleve1895}; Champneys and V\'arkonyi \cite{champneys2016} review its history, which goes
@@ -89,6 +120,9 @@ for the uniform rod, and the distinction between inconsistent and indeterminate 
 in \cite{champneys2016}. New is the formal development, in which the hypotheses are explicit and the
 proofs are checked by a machine. We searched arXiv and GitHub in December 2026 and found no
 earlier formalization of the paradox; such a search cannot exclude that one exists.
+
+Lemmas, theorems and corollaries marked (Lean) are proved in Lean; the proofs in the text are for the reader.
+Appendix~\ref{app:names} gives the name of each formal statement and lists what is not formalized.
 
 \section{Model}\label{sec:model}
 
@@ -169,7 +203,7 @@ Let
 Without a contact force, $P$ would have the normal acceleration $-D/m$. It would accelerate into the
 floor if $D>0$ (slow rotation) and away from it if $D<0$ (fast rotation).
 
-\begin{lemma}\label{lem:reduction}
+\begin{lemma}[Lean]\label{lem:reduction}
 Equations \eqref{eq:x}--\eqref{eq:coulomb} imply $m a_n=BN-D$. Conversely, for every real $N$ there
 is exactly one tuple $(a,a_n,\alpha,F)$ that satisfies them.
 \end{lemma}
@@ -180,7 +214,7 @@ for $a_n$. For given $N$, equations \eqref{eq:coulomb}, \eqref{eq:moment}, \eqre
 \eqref{eq:x} determine $F$, $\alpha$, $a_n$ and $a$ in this order.
 \end{proof}
 
-\begin{lemma}\label{lem:sign}
+\begin{lemma}[Lean]\label{lem:sign}
 $B=\dfrac{\ell^2}{r^2}\sin\theta\cos\theta\,\bigl(\muP(\theta)-\mu\bigr)$. In particular, $B$ is
 positive, zero, or negative exactly when $\mu$ is below, at, or above $\muP(\theta)$.
 \end{lemma}
@@ -201,7 +235,7 @@ By Lemma~\ref{lem:reduction}, consistent solutions correspond to the numbers $N$
 \end{equation}
 a linear complementarity problem \cite{cottle2009} in one variable.
 
-\begin{theorem}\label{thm:count}
+\begin{theorem}[Lean]\label{thm:count}
 For $m,r,\ell>0$, $0<\theta<\pi/2$ and real $g,\mu,\omega$, the consistent solutions are the following.
 \begin{center}
 \begin{tabular}{lccc}
@@ -228,12 +262,23 @@ both lift-off and maintained contact are consistent at this instant, and the mod
 them. In the degenerate case where both conditions hold with equality, there are even infinitely many
 solutions.
 
-\begin{corollary}\label{cor:paradox}
+\begin{corollary}[Lean]\label{cor:paradox}
 If $\ell\omega^2\sin\theta<g$, a consistent solution exists if and only if $\mu<\muP(\theta)$.
 \end{corollary}
 \snippet{paradox}
 
-Figure~\ref{fig:regions} shows the regions for the uniform rod.
+Figure~\ref{fig:solutions} shows the reason for the different numbers of solutions, and
+Figure~\ref{fig:regions} the regions for the uniform rod.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/solutions.pdf}
+\caption{Solutions of \eqref{eq:lcp} for the uniform rod with $\tan\theta=2$. The black line is
+$ma_n=BN-D$, the blue corner is the set allowed by \eqref{eq:contact}, and the orange points are the
+solutions. For $\mu=1.6$ the line falls, because a larger normal force accelerates $P$ downwards. In the two
+right panels, $\ell\omega^2\sin\theta=2g$.}
+\label{fig:solutions}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -246,7 +291,7 @@ Left: no rotation. Right: $\mu=1.6$.}
 
 \subsection{The smallest friction coefficient}
 
-\begin{theorem}\label{thm:min}
+\begin{theorem}[Lean]\label{thm:min}
 For $0<\theta<\pi/2$,
 \begin{equation*}
   \muP(\theta)\ \ge\ \mumin:=\frac{2r\sqrt{r^2+\ell^2}}{\ell^2},
@@ -263,7 +308,16 @@ there is no consistent solution at $\theta$ exactly when $\mu\ge\muP(\theta)$, a
 
 For the uniform rod, $r=\ell/\sqrt3$ gives $q=2r$, so $\mumin=4/3$ at $\tan\theta=2$. A friction
 coefficient of $4/3$ is large, but $\mumin$ tends to zero with $r/\ell$: bodies whose mass is
-concentrated near the centre show the paradox at small friction, for suitable angles \cite{champneys2016}.
+concentrated near the centre show the paradox at small friction, for suitable angles \cite{champneys2016}. Figure~\ref{fig:minimum}
+compares three bodies.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/minimum.pdf}
+\caption{Left: the threshold $\muP(\theta)$ for three radii of gyration, with the minima of
+Theorem~\ref{thm:min}. Right: the minimum $\mumin$ as a function of $r/\ell$.}
+\label{fig:minimum}
+\end{figure}
 
 \section{Formalization}\label{sec:lean}
 
@@ -376,7 +430,38 @@ systems, since the Lean kernel checks them.
 The library, the numerical program and the source of this paper are available at
 \url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1
 and Mathlib 4.37.1. The command \lean{make check} runs all formal checks, and \lean{make numerics} runs the
-numerical tests (Python with NumPy, Matplotlib and pytest) and draws Figure~\ref{fig:regions}.
+numerical tests (Python with NumPy, Matplotlib and pytest) and draws
+Figures~\ref{fig:solutions}--\ref{fig:minimum}.
+
+\appendix
+\section{Formal statements}\label{app:names}
+
+All names are in the namespace \lean{LeanPainleve}.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Result & Lean name\\
+\midrule
+Lemma~\ref{lem:reduction}, formula for $a_n$ & \lean{SlidingDynamics.normal\_accel\_eq}\\
+Lemma~\ref{lem:reduction}, existence for given $N$ & \lean{exists\_slidingDynamics}\\
+Lemma~\ref{lem:reduction}, uniqueness for given $N$ & \lean{SlidingDynamics.unique\_of\_normal}\\
+Lemma~\ref{lem:sign} & \lean{contactCoeff\_eq}, \lean{contactCoeff\_pos\_iff},\\
+ & \lean{contactCoeff\_eq\_zero\_iff}, \lean{contactCoeff\_neg\_iff}\\
+Condition \eqref{eq:lcp} & \lean{mem\_normalForces\_iff}\\
+Theorem~\ref{thm:count}, slow rotation & \lean{normalForces\_of\_slow\_of\_lt}, \lean{normalForces\_of\_slow\_of\_ge}\\
+Theorem~\ref{thm:count}, equality & \lean{normalForces\_of\_eq\_of\_ne}, \lean{normalForces\_of\_eq\_of\_eq}\\
+Theorem~\ref{thm:count}, fast rotation & \lean{normalForces\_of\_fast\_of\_le}, \lean{normalForces\_of\_fast\_of\_gt}\\
+Corollary~\ref{cor:paradox} & \lean{hasConsistentSolution\_iff}, \lean{painleve\_paradox}\\
+Theorem~\ref{thm:min} & \lean{\textmu Min\_le\_\textmu P}, \lean{\textmu P\_eq\_\textmu Min\_iff}, \lean{exists\_paradox\_iff}\\
+Uniform rod, minimum $4/3$ & \lean{four\_thirds\_le\_\textmu P}, \lean{\textmu P\_eq\_four\_thirds\_iff}\\
+Uniform rod, $N=-3.125\,mg$ & \lean{normal\_force\_arctan\_two}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Not formalized are the derivation of \eqref{eq:x}--\eqref{eq:moment} from the laws of mechanics, the
+limit of $\mumin$ for small $r/\ell$, the numerical check, and the results cited from the literature.
 
 \bibliographystyle{plainurl}
 \bibliography{refs}

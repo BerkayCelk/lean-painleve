@@ -49,10 +49,14 @@ def label(ax, x, y, title, detail):
     ax.text(x, y, detail, ha="center", va="top", color=MUTED, fontsize=8, linespacing=1.3)
 
 
-def main():
+def set_style():
     plt.rcParams.update({"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": AXIS,
                          "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
                          "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+
+
+def main():
+    set_style()
     fig, (left, right) = plt.subplots(1, 2, figsize=(9.2, 4.1), layout="constrained")
     deg = centres(0, 90)
     line_deg = np.linspace(0.5, 89.5, 1000)
