@@ -27,6 +27,7 @@ numerics:
 	$(PY) -m pytest -q -p no:cacheprovider tests
 	$(PY) numerics/run_regions.py
 	$(PY) numerics/run_explain.py
+	$(PY) numerics/run_orbits.py
 
 paper:
 	python3 paper/make_snippets.py

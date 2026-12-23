@@ -92,3 +92,7 @@ import LeanPainleve
 #print axioms LeanPainleve.SlidingMotion.reaches_of_tendsto_atTop
 #print axioms LeanPainleve.forceDiverges_iff
 #print axioms LeanPainleve.rod_forceDiverges_iff
+#print axioms LeanPainleve.le_max_of_deriv_nonpos
+#print axioms LeanPainleve.SlidingMotion.exists_abs_ω_le
+#print axioms LeanPainleve.SlidingMotion.exists_tendsto
+#print axioms LeanPainleve.SlidingMotion.force_bounded
