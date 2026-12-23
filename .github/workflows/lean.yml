@@ -1,0 +1,28 @@
+name: Lean build and sorry check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: lake build
+
+      - name: No sorry
+        run: |
+          if grep -rn --include='*.lean' -E '\bsorry\b' LeanPainleve LeanPainleve.lean; then
+            echo "sorry found"; exit 1
+          fi
