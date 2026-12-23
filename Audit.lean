@@ -20,3 +20,16 @@ import LeanPainleve
 #print axioms LeanPainleve.hasConsistentSolution_of_le
 #print axioms LeanPainleve.exists_paradox_iff
 #print axioms LeanPainleve.normal_force_arctan_two
+#print axioms LeanPainleve.hasConsistentSolution_iff_nonempty
+#print axioms LeanPainleve.SlidingDynamics.unique_of_normal
+#print axioms LeanPainleve.exists_slidingDynamics
+#print axioms LeanPainleve.mem_normalForces_iff
+#print axioms LeanPainleve.contactCoeff_neg_iff
+#print axioms LeanPainleve.contactCoeff_eq_zero_iff
+#print axioms LeanPainleve.normalForces_of_slow_of_lt
+#print axioms LeanPainleve.normalForces_of_slow_of_ge
+#print axioms LeanPainleve.normalForces_of_fast_of_le
+#print axioms LeanPainleve.normalForces_of_fast_of_gt
+#print axioms LeanPainleve.ncard_normalForces_of_fast_of_gt
+#print axioms LeanPainleve.normalForces_of_eq_of_ne
+#print axioms LeanPainleve.normalForces_of_eq_of_eq
