@@ -21,6 +21,9 @@ jobs:
       - name: Build
         run: lake build
 
+      - name: Re-check oleans (leanchecker)
+        run: lake env leanchecker LeanPainleve
+
       - name: No sorry
         run: |
           if grep -rn --include='*.lean' -E '\bsorry\b' LeanPainleve LeanPainleve.lean; then

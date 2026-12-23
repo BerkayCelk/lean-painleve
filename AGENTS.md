@@ -36,7 +36,8 @@ General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r
 - `lake env lean Audit.lean` — prints the axioms of the audited theorems.
 - `grep -rn --include='*.lean' -E '\bsorry\b' LeanPainleve LeanPainleve.lean` — must be empty.
 - Do NOT run `lake update`, do NOT edit `lean-toolchain`, do NOT add dependencies without asking.
-- Useful Mathlib search: https://loogle.lean-lang.org , https://leansearch.net .
+- Useful Mathlib search: https://loogle.lean-lang.org , https://leansearch.net
+  or locally `python3 scripts/loogle.py "<pattern>"`. Tool list: `docs/TOOLS.md`.
 
 ## Hard rules
 

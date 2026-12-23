@@ -1,4 +1,4 @@
-.PHONY: build sorry audit check
+.PHONY: build sorry audit checker check
 
 build:
 	lake build
@@ -12,4 +12,8 @@ audit:
 	@if [ -f Audit.lean ]; then lake env lean Audit.lean; \
 	else echo "Audit.lean not present yet"; fi
 
-check: build sorry audit
+checker:
+	lake env leanchecker LeanPainleve
+	@echo "olean re-check ok"
+
+check: build sorry audit checker
