@@ -53,3 +53,10 @@ make check         # build, no sorry, axioms, leanchecker
 make numerics      # Python checks and figure (numpy, matplotlib, pytest)
 make paper         # paper/main.pdf (tectonic)
 ```
+
+## Use of AI
+
+The author chose the problem, decided on the contact conditions and the generalization, approved the
+definitions, and is responsible for the content. The Lean development, the numerical program and the draft of
+the paper were written with an AI system (Claude Opus 5.6, Anthropic); GPT-6.3 Astra (OpenAI) was used to
+cross-check the equations and the draft.

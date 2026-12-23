@@ -1,3 +1,7 @@
 /.lake
 __pycache__/
 paper/main.pdf
+paper/main.log
+paper/main.blg
+paper/main.aux
+paper/main.bbl

@@ -7,8 +7,8 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
-**Phase 6 — write-up.** `paper/main.tex` is a complete draft (`make paper`). Berkay reads it and decides on
-co-authors and the "Use of AI" text (affiliation is set, no e-mail in the paper); then tag a release, cite the tag in the paper, and submit to
+**Phase 6 — write-up.** `paper/main.tex` is a complete draft (`make paper`). Berkay is the only
+author and reads it (affiliation is set, no e-mail in the paper, ORCID to be added later); then tag a release, cite the tag in the paper, and submit to
 arXiv (cs.LO, cross-list physics.class-ph).
 
 ## Done

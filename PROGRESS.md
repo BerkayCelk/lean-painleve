@@ -25,7 +25,7 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 - **Result:** `make check`, `make numerics`, `make paper` ok
 - **Commit:** see `git log`
 - **Next:** Berkay reads the draft
-- **Open questions:** co-authors; wording of "Use of AI"; release tag
+- **Open questions:** ORCID; release tag
 
 ## 2026-12-23 — Claude Code — general body
 - **Did:** with Berkay's approval, changed `Defs.lean` from the uniform rod to a body with radius of gyration `r` (inertia `m r²`); minimum of the threshold is now `μMin r l = 2 r √(r² + ℓ²) / ℓ²`. The rod theorems are kept as the case `r = ℓ/√3`. Statements reviewed by GPT-6.3 Astra.
