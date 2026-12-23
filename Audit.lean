@@ -85,3 +85,10 @@ import LeanPainleve
 #print axioms LeanPainleve.reachesThreshold_of_μCrit_lt
 #print axioms LeanPainleve.reachesThreshold_iff
 #print axioms LeanPainleve.rod_reachesThreshold_iff
+#print axioms LeanPainleve.tendsto_atTop_of_le_deriv
+#print axioms LeanPainleve.exists_motion
+#print axioms LeanPainleve.forceDiverges_of_μCrit_lt
+#print axioms LeanPainleve.exists_tendsto_of_monotone_deriv
+#print axioms LeanPainleve.SlidingMotion.reaches_of_tendsto_atTop
+#print axioms LeanPainleve.forceDiverges_iff
+#print axioms LeanPainleve.rod_forceDiverges_iff

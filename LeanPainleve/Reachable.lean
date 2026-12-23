@@ -108,7 +108,8 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
         l ^ 2 / r ^ 2 * (-sin x * (cos x - μ * sin x) + cos x * (-sin x - μ * cos x)) ≤ -k) :
     ∃ (u n : ℝ → ℝ) (x₀ u₀ : ℝ), x₀ ∈ Ioo a θs ∧ 0 < u₀ ∧ ∀ x ∈ Ioo x₀ θs, u₀ ≤ u x ∧ 0 < n x ∧
       n x * contactCoeff r l μ x = g - l * sin x * u x ∧
-      HasDerivAt u (2 * (spin r l μ x * n x)) x ∧ ContinuousAt n x := by
+      HasDerivAt u (2 * (spin r l μ x * n x)) x ∧
+      ∃ n', HasDerivAt n n' x ∧ g / k ≤ n' * contactCoeff r l μ x := by
   have hbc : Continuous (contactCoeff r l μ) := by unfold contactCoeff; fun_prop
   have hsc : Continuous (spin r l μ) := by unfold spin; fun_prop
   have hc₁ : Continuous fun x ↦ 2 * spin r l μ x * (l * sin x) :=
@@ -117,8 +118,17 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
     (continuous_const.mul hsc).mul continuous_const
   have hsin (x) (hx : x ∈ Ioo a θs) := sin_pos_of_acute (H x hx).1.1 (H x hx).1.2
   have hcos (x) (hx : x ∈ Ioo a θs) := cos_pos_of_acute (H x hx).1.1 (H x hx).1.2
+  have hcot (x) (hx : x ∈ Ioo a θs) : cos x / sin x * g ≤ g / k := by
+    have hs := hsin x hx
+    have hc := hcos x hx
+    have hk1 := (H x hx).2.2.1
+    have h1 : cos x / sin x ≤ 1 / k := by
+      rw [div_le_div_iff₀ hs hk]
+      nlinarith [mul_le_of_le_one_right (mul_pos hs hc).le (cos_le_one x), cos_le_one x]
+    calc cos x / sin x * g ≤ 1 / k * g := by gcongr
+      _ = g / k := by ring
   -- `K` is a lower bound for the normal force
-  obtain ⟨K, hK⟩ : ∃ K, K = g / k ^ 2 := ⟨_, rfl⟩
+  obtain ⟨K, hK⟩ : ∃ K, K = 2 * g / k ^ 2 := ⟨_, rfl⟩
   have hK₀ : 0 < K := by rw [hK]; positivity
   obtain ⟨x₀, hx₀, hKb⟩ : ∃ x₀ ∈ Ioo a θs, K * contactCoeff r l μ x₀ < g := by
     have h1 : Tendsto (fun x ↦ K * contactCoeff r l μ x) (𝓝[<] θs) (𝓝 0) := by
@@ -148,10 +158,10 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
     (by rw [hux₀, hu₀]; field_simp; simp)
   · refine ⟨u, fun x ↦ (g - l * sin x * u x) / contactCoeff r l μ x, x₀, u₀, hx₀, hu₀', ?_⟩
     have hsub : Ioo x₀ θs ⊆ Ioo a θs := Ioo_subset_Ioo_left hx₀.1.le
-    have hn (x) (hx : x ∈ Ico x₀ θs) : 0 < (g - l * sin x * u x) / contactCoeff r l μ x := by
+    have hn (x) (hx : x ∈ Ico x₀ θs) : K ≤ (g - l * sin x * u x) / contactCoeff r l μ x := by
       have h1 := (H x ⟨hx₀.1.trans_le hx.1, hx.2⟩).2.1
       have h2 := hw x hx
-      exact div_pos (by linarith [mul_pos hK₀ h1]) h1
+      exact (le_div_iff₀ h1).2 (by linarith)
     have hmono : MonotoneOn u (Ico x₀ θs) := by
       have hsub' : Ico x₀ θs ⊆ Ioo a θs := fun x hx ↦ ⟨hx₀.1.trans_le hx.1, hx.2⟩
       refine monotoneOn_of_deriv_nonneg (convex_Ico x₀ θs)
@@ -159,23 +169,45 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
         (fun x hx ↦ ?_) fun x hx ↦ ?_ <;> rw [interior_Ico] at hx
       · exact (hu' x (hsub hx)).differentiableAt.differentiableWithinAt
       · rw [(hu' x (hsub hx)).deriv]
-        have h1 := hn x (Ioo_subset_Ico_self hx)
+        have h1 := hK₀.trans_le (hn x (Ioo_subset_Ico_self hx))
         have h2 := hk.le.trans (H x (hsub hx)).2.2.2.1
         positivity
     refine fun x hx ↦ ⟨hux₀ ▸ hmono ⟨le_rfl, hx₀.2⟩ (Ioo_subset_Ico_self hx) hx.1.le,
-      hn x (Ioo_subset_Ico_self hx), div_mul_cancel₀ _ (H x (hsub hx)).2.1.ne', hu' x (hsub hx), ?_⟩
-    have := (hu' x (hsub hx)).continuousAt
-    exact (continuousAt_const.sub ((continuousAt_const.mul continuous_sin.continuousAt).mul
-      this)).div hbc.continuousAt (H x (hsub hx)).2.1.ne'
+      hK₀.trans_le (hn x (Ioo_subset_Ico_self hx)), div_mul_cancel₀ _ (H x (hsub hx)).2.1.ne', hu' x (hsub hx), ?_⟩
+    have hb := (H x (hsub hx)).2.1
+    refine ⟨_, ((((hasDerivAt_sin x).const_mul l).mul (hu' x (hsub hx))).const_sub g).div
+      (hasDerivAt_contactCoeff r l μ x) hb.ne', ?_⟩
+    have h1 := hn x (Ioo_subset_Ico_self hx)
+    have h2 := (H x (hsub hx)).2.2.2.2
+    have h3 := hcot x (hsub hx)
+    have h4 : l * cos x * u x ≤ cos x / sin x * g := by
+      have h5 : l * sin x * u x ≤ g := by
+        have := (hK₀.trans_le h1).le
+        rw [le_div_iff₀ hb, zero_mul] at this
+        linarith
+      have h6 := hsin x (hsub hx)
+      have h7 := hcos x (hsub hx)
+      calc l * cos x * u x = cos x / sin x * (l * sin x * u x) := by field_simp
+        _ ≤ cos x / sin x * g := by gcongr
+    have h5 : K * k ≤ (g - l * sin x * u x) / contactCoeff r l μ x *
+        -(2 * l * spin r l μ x * sin x + l ^ 2 / r ^ 2 *
+          (-sin x * (cos x - μ * sin x) + cos x * (-sin x - μ * cos x))) :=
+      mul_le_mul h1 (by linarith) hk.le (hK₀.le.trans h1)
+    have h6 : K * k = g / k + g / k := by rw [hK]; field_simp; ring
+    have h7 : g / k ≤ -(l * cos x * u x) + (g - l * sin x * u x) / contactCoeff r l μ x *
+        -(2 * l * spin r l μ x * sin x + l ^ 2 / r ^ 2 *
+          (-sin x * (cos x - μ * sin x) + cos x * (-sin x - μ * cos x))) := by linarith
+    refine h7.trans_eq ?_
+    simp only [Pi.mul_apply]
+    field_simp
+    ring
   · obtain ⟨-, hb, hk1, hk2, hk3⟩ := H x hx
     have hs := hsin x hx
     have hc := hcos x hx
     have hcot : cos x / sin x * g ≤ K * k := by
-      have h1 : cos x / sin x ≤ 1 / k := by
-        rw [div_le_div_iff₀ hs hk]
-        nlinarith [sin_le_one x, cos_le_one x, mul_le_mul_of_nonneg_left (cos_le_one x) (mul_pos hs hc).le]
-      calc cos x / sin x * g ≤ 1 / k * g := by gcongr
-        _ = K * k := by rw [hK]; field_simp
+      have h1 : K * k = g / k + g / k := by rw [hK]; field_simp; ring
+      have h2 : 0 < g / k := by positivity
+      linarith [hcot x hx]
     have h2 : 0 ≤ cos x / sin x * (K * contactCoeff r l μ x) := by positivity
     have h3 := mul_le_mul_of_nonneg_left hk3 hK₀.le
     have e : l * cos x * u x = cos x / sin x * (l * sin x * u x) := by field_simp
@@ -186,9 +218,11 @@ theorem exists_orbit (hl : 0 < l) (hg : 0 < g) {a θs k : ℝ} (ha : a < θs) (h
     rw [e, e2]
     linarith
 
-/-- **For `μCrit < μ` some sliding motion reaches the Painlevé threshold.** -/
-theorem reachesThreshold_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g)
-    (hμ : μCrit r l < μ) : ReachesThreshold m r l g μ := by
+/-- **For `μCrit < μ` some sliding motion reaches the Painlevé threshold**, and its normal force
+tends to infinity. -/
+theorem exists_motion (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) (hμ : μCrit r l < μ) :
+    ∃ θ ω v N t₀ T θs, t₀ < T ∧ SlidingMotion m r l g μ θ ω v N t₀ T ∧ 0 < θs ∧ θs < π / 2 ∧
+      μP r l θs = μ ∧ Tendsto θ (𝓝[<] T) (𝓝 θs) ∧ Tendsto N (𝓝[<] T) atTop := by
   obtain ⟨θs, h₀, h₁, hμs, htan⟩ := exists_angle hr hl hμ
   obtain ⟨a, k, ha, hk, H⟩ := exists_interval hr hl h₀ h₁ hμs htan
   have hb₀ : contactCoeff r l μ θs = 0 := by
@@ -216,11 +250,31 @@ theorem reachesThreshold_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg
     rw [le_div_iff₀ (by positivity)]
     calc u x * (l * k) ≤ u x * (l * sin x) := by gcongr
       _ ≤ g := by linarith
+  -- the force tends to infinity at the threshold angle
+  have hn_top : Tendsto n (𝓝[<] θs) atTop := by
+    obtain ⟨k', K, -, hK, hnear⟩ := eventually_near hr hl h₀ h₁ hμs
+    obtain ⟨y, hy, hnear⟩ := (mem_nhdsLT_iff_exists_mem_Ico_Ioo_subset hx₀.2).1
+      (hnear.filter_mono nhdsWithin_le_nhds)
+    have hsub' : Ioo y θs ⊆ Ioo x₀ θs := Ioo_subset_Ioo_left hy.1
+    refine tendsto_atTop_of_le_deriv (f' := deriv n) (c := g / k / K) hy.2 (by positivity)
+      (fun x hx ↦ ?_) fun x hx ↦ ?_ <;> obtain ⟨n', hn', hle⟩ := (hu x (hsub' hx)).2.2.2.2 <;>
+      rw [hn'.deriv]
+    · exact hn'
+    · have hb := (H x (hsub (hsub' hx))).2.1
+      have h1 := (hnear hx).coeff
+      rw [abs_of_pos hb, abs_sub_comm, abs_of_pos (sub_pos.2 hx.2)] at h1
+      have h2 := sub_pos.2 hx.2
+      have h3 : 0 < n' := (mul_pos_iff_of_pos_right hb).1
+        ((by positivity : 0 < g / k).trans_le hle)
+      rw [div_div, div_le_iff₀ (by positivity)]
+      exact hle.trans (by gcongr)
   -- time as a function of the angle
   obtain ⟨τ, hτ⟩ := exists_primitive hx₀.2 (hωc.inv₀ fun x hx ↦ (hω_pos x hx).ne')
   -- impulse of the normal force as a function of the angle
   obtain ⟨J, hJ⟩ := exists_primitive (f := fun x ↦ n x / √(u x)) hx₀.2
-    (ContinuousOn.div (fun x hx ↦ (hu x hx).2.2.2.2.continuousWithinAt) hωc
+    (ContinuousOn.div (fun x hx ↦ by
+      obtain ⟨n', hn', -⟩ := (hu x hx).2.2.2.2
+      exact hn'.continuousAt.continuousWithinAt) hωc
       fun x hx ↦ (hω_pos x hx).ne')
   obtain ⟨c, hc⟩ := nonempty_Ioo.2 hx₀.2
   have hJ_le (x) (hx : x ∈ Ioo c θs) : J x ≤ J c + √(g / (l * k)) / k := by
@@ -278,7 +332,7 @@ theorem reachesThreshold_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg
   obtain ⟨V, hV⟩ : ∃ V, V = l * √(g / (l * k)) + μ * (J c + √(g / (l * k)) / k) := ⟨_, rfl⟩
   refine ⟨φ, fun t ↦ √(u (φ t)), fun t ↦ l * sin (φ t) * √(u (φ t)) + μ * J (φ t) - (V + 1),
     fun t ↦ m * n (φ t), τ c, T, θs, hcT, ⟨fun t ht ↦ (H _ (hsub (hφ' t ht))).1, hφd',
-      fun t ht ↦ ?_, fun t ht ↦ ?_⟩, h₀, h₁, hμs, hφT⟩
+      fun t ht ↦ ?_, fun t ht ↦ ?_⟩, h₀, h₁, hμs, hφT, ?_⟩
   · have h1 := hω_le _ (hφ' t ht)
     have h2 := hJ_le _ (hφ t ht)
     have h3 := hω_pos _ (hφ' t ht)
@@ -308,6 +362,18 @@ theorem reachesThreshold_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg
       linear_combination -m * hnb
     · rw [spin]
       field_simp
+  · refine (hn_top.comp (tendsto_nhdsWithin_iff.2 ⟨hφT, ?_⟩)).const_mul_atTop hm
+    filter_upwards [Ioo_mem_nhdsLT hcT] with t ht using (hφ t ht).2
+
+theorem reachesThreshold_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g)
+    (hμ : μCrit r l < μ) : ReachesThreshold m r l g μ := by
+  obtain ⟨θ, ω, v, N, t₀, T, θs, ht, h, h₀, h₁, hμs, hT, -⟩ := exists_motion hm hr hl hg hμ
+  exact ⟨θ, ω, v, N, t₀, T, θs, ht, h, h₀, h₁, hμs, hT⟩
+
+theorem forceDiverges_of_μCrit_lt (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g)
+    (hμ : μCrit r l < μ) : ForceDiverges m r l g μ := by
+  obtain ⟨θ, ω, v, N, t₀, T, θs, ht, h, -, -, -, -, hN⟩ := exists_motion hm hr hl hg hμ
+  exact ⟨θ, ω, v, N, t₀, T, ht, h, hN⟩
 
 /-- **Reaching the threshold.** A sliding motion can reach the Painlevé threshold exactly when the
 friction coefficient is larger than `μCrit r l`. -/

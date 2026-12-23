@@ -58,6 +58,38 @@ theorem nonneg_of_linear_ineq {p w w' : ℝ → ℝ} (hp : ContinuousOn p (Ioo a
   have h1 := hmono hx₀ ⟨hx₀.1.trans_le hx.1, hx.2⟩ hx.1
   exact nonneg_of_mul_nonneg_right ((mul_nonneg (exp_pos _).le h0).trans h1) (exp_pos _)
 
+/-- A function whose derivative is at least `c / (b - x)` tends to infinity at `b`. -/
+theorem tendsto_atTop_of_le_deriv {f f' : ℝ → ℝ} {c : ℝ} (hab : a < b) (hc : 0 < c)
+    (hf : ∀ x ∈ Ioo a b, HasDerivAt f (f' x) x) (hle : ∀ x ∈ Ioo a b, c / (b - x) ≤ f' x) :
+    Tendsto f (𝓝[<] b) atTop := by
+  have hd (x) (hx : x ∈ Ioo a b) : HasDerivAt (fun x ↦ f x + c * log (b - x))
+      (f' x + c * (-1 / (b - x))) x :=
+    (hf x hx).add ((((hasDerivAt_id' x).const_sub b).log (sub_pos.2 hx.2).ne').const_mul c)
+  have hmono : MonotoneOn (fun x ↦ f x + c * log (b - x)) (Ioo a b) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ioo a b) (continuousOn_of_hasDerivAt hd)
+      (fun x hx ↦ ?_) fun x hx ↦ ?_ <;> rw [interior_Ioo] at hx
+    · exact (hd x hx).differentiableAt.differentiableWithinAt
+    · rw [(hd x hx).deriv]
+      have := hle x hx
+      have e : c * (-1 / (b - x)) = -(c / (b - x)) := by ring
+      linarith
+  obtain ⟨y, hy⟩ := nonempty_Ioo.2 hab
+  have h0 : Tendsto (fun x ↦ b - x) (𝓝[<] b) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+    · have : Tendsto (fun x ↦ b - x) (𝓝 b) (𝓝 (b - b)) :=
+        (continuous_const.sub continuous_id).tendsto b
+      rw [sub_self] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with x hx using sub_pos.2 (mem_Iio.1 hx)
+  have hlog : Tendsto (fun x ↦ f y + c * log (b - y) + -c * log (b - x)) (𝓝[<] b) atTop :=
+    tendsto_atTop_add_const_left _ _
+      ((tendsto_log_nhdsGT_zero.comp h0).const_mul_atBot_of_neg (neg_neg_of_pos hc))
+  refine tendsto_atTop_mono' _ ?_ hlog
+  filter_upwards [Ioo_mem_nhdsLT hy.2] with x hx
+  have := hmono hy ⟨hy.1.trans hx.1, hx.2⟩ hx.1.le
+  simp only at this
+  linarith
+
 /-- A bounded function with positive derivative on `(a, b)` has an inverse near the right end. -/
 theorem exists_inverse {τ τ' : ℝ → ℝ} (hd : ∀ x ∈ Ioo a b, HasDerivAt τ (τ' x) x)
     (hpos : ∀ x ∈ Ioo a b, 0 < τ' x) {M : ℝ} (hM : ∀ x ∈ Ioo a b, τ x ≤ M) {c : ℝ}

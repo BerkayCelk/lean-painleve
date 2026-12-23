@@ -53,7 +53,8 @@ theorem bracket_div_eq (hr : 0 < r) {x : ℝ} (hs : 0 < sin x) (hc : 0 < cos x) 
 
 /-- The differential equation of the normal force. The first term is singular where `contactCoeff`
 vanishes; the sign of `3 sin² θ - (1 + l² / r²) cos² θ` decides what happens there. -/
-theorem SlidingMotion.hasDerivAt_force (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.hasDerivAt_force (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m)
+    (hr : 0 < r)
     (ht : t ∈ Ioo t₀ T) (hb : contactCoeff r l μ (θ t) ≠ 0) :
     HasDerivAt (fun t ↦ N t / m)
       (-(ω t / contactCoeff r l μ (θ t)) * (l * cos (θ t) * ω t ^ 2 + N t / m *
@@ -81,7 +82,8 @@ theorem SlidingMotion.hasDerivAt_force (h : SlidingMotion m r l g μ θ ω v N t
 /-- First case: if the motion approaches `θs` with `ω / contactCoeff > 0` and the coefficient of `N`
 in the singular term is harmless, the normal force falls below zero. The sign `ε` is `1` for an
 approach from below and `-1` for one from above. -/
-theorem SlidingMotion.false_of_force_falls (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.false_of_force_falls (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m)
+    (hr : 0 < r)
     (hsT : s < T) {ε c K M₁ M₂ : ℝ} (hε : ε ^ 2 = 1) (hc : 0 < c) (hK : 0 < K) (hM₁ : 0 ≤ M₁)
     (hω : ∀ t ∈ Ioo s T, 0 < ε * ω t)
     (hb : ∀ t ∈ Ioo s T, 0 < ε * contactCoeff r l μ (θ t))
@@ -152,7 +154,8 @@ theorem SlidingMotion.false_of_force_falls (h : SlidingMotion m r l g μ θ ω v
 
 /-- Second case: if the motion approaches `θs` with `ω / contactCoeff < 0` and bounded velocity, the
 normal force grows so fast that the velocity cannot stay bounded. -/
-theorem SlidingMotion.false_of_force_rises (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.false_of_force_rises (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m)
+    (hr : 0 < r)
     (hl : 0 < l) (hsT : s < T) {ε c K W : ℝ} (hc : 0 < c) (hK : 0 < K)
     (hω : ∀ t ∈ Ioo s T, 0 < ε * ω t)
     (hb : ∀ t ∈ Ioo s T, 0 < -(ε * contactCoeff r l μ (θ t)))
@@ -228,7 +231,8 @@ theorem SlidingMotion.false_of_force_rises (h : SlidingMotion m r l g μ θ ω v
   rw [h9]
   linarith
 
-theorem SlidingMotion.monotoneOn_ω (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.monotoneOn_ω (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m)
+    (hr : 0 < r)
     (hspin : ∀ t ∈ Ioo s T, 0 ≤ spin r l μ (θ t)) : MonotoneOn ω (Ioo s T) := by
   refine monotoneOn_of_deriv_nonneg (convex_Ioo s T)
     (fun t ht ↦ (h.hasDerivAt_ω hm hr ht).continuousAt.continuousWithinAt) (fun t ht ↦ ?_)
@@ -315,7 +319,8 @@ theorem abs_div_sin_mul_cos_le {k x : ℝ} (hk : 0 < k) (h : k ≤ sin x * cos x
   constructor <;> nlinarith [sq_nonneg (sin x), sq_nonneg (cos x)]
 
 /-- Approach from below. -/
-theorem SlidingMotion.false_of_below (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.false_of_below (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m)
+    (hr : 0 < r)
     (hl : 0 < l) (hsT : s < T) (h₀ : 0 < θs) (h₁ : θs < π / 2) (hμ : μP r l θs = μ)
     {k K : ℝ} (hk : 0 < k) (hK : 0 < K) (hnear : ∀ t ∈ Ioo s T, Near r l μ θs k K (θ t))
     (hcrit : 1 + l ^ 2 / r ^ 2 ≤ 3 * tan θs ^ 2)
@@ -419,7 +424,8 @@ theorem SlidingMotion.false_of_below (h : SlidingMotion m r l g μ θ ω v N s T
       (fun t ht ↦ ⟨by simpa using hW t ht, hW t ht⟩) hT
 
 /-- Approach from above. -/
-theorem SlidingMotion.false_of_above (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.false_of_above (h : SlidingMotion m r l g μ θ ω v N s T) (hm : 0 < m)
+    (hr : 0 < r)
     (hl : 0 < l) (hg : 0 < g) (hsT : s < T) (h₀ : 0 < θs) (h₁ : θs < π / 2)
     (hμ : μP r l θs = μ)
     {k K : ℝ} (hk : 0 < k) (hK : 0 < K) (hnear : ∀ t ∈ Ioo s T, Near r l μ θs k K (θ t))
@@ -525,7 +531,8 @@ theorem SlidingMotion.false_of_tendsto_of_ne (h : SlidingMotion m r l g μ θ ω
       (fun t ht ↦ lt_of_le_of_ne (hex t ht) (hne t (hsub ht)).symm) hT
 
 /-- **For `μ ≤ μCrit` a sliding motion never meets the Painlevé threshold.** -/
-theorem SlidingMotion.μP_ne (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m) (hr : 0 < r) (hl : 0 < l)
+theorem SlidingMotion.μP_ne (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m) (hr : 0 < r)
+    (hl : 0 < l)
     (hg : 0 < g) (hμc : μ ≤ μCrit r l) (ht : t ∈ Ioo t₀ T) : μP r l (θ t) ≠ μ := by
   intro hμ
   obtain ⟨h₀, h₁⟩ := h.acute t ht

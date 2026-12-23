@@ -33,6 +33,10 @@ def ReachesThreshold (m r l g μ : ℝ) : Prop :=
   ∃ θ ω v N t₀ T θs, t₀ < T ∧ SlidingMotion m r l g μ θ ω v N t₀ T ∧
     0 < θs ∧ θs < π / 2 ∧ μP r l θs = μ ∧ Tendsto θ (𝓝[<] T) (𝓝 θs)
 
+/-- The normal force of some sliding motion tends to infinity in finite time. -/
+def ForceDiverges (m r l g μ : ℝ) : Prop :=
+  ∃ θ ω v N t₀ T, t₀ < T ∧ SlidingMotion m r l g μ θ ω v N t₀ T ∧ Tendsto N (𝓝[<] T) atTop
+
 /-- Angular acceleration per unit of `N / m`. -/
 noncomputable def spin (r l μ θ : ℝ) : ℝ := l / r ^ 2 * (μ * sin θ - cos θ)
 
@@ -65,7 +69,8 @@ theorem SlidingMotion.force_eq (h : SlidingMotion m r l g μ θ ω v N t₀ T) (
   field_simp
   linarith
 
-theorem SlidingMotion.hasDerivAt_ω (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m) (hr : 0 < r)
+theorem SlidingMotion.hasDerivAt_ω (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m)
+    (hr : 0 < r)
     (ht : t ∈ Ioo t₀ T) : HasDerivAt ω (spin r l μ (θ t) * (N t / m)) t := by
   obtain ⟨a, α, F, -, hω, ⟨⟨-, -, he, rfl⟩, -, -, -⟩⟩ := h.contact t ht
   convert hω using 1
@@ -85,7 +90,8 @@ theorem SlidingMotion.hasDerivAt_centre (h : SlidingMotion m r l g μ θ ω v N 
   linear_combination -hx
 
 /-- Where `contactCoeff` vanishes, the body rotates so fast that no force is needed. -/
-theorem SlidingMotion.sq_of_contactCoeff_eq_zero (h : SlidingMotion m r l g μ θ ω v N t₀ T) (hm : 0 < m)
+theorem SlidingMotion.sq_of_contactCoeff_eq_zero (h : SlidingMotion m r l g μ θ ω v N t₀ T)
+    (hm : 0 < m)
     (hr : 0 < r) (ht : t ∈ Ioo t₀ T) (h0 : contactCoeff r l μ (θ t) = 0) :
     l * sin (θ t) * ω t ^ 2 = g := by
   have := h.force_eq hm hr ht
