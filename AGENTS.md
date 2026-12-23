@@ -24,11 +24,14 @@ General body: `μ_P(θ) = (r² + ℓ² cos²θ) / (ℓ² sin θ cos θ)` with `r
 
 - Setup only. `lake build` is green; the library is still the template (`LeanPainleve/Basic.lean`).
 - Work window starts **2027-01-15**. First task: warm-up 2R Jacobian singularity.
+- **What to do now: read `docs/NEXT.md` first**, it is the single source of truth for the current
+  task. Then `docs/PLAN.md` for the phases and `docs/DERIVATION.md` for the equations.
 
 ## Toolchain / commands
 
 - Lean `v4.37.1`, Mathlib `v4.37.1` (pinned in `lean-toolchain`, `lakefile.toml`,
   `lake-manifest.json`). Everything is prebuilt in `.lake`; do not touch it.
+- `make check` = `lake build` + `make sorry` + `make audit` (same as CI).
 - `lake build` — must pass after every change.
 - `lake env lean Audit.lean` — prints the axioms of the audited theorems.
 - `grep -rn --include='*.lean' -E '\bsorry\b' LeanPainleve LeanPainleve.lean` — must be empty.
