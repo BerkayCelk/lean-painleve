@@ -1,0 +1,12 @@
+theorem arm_consistent {μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) (g : ℝ) (φ w : ℝ × ℝ) :
+    ∃ a aₜ aₙ N F, arm.SlipContact g μ φ w a aₜ aₙ N F
+
+theorem arm_not_diverging {g μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) {φ w : ℝ → ℝ × ℝ} {v N : ℝ → ℝ}
+    {t₀ T : ℝ} (hT : t₀ < T) (hs : arm.SlipMotion g μ φ w v N t₀ T) {R : ℝ}
+    (hR : ∀ t ∈ Ioo t₀ T, ‖φ t‖ ≤ R) : ¬ Tendsto N (𝓝[<] T) atTop
+
+theorem arm_no_gap {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Ioo (8 / 15 : ℝ) (8 / 15 + ε), ∀ g, 0 < g →
+      ∃ (φ w : ℝ → ℝ × ℝ) (v N : ℝ → ℝ) (T : ℝ), 0 < T ∧ arm.SlipMotion g μ φ w v N 0 T ∧
+        (∀ t ∈ Ioo 0 T, φ t ∈ Metric.ball (armAngle, armAngle) ε) ∧
+        Tendsto N (𝓝[<] T) atTop

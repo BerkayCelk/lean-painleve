@@ -7,7 +7,7 @@ A rigid body, such as a rod, slides on a rough floor with one point in contact. 
 push always determine its motion? No: if the friction coefficient is large enough, no motion satisfies
 all of them, and for a rotating body there can also be two.
 
-Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/`, `paper2/` and `paper3/`.
+Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/`, `paper2/`, `paper3/` and `paper4/`.
 
 ## Results
 
@@ -54,6 +54,21 @@ After the paradox (`paper3/`): what the body does if the velocities may jump.
 | `no_motion_of_paradox` | from a paradoxical state no motion without a velocity jump exists |
 | `exists_jump_and_motion` | from every state on the floor (acute `θ`) a motion exists for a positive time, if necessary after a jump that does not increase the kinetic energy |
 
+Mechanisms with any finite number of shape variables (`paper4/`): `p` is the coefficient of the contact force in the equation for the
+normal acceleration, and a *jam state* is a state from which the force can diverge.
+
+![Where the paradox of a two-rod arm begins, and motions close to a jam state](figures/arm.png)
+
+| Theorem | Statement |
+|---|---|
+| `Mechanism.exists_slipContact_iff` | when consistent slip exists in a state of a mechanism |
+| `Mechanism.JamState.exists_slipMotion` | next to every jam state there is a sliding motion whose contact force tends to infinity in finite time |
+| `Mechanism.SlipMotion.exists_limit` | every such motion with bounded shape converges to a jam state, up to equality and the sign of the velocity |
+| `Mechanism.isGLB_diverging` | the critical friction coefficient for one shape variable, as an infimum over shapes |
+| `Mechanism.exists_gap` | one shape variable: no diverging force near a configuration where the paradox begins (if `β ≠ 0`) |
+| `Mechanism.exists_diverging_slipMotion` | several shape variables: a criterion under which this gap disappears |
+| `arm_not_diverging`, `arm_no_gap` | an arm of two uniform rods: no diverging force for `μ < 8/15`, diverging forces for `μ` arbitrarily close to `8/15` |
+
 | File | Content |
 |---|---|
 | `LeanPainleve/Defs.lean` | equations of motion, Coulomb friction, unilateral contact |
@@ -64,10 +79,14 @@ After the paradox (`paper3/`): what the body does if the velocities may jump.
 | `LeanPainleve/Critical.lean`, `LeanPainleve/Motion.lean` | `μ_C`; sliding motions in time |
 | `LeanPainleve/Unreachable.lean`, `LeanPainleve/Reachable.lean` | which motions reach the threshold |
 | `LeanPainleve/Force.lean`, `LeanPainleve/Bounded.lean` | divergence and boundedness of the contact force |
+| `LeanPainleve/Mechanism.lean`, `LeanPainleve/OneShape.lean`, `LeanPainleve/GapLoss.lean` | mechanisms, jam states, the gap and its loss |
+| `LeanPainleve/SlipMotion.lean`, `LeanPainleve/SingularFlow.lean` | motions with a diverging force |
+| `LeanPainleve/LimitState.lean`, `LeanPainleve/DivergingLimit.lean` | the limit of such motions |
+| `LeanPainleve/CriticalShape.lean`, `LeanPainleve/TwoLinkArm.lean` | critical coefficient for one shape variable; the two-rod arm |
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
-| `paper/`, `paper2/`, `paper3/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
+| `paper/` to `paper4/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
 | `numerics/`, `tests/` | independent numerical check and the figure |
 
 ## Build
@@ -77,7 +96,7 @@ lake exe cache get   # prebuilt Mathlib
 lake build
 make check         # build, no sorry, axioms, leanchecker
 make numerics      # Python checks and figure (numpy, matplotlib, pytest)
-make paper         # the three papers (tectonic)
+make paper         # the four papers (tectonic)
 ```
 
 ## Use of AI

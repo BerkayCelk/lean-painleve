@@ -29,11 +29,13 @@ numerics:
 	$(PY) numerics/run_explain.py
 	$(PY) numerics/run_modes.py
 	$(PY) numerics/run_orbits.py
+	$(PY) numerics/run_arm.py
 
 paper:
 	python3 paper/make_snippets.py
 	cd paper && tectonic main.tex
 	cd paper2 && tectonic main.tex
 	cd paper3 && tectonic main.tex
+	cd paper4 && tectonic main.tex
 
 check: build sorry audit checker

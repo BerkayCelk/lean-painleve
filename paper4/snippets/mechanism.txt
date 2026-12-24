@@ -1,0 +1,24 @@
+structure Mechanism (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] where
+  mass : ℝ
+  X : E → ℝ
+  Y : E → ℝ
+  K : E → E →L[ℝ] E →L[ℝ] ℝ
+  mass_pos : 0 < mass
+  smooth_X : ContDiff ℝ 2 X
+  smooth_Y : ContDiff ℝ 2 Y
+  smooth_K : ContDiff ℝ 1 K
+  K_symm : ∀ φ w e, K φ w e = K φ e w
+  K_pos : ∀ φ w, w ≠ 0 → 0 < K φ w w
+
+structure Dynamics (g : ℝ) (φ w a : E) (aₜ aₙ N F : ℝ) : Prop where
+  tangential : M.mass * (aₜ + fderiv ℝ M.X φ a + fderiv ℝ (fderiv ℝ M.X) φ w w) = F
+  normal : M.mass * (aₙ + fderiv ℝ M.Y φ a + fderiv ℝ (fderiv ℝ M.Y) φ w w) = N - M.mass * g
+  shape : ∀ e, M.K φ a e + fderiv ℝ M.K φ w w e - fderiv ℝ M.K φ e w w / 2 =
+    -(fderiv ℝ M.X φ e * F + fderiv ℝ M.Y φ e * N)
+
+structure SlipContact (g μ : ℝ) (φ w a : E) (aₜ aₙ N F : ℝ) : Prop extends
+    M.Dynamics g φ w a aₜ aₙ N F where
+  friction : F = μ * N
+  normal_nonneg : 0 ≤ N
+  accel_nonneg : 0 ≤ aₙ
+  complementarity : N * aₙ = 0

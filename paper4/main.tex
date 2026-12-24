@@ -1,0 +1,537 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₁}{\ensuremath{{}_1}}
+\newunicodechar{ₙ}{\ensuremath{{}_n}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm f}}}
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+\newunicodechar{∨}{\ensuremath{\vee}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal N}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{‖}{\ensuremath{\Vert}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{ₜ}{\ensuremath{{}_t}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\snippet}[1]{\VerbatimInput[samepage=true,fontsize=\fontsize{8}{10}\selectfont,xleftmargin=0.5em]{snippets/#1.txt}}
+\newcommand{\muP}{\mu_{\mathrm P}}
+\newcommand{\muC}{\mu_{\mathrm C}}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Kinv}{K^{-1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\title{When does a sliding mechanism jam?\\ Machine-checked theorems on the Painlev\'e paradox beyond rigid bodies}
+\author{Berkay \c{C}elik\\[2pt]
+  \small Department of Mechanical Engineering, Manisa Celal Bayar University, Manisa, T\"urkiye}
+\date{December 2026}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rod that slides on a rough floor can be in a state in which rigid-body mechanics with Coulomb friction has no solution, the Painlev\'e
+paradox. Such states exist from a friction coefficient $\mumin$ on. A sliding motion of the rod can approach the boundary of these states with a
+contact force that grows without bound only above a larger value $\muC=\frac2{\sqrt3}\,\mumin$. We study
+these two values for planar mechanisms with one contact point and any finite number of shape variables. A simple condition on one state implies that there is a motion
+nearby whose contact force tends to infinity in finite time. Conversely, every such motion with bounded shape
+converges to a state that satisfies a weak form of this condition. For one shape variable this gives bounds for $\muC$, which are a formula if they coincide, and
+a gap: near a configuration where the paradox begins no motion has a diverging force, under a mild condition. For two or more shape variables the gap can disappear, and we give a criterion for
+this. An arm made of two hinged uniform rods is an example: slip is consistent in every state for $\mu<8/15$, and there are motions with a
+diverging force for friction coefficients arbitrarily close to $8/15$. The theorems are checked by the Lean~4 proof assistant.
+\end{abstract}
+
+\section{Introduction}
+
+Let a mechanism slide on a rough floor and touch it at one point $P$. For large friction coefficients there can be states in which no accelerations and no
+contact force satisfy Newton's laws, Coulomb's law and the condition that the floor only pushes. This is
+the Painlev\'e paradox \cite{painleve1895,champneys2016}, and we call such states \emph{inconsistent}. Let $\mumin$ be the smallest friction coefficient for which they exist. A motion that starts
+consistently need not come close to them. G\'enot and Brogliato \cite{genot1999} showed for a uniform rod that this needs a larger friction
+coefficient. The contact force of some motions then grows without bound in finite time, while the motion approaches the boundary of the inconsistent states. This is called \emph{dynamic jamming}. Let $\muC$ be the infimum of the friction
+coefficients for which it occurs. For every rigid body
+$\muC=\frac2{\sqrt3}\,\mumin$ \cite{kristiansen2018}, and the same ratio holds for a pendulum on a slider \cite{or2012}.
+
+What happens for mechanisms with more degrees of freedom? Or \cite{or2014} studied two walking models. For the compass biped, with two angles, jamming was found numerically. The
+conclusion of the paper says that generalizing the explicit expressions for $\mumin$ and $\muC$ to $n$ degrees of freedom ``is currently an open
+problem''. Later papers treat parts of this question. Peiret, K\"ovecses and Font-Llagunes \cite{peiret2019} give the friction coefficient at which the paradox starts in a
+given configuration of a general multibody system, also in three dimensions. Nordmark, V\'arkonyi and Champneys \cite{nordmark2018} classify the
+behaviour close to the singular states for any number of degrees of freedom, in a leading-order approximation. Double pendulums and bipeds were studied with
+graphical and numerical methods \cite{burns2017,kuang2019}.
+
+We contribute the following theorems about planar mechanisms with one contact point, proved in Lean~4 \cite{lean4} with the
+library Mathlib \cite{mathlib}. The shape variables describe the mechanism relative to $P$. They include its orientation, so a rigid body has one shape variable, and two hinged rods have two.
+\begin{itemize}
+\item \emph{Jam states.} An instantaneous condition implies a motion with diverging contact force close by (Theorem~\ref{thm:exists}). Conversely, a motion
+  with diverging force and bounded shape converges to a state that satisfies a weak form of this condition (Theorem~\ref{thm:limit}).
+\item \emph{One shape variable.} The condition becomes an inequality for the shape of the mechanism, which bounds $\muC$ from both sides
+  (Theorem~\ref{thm:one}). If the paradox begins at a configuration with $\beta\ne0$, a quantity defined below, no motion near this configuration has a diverging force for
+  friction coefficients near the value where the paradox begins (Theorem~\ref{thm:gap}).
+\item \emph{Several shape variables.} We give a criterion under which there is no such gap (Theorem~\ref{thm:nogap}) and prove that a concrete arm of two uniform rods satisfies
+  it (Theorem~\ref{thm:arm}). For this arm $\mumin=\muC=8/15$, if the angles are bounded.
+\end{itemize}
+
+This answers a part of Or's question. For one shape variable we get a formula for $\muC$ if the two bounds coincide. For more variables we do not give a general formula. The local
+classification near the singular states is that of \cite{nordmark2018}, and the formula for one configuration is that of \cite{peiret2019}. New, as far as we know, are the proofs for
+the full nonlinear equations in both directions, the explicit condition for one variable, the gap theorem, and the criterion and the example for the loss of the gap. We searched the web and databases of
+papers in December 2026; such a search can miss work.
+
+Results marked (Lean) are proved in Lean. The proofs in the text are for the reader. Appendix~\ref{app:names} gives the names of the formal statements.
+
+\section{Mechanisms}\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},scale=1.0]
+  \fill[black!8] (-2.6,-0.25) rectangle (4.9,0);
+  \draw[thick] (-2.6,0) -- (4.9,0);
+  \coordinate (H) at (62:2.3);
+  \coordinate (E) at ($(H)+(28:2.3)$);
+  \draw[line width=4pt,black!30,line cap=round] (0,0) -- (H);
+  \draw[line width=7pt,black!45,line cap=round] (H) -- (E);
+  \draw[densely dashed,black!60] (H) -- ++(1.5,0);
+  \draw ($(H)+(1.1,0)$) arc (0:28:1.1);
+  \node at ($(H)+(14:1.4)$) {$\varphi_2$};
+  \draw (0.8,0) arc (0:62:0.8);
+  \node at (31:1.08) {$\varphi_1$};
+  \fill[white] (H) circle (3.2pt);
+  \draw[thick] (H) circle (3.2pt);
+  \coordinate (C) at (47:2.55);
+  \draw[thick] (C) circle (3pt);
+  \fill (C) -- ++(0:3pt) arc (0:90:3pt) -- cycle;
+  \fill (C) -- ++(180:3pt) arc (180:270:3pt) -- cycle;
+  \node[anchor=north west] at ($(C)+(0.05,-0.02)$) {$(X,Y)$};
+  \draw[->,thick] (0,0) -- (0,1.5) node[left] {$N$};
+  \draw[->,thick] (0,0) -- (1.7,0) node[below=3pt] {$F$};
+  \draw[->] (-0.5,0.3) -- (-1.7,0.3) node[midway,above] {$v<0$};
+  \fill (0,0) circle (2pt);
+  \node[anchor=north] at (0,-0.25) {$P$};
+\end{tikzpicture}
+\caption{A mechanism with two shape variables, here two hinged rods. The contact point $P$ slides to the left, so friction acts to the right. The centre of mass has the position
+$(X,Y)$ relative to $P$.}
+\label{fig:model}
+\end{figure}
+
+The shape of the mechanism is a vector $\varphi\in\R^n$, for example the list of the angles between its links and the floor (Figure~\ref{fig:model}). With the two coordinates of $P$ the mechanism has $n+2$ degrees of freedom. The mass is $m>0$. The centre of mass has the position
+$(X(\varphi),Y(\varphi))$ relative to $P$. The kinetic energy relative to the centre of mass is $\frac12K_\varphi(w,w)$ for the
+shape velocity $w=\dot\varphi$, where $K_\varphi$ is a symmetric positive definite bilinear form. We also write $K_\varphi$ for the corresponding matrix. We assume that $X$ and $Y$ are three times and
+$K$ is twice continuously differentiable. Gravity and the contact force $(F,N)$ at $P$ are the only external forces. There are no motors and there is no
+friction in the joints.
+
+Let $v$ be the velocity of $P$ along the floor, $(a_t,a_n)$ its acceleration, and $\dot w$ the acceleration of the shape. Newton's law for the centre of mass and Lagrange's equations for the shape are
+\begin{align}
+m\,\bigl(a_t+\nabla X\cdot\dot w+D^2X(w,w)\bigr)&=F,\label{eq:x}\\
+m\,\bigl(a_n+\nabla Y\cdot\dot w+D^2Y(w,w)\bigr)&=N-mg,\label{eq:y}\\
+K_\varphi\,\dot w+h&=-(F\,\nabla X+N\,\nabla Y),\label{eq:shape}
+\end{align}
+where $h=h(\varphi,w)$ is the vector of inertial forces, $h\cdot e=(D_wK)(w,e)-\frac12(D_eK)(w,w)$ for all $e$. All functions are taken at
+$\varphi$. Let $P$ be on the floor with normal velocity $0$, and let it slide to the left, $v<0$. The contact laws are
+\begin{equation}\label{eq:laws}
+F=\mu N,\qquad N\ge0,\qquad a_n\ge0,\qquad Na_n=0 .
+\end{equation}
+In Lean \lean{E} is a finite-dimensional space, \lean{fderiv ℝ f φ} is the derivative of $f$ at $\varphi$, and \lean{E →L[ℝ] ℝ} is the space of linear forms. The structures ask only for the smoothness that the equations need; the theorems add more where they use it.
+
+\snippet{mechanism}
+
+A rigid body is the case $n=1$ with the angle $\theta$ of the centre of mass as shape variable, $X=\ell\cos\theta$, $Y=\ell\sin\theta$ and $K=mr^2$ with the radius of
+gyration $r$. Lean checks that \lean{SlipContact} is then equivalent to the definition used for rigid bodies in \cite{celik2026}. If a mechanism can turn freely, its orientation is one of the shape variables, so for $n=1$ it is a rigid body. The case $n=1$ also covers
+linkages with one variable on a foot that stays flat on the floor and does not turn. Then $(F,N)$ is the resultant of the contact forces, and one has to assume that the foot does not tip. The pendulum on a slider \cite{or2012} is of this type. The theorems hold for all functions $X$, $Y$, $K$ with the
+stated properties; whether a linkage realizes them is a separate question.
+
+\section{The force equation}\label{sec:force}
+
+Let
+\begin{equation}\label{eq:Gp}
+G=\Kinv(\nabla Y+\mu\nabla X),\qquad p=\frac1m+\nabla Y\cdot G,\qquad b=-g+\nabla Y\cdot\Kinv h-D^2Y(w,w).
+\end{equation}
+The number $p=p_\mu(\varphi)$ depends only on the configuration. The term $b=b(\varphi,w)$ is $-g$ plus a quadratic form in $w$, which we write as $B_\varphi(w,w)$ with a symmetric bilinear form $B_\varphi$. For $F=\mu N$, equation
+\eqref{eq:shape} gives $\dot w=-(NG+\Kinv h)$, and \eqref{eq:y} becomes
+\begin{equation}\label{eq:force}
+a_n=pN+b .
+\end{equation}
+
+\begin{theorem}[Lean]\label{thm:force}
+There are accelerations and forces that satisfy \eqref{eq:x}--\eqref{eq:laws} if and only if $b\ge0$ or $p>0$.
+\end{theorem}
+\begin{proof}
+If $b\ge0$, take $N=0$. If $b<0<p$, take $N=-b/p$ and $a_n=0$. If $b<0$ and $p\le0$, then $a_n<0$ for every $N\ge0$.
+\end{proof}
+
+So $p$ is the normal acceleration of $P$ per unit of normal force, and $b$ is the normal acceleration without contact force. The inconsistent states are those with $p\le0$ and $b<0$. As $b=-g<0$ for $w=0$, the paradox occurs in a configuration if and only if $p\le0$. Let $\nabla X\cdot\Kinv\nabla Y<0$; otherwise $p>0$ for every $\mu\ge0$. Then $p\le0$ if and only if $\mu$ is at least
+\begin{equation}\label{eq:muP}
+\muP(\varphi)=-\frac{1+m\,\nabla Y\cdot\Kinv\nabla Y}{m\,\nabla X\cdot\Kinv\nabla Y}.
+\end{equation}
+This is the friction coefficient given in \cite{peiret2019}, here for planar systems. We define $\mumin$ as the infimum of $\muP$ over these configurations. If it is attained at $\varphi_0$, then $p_{\mumin}$ has the value $0$ at $\varphi_0$ and is nonnegative nearby. In this
+sense the paradox begins at $\varphi_0$. The theorems below also apply to local minima of $\muP$.
+
+\section{Jam states and motions}\label{sec:jam}
+
+While $P$ stays on the floor, $a_n=0$ and $pN+b=0$, so $N=-b/p$ where $p\ne0$. For bounded velocities the force can become infinite only where $p$ tends to $0$. A solution of the equations of motion changes $p$ and $b$ at the rates
+\begin{equation}\label{eq:rates}
+\dot p=\alpha_1,\quad \dot b=\alpha_2-\alpha_3N,\qquad\text{where}\quad \alpha_1=\nabla p\cdot w,\quad \alpha_3=\nabla_wb\cdot G=2B_\varphi(w,G),
+\end{equation}
+and $\alpha_2=\nabla_\varphi b\cdot w-\nabla_wb\cdot\Kinv h$ is the rate of $b$ without contact force. The rate $\alpha_1$ does not contain $N$, because $p$ depends only on $\varphi$.
+
+\begin{definition}
+A state $(\varphi,w)$ is a \emph{jam state} for $\mu$ if $p=b=0$ and $\alpha_1<\alpha_3<0$.
+\end{definition}
+
+These are the inequalities for which the force diverges in the leading-order analysis of \cite{nordmark2018}. The reason can be seen from \eqref{eq:rates}: if $p>0$ and $pN=-b$,
+\begin{equation}\label{eq:N}
+p\,\dot N=(\alpha_3-\alpha_1)\,N-\alpha_2 .
+\end{equation}
+So at a state near a jam state $N$ grows if it is larger than $\alpha_2/(\alpha_3-\alpha_1)$, while $p$ decreases. But the coefficients change during the motion, and this argument is made at one instant. We need motions in time.
+
+\begin{definition}\label{def:motion}
+A \emph{slip motion} on $(t_0,T)$ consists of functions $\varphi,w,v,N$ of time with $\dot\varphi=w$ and $v<0$ such that at every instant $\dot w$, $a_t=\dot v$, $a_n=0$ and $N$ satisfy
+\eqref{eq:x}--\eqref{eq:laws}. Its force \emph{diverges} if $T<\infty$ and $N(t)\to\infty$ as $t\to T$.
+\end{definition}
+
+\begin{theorem}[Lean]\label{thm:exists}
+Let $(\varphi_0,w_0)$ be a jam state for $\mu$, and let $v_0<0$. In every neighbourhood of $(\varphi_0,w_0,v_0)$ there is a slip motion on some interval $(0,T)$ with $p>0$ whose force diverges.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:limit}
+Let $\mu\ge0$, and let the force of a slip motion with bounded $\varphi$ diverge. Then $\varphi$ and $w$ converge as $t\to T$, and in the limit state
+\begin{equation}\label{eq:limit}
+p=b=0\qquad\text{and}\qquad \alpha_3^2\le\alpha_1\alpha_3 .
+\end{equation}
+\end{theorem}
+
+The inequality means $\alpha_1\le\alpha_3\le0$ or $0\le\alpha_3\le\alpha_1$. The first case is the condition of a jam state up to equality. If $0<\alpha_3\le\alpha_1$, the motion comes from the region
+$p<0<b$, and the state $(\varphi,-w)$ with reversed velocity satisfies the first inequalities. In a limit state every $N\ge0$ is consistent with $a_n=0$, so it lies on the boundary of the inconsistent states and is not inconsistent itself. In Lean the two theorems read as follows. Here \lean{slipCoeff}, \lean{slipLoad} and \lean{response} are $p$, $b$ and $G$, and
+\lean{𝓝[<] T} means $t\to T$ from the left.
+
+\snippet{jam}
+\snippet{motion}
+\snippet{exists}
+\snippet{limit}
+
+\section{One shape variable: a formula and a gap}\label{sec:one}
+
+Let $n=1$, and let primes denote derivatives with respect to $\varphi$. Now $K$ is a positive function, and
+\begin{equation}\label{eq:one}
+p=\frac1m+\frac{Y'(Y'+\mu X')}K,\qquad b=-g+\beta w^2,\qquad \beta=\frac{K'Y'}{2K}-Y'' .
+\end{equation}
+Let $R_\mu=-m\,Y'\,p_\mu'$. If $\mu=\muP(\varphi)$, then
+\begin{equation}\label{eq:R}
+R_\mu=\frac{m\,X'\,(Y')^2\,\muP'}{K}.
+\end{equation}
+
+\begin{theorem}[Lean]\label{thm:one}
+Let $n=1$, $g>0$ and $\mu\ge0$.
+\begin{enumerate}
+\item If $\mu=\muP(\varphi)$, $\beta>0$ and $2\beta<R_\mu$ at some $\varphi$, then there are slip motions arbitrarily close to $\varphi$ whose force diverges.
+\item If the force of a slip motion with bounded $\varphi$ diverges, then $\varphi$ converges to a value with $\mu=\muP(\varphi)$, $\beta>0$ and $2\beta\le R_\mu$.
+\end{enumerate}
+\end{theorem}
+
+Let $S_<$ be the set of the values $\muP(\varphi)\ge0$ at all $\varphi$ with $\beta>0$ and $2\beta<R$, and $S_\le$ the same with $2\beta\le R$. In this section $\muC$ is the infimum of the friction coefficients for which the force of some
+slip motion with bounded $\varphi$ diverges. By the theorem
+\begin{equation}\label{eq:muC}
+\inf S_\le\ \le\ \muC\ \le\ \inf S_< .
+\end{equation}
+If both bounds have the same value, it is $\muC$ (Lean). We do not claim that the force can diverge for \emph{every} $\mu>\muC$. What happens for $2\beta=R$ is open.
+
+For a rigid body $\beta=\ell\sin\theta$. If $\theta$ is acute and $\mu=\muP(\theta)$, then $2\beta<R_\mu$ is equivalent to $3r^2\tan^2\theta<r^2+\ell^2$ (Lean), the condition from which $\muC=\frac2{\sqrt3}\,\mumin$ follows
+\cite{kristiansen2018,celik2026reach}. For the pendulum on a slider $K$ is constant and the centre of mass moves on a circle relative to $P$. So $X'$, $Y'$ and $K$ have the same form as for a rigid body, which explains the same ratio in \cite{or2012}.
+
+At a local minimum of $\muP$ we have $R=0$. This is the reason for the gap: near it, $2\beta\le R$ fails if $\beta>0$, and if $\beta<0$, $b$ cannot vanish.
+
+\begin{theorem}[Lean]\label{thm:gap}
+Let $n=1$, $\mu_0>0$, $p_{\mu_0}(\varphi_0)=0$ and $p_{\mu_0}\ge0$ near $\varphi_0$. If $\beta(\varphi_0)\ne0$, there is an $\varepsilon>0$ such that for $|\mu-\mu_0|<\varepsilon$ and every $g>0$ the force
+diverges in no slip motion with $|\varphi-\varphi_0|<\varepsilon$.
+\end{theorem}
+
+The same holds for all slip motions that stay in a compact set $S$ of shapes if every $\varphi_0\in S$ has a neighbourhood with $p_{\mu_0}\ge0$, and $\beta\ne0$ at the zeros of $p_{\mu_0}$ in $S$ (Lean). If the whole period of an angle is taken as $S$, this is a gap between $\mumin$ and $\muC$ for $\mu_0=\mumin$. The condition on $\beta$ cannot be dropped:
+
+\begin{example}\label{ex:beta}
+Let $m=K=1$, $Y'=1+\varphi^2/2$ and $X'=-(1+(Y')^2)/(Y'(1+\varphi^2))$. Then $\muP=1+\varphi^2$ and $\beta=-\varphi$, so $\beta=0$ at the minimum. For $\varphi<0$
+\[
+R=\frac{2|\varphi|\,Y'(1+(Y')^2)}{1+\varphi^2}>2|\varphi|=2\beta .
+\]
+By Theorem~\ref{thm:one} the force can diverge for every $\mu>1=\mumin$. This example is computed by hand and not part of the Lean library. It is an abstract example; we do not give a linkage with these functions.
+\end{example}
+
+\section{Several shape variables: the gap can disappear}\label{sec:several}
+
+With two or more shape variables the mechanism can move through the configuration where the paradox begins in many directions $w$. For some of them $\alpha_3=2B(w,G)$ vanishes.
+
+\begin{theorem}[Lean]\label{thm:nogap}
+Let $\mu_0>0$, $p_{\mu_0}(\varphi_0)=0$ and $p_{\mu_0}\ge0$ near $\varphi_0$. Suppose that for some $w_0\in\R^n$, with all quantities taken at $\varphi_0$ and $\mu_0$,
+\begin{equation}\label{eq:nogap}
+D^2p\,(w_0,w_0)>0,\qquad B(w_0,G)=0,\qquad B(w_0,w_0)>0,
+\end{equation}
+and that $B(\cdot,G)$ is not identically zero. Then for every $\varepsilon>0$ there is a $\mu\in(\mu_0,\mu_0+\varepsilon)$ such that for every $g>0$ there is a slip motion with $|\varphi-\varphi_0|<\varepsilon$ whose force diverges.
+\end{theorem}
+
+For $n=1$ the second and third conditions contradict each other, because $G\neq0$ where $p=0$. For $n=2$ there is only one direction $w_0$ to test, up to a factor.
+
+\begin{theorem}[Lean]\label{thm:arm}
+Let an arm consist of two hinged uniform rods of length $2$. The lower rod has mass $1$ and touches the floor with its free end; the upper rod has mass $4$. The shape variables are the angles
+$\varphi_1$, $\varphi_2$ of the rods with the floor.
+\begin{enumerate}
+\item If $0\le\mu<8/15$, there are consistent accelerations and forces for slip in every state, and the force diverges in no slip motion with bounded angles.
+\item For every $\varepsilon>0$ there is a $\mu\in(8/15,8/15+\varepsilon)$ such that for every $g>0$ there is a slip motion whose force diverges. During this motion both angles differ from $\arctan4$ by less than $\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+\snippet{arm}
+
+So for bounded angles $\muC=\mumin=8/15$, and the critical configuration is a straight arm at the angle $\arctan4\approx76^\circ$. Whether the force can diverge for $\mu=8/15$ itself is open. If the hinge is locked in the straight position, the arm is a rigid body with
+$r^2=73/75$ and $\ell=13/5$, and the formulas for rigid bodies give $\mumin\approx0.81$ and $\muC\approx0.94$. The free hinge lowers both values to $8/15\approx0.53$.
+Figure~\ref{fig:arm} shows $\muP$ for this arm and some motions close to a jam state.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/arm.pdf}
+\caption{The arm of Theorem~\ref{thm:arm}. Left: $\muP$ as a function of the two angles; in the white region it is larger than $5$ or the paradox does not occur. Right: eight computed slip motions that start close to one jam state. The dashed line is the value $\alpha_2/(\alpha_3-\alpha_1)$ at the jam state. The four motions that start above it have a growing force
+until the computation stops at $p=10^{-9}$ (orange). For the four that start below it the force drops to zero (blue).}
+\label{fig:arm}
+\end{figure}
+
+\section{Proofs}\label{sec:proofs}
+
+\subsection{From a jam state to a motion}
+
+Let $x=(\varphi,w,v)$. For $F=\mu N$ and $a_n=0$, equations \eqref{eq:x}--\eqref{eq:shape} have the form
+\begin{equation}\label{eq:ode}
+\dot x=W_1(x)-N\,W_2(x),\qquad p(x)N+b(x)=0,
+\end{equation}
+with $C^1$ vector fields $W_1$, $W_2$. The $\varphi$-component of $W_2$ is $0$, so $Dp\,W_2=0$. The rates in \eqref{eq:rates} are $\alpha_1=Dp\,W_1$, $\alpha_2=Db\,W_1$ and
+$\alpha_3=Db\,W_2$, continuous functions of $x$. In the new time $\tau$ with $dt=p\,d\tau$ the equation becomes
+\begin{equation}\label{eq:regular}
+\frac{dx}{d\tau}=p\,W_1+b\,W_2,\qquad \frac{dp}{d\tau}=\alpha_1p,\qquad \frac{db}{d\tau}=\alpha_2p+\alpha_3b .
+\end{equation}
+It is regular, and the states with $p=b=0$ are equilibria. The idea of this change of time is known from the singular point of the rod \cite{genot1999,champneys2016}. We show that some solutions tend to the set of equilibria while $-b/p\to\infty$.
+
+Let $x_0$ be given by the jam state and $v_0$. There are a ball around $x_0$ and constants $l,\delta,C>0$ such that in the ball
+\[
+\alpha_3<-l,\qquad \alpha_3-\alpha_1>\delta,\qquad |\alpha_2|,\,|W_1|,\,|W_2|<C .
+\]
+We may take the ball inside the given neighbourhood and inside $\{v<0\}$. Choose $\kappa\in(0,1]$ with $\kappa C\le l/2$ and $\kappa C\le\delta/2$.
+
+\emph{Start.} At $x_0$ we have $Dp\,W_2=0$, $Db\,W_2<0$ and $Dp\,W_1<0$. So for a small fixed $\eta>0$ the points $x_0+s(W_2(x_0)-\eta W_1(x_0))$ satisfy $0<p<-\kappa b$ for all small $s>0$. We start at such a point.
+
+\emph{Signs.} While the solution is in the ball, $p$ stays positive by \eqref{eq:regular}. The function $\rho=-\kappa b-p$ satisfies
+\[
+\frac{d\rho}{d\tau}=\alpha_3\rho+p\,(\alpha_3-\alpha_1-\kappa\alpha_2)\ge\alpha_3\rho ,
+\]
+so it stays positive, too. Hence $0<p<-\kappa b\le-b$.
+
+\emph{The solution stays in the ball.} We have $db/d\tau\ge l|b|-C\kappa|b|\ge\frac l2|b|$ and $|dx/d\tau|\le2C|b|\le\frac{4C}l\,db/d\tau$. As $b$ is negative and increases, the length of the path is at most $\frac{4C}l|b(0)|$. This is as small as we like if the start is close to $x_0$. So the
+solution exists for all $\tau\ge0$ and stays in the ball.
+
+\emph{Force and time.} Let $N=-b/p$. Then $N>1/\kappa$ and
+\[
+\frac{dN}{d\tau}=(\alpha_3-\alpha_1)N-\alpha_2\ge\frac\delta\kappa-C\ge C ,
+\]
+so $N\to\infty$ as $\tau\to\infty$. The original time is $t=\int_0^\tau p$, and it stays bounded, because $dp/d\tau\le-l\,p$ implies $\int_0^\infty p\,d\tau\le p(0)/l$. So $t$ tends to a finite $T$. The inverse function of $t$ gives a solution of \eqref{eq:ode} on $(0,T)$ with $N>0$
+and $v<0$, that is, a slip motion. This proves Theorem~\ref{thm:exists}. \qed
+
+\subsection{The limit of a motion with diverging force}
+
+Let the force of a slip motion diverge, and let $\varphi$ be bounded. Let $t_1\in(t_0,T)$.
+
+\emph{Bounded velocities.} The energy $\frac m2\bigl((v+\nabla X\cdot w)^2+(\nabla Y\cdot w)^2\bigr)+\frac12K_\varphi(w,w)+mgY$ has the derivative $Fv=\mu Nv\le0$. The potential energy is bounded and $K_\varphi$ is bounded below by a positive multiple of $|w|^2$, since $\varphi$ is
+bounded. Hence $w$ and $v$ are bounded on $(t_1,T)$.
+
+\emph{Bounded impulse.} By \eqref{eq:y} with $a_n=0$, $N$ is the derivative of $J=m(\nabla Y\cdot w+gt)$. As $N\ge0$, $J$ is increasing, and it is bounded.
+
+\emph{Convergence.} By \eqref{eq:ode} $|\dot x|\le C(1+N)$ with a constant $C$, so $|x(t)-x(s)|\le C\,(t-s+J(t)-J(s))$ for $s<t$. Hence $x$ converges to some $x_1$ as $t\to T$. Moreover $p=-b/N\to0$. Suppose that $b(x_1)\ne0$. Since $\dot p=\alpha_1$ is bounded, $|p|\le C(T-t)$, and
+$N=|b|/|p|\ge c/(T-t)$ with some $c>0$ near $T$. Then $J$ would be unbounded, a contradiction. So $p=b=0$ at $x_1$.
+
+\emph{Rates.} As $t\to T$, $\dot p\to\alpha_1$ and $\dot b/N\to-\alpha_3$, with the values of $\alpha_1$ and $\alpha_3$ at $x_1$. Suppose that $\alpha_3^2>\alpha_1\alpha_3$. Then $\alpha_3\ne0$ and $\alpha_1/\alpha_3<1$. Let $\tilde p=p/\alpha_3$ and $\tilde b=b/\alpha_3$.
+Near $T$ the derivative of $\tilde b$ is negative, and $\tilde b\to0$, so $\tilde b>0$ and $\tilde p=-\tilde b/N<0$. From $\tilde pN=-\tilde b$ we get
+\[
+\dot N=\frac N{\tilde p}\Bigl(-\frac{\dot{\tilde b}}N-\dot{\tilde p}\Bigr),
+\]
+where the bracket tends to $1-\alpha_1/\alpha_3>0$. So $\dot N<0$ near $T$, which contradicts $N\to\infty$. This proves Theorem~\ref{thm:limit}. \qed
+
+\subsection{One shape variable}
+
+Let $p=0$. Then $mY'G=-1$ by \eqref{eq:Gp}. With $s=wG$ we get $\alpha_1=p'w=-mY'p'\,wG=Rs$ and $\alpha_3=2\beta s$. The equation $b=0$ means $\beta w^2=g$. It has a solution if and only if $\beta>0$, and then $w$ and $-w$ are solutions, so $s$ can have
+either sign. A jam state needs $Rs<2\beta s<0$. As $\beta>0$, this means $s<0$ and $R>2\beta$. So there is a jam state at $\varphi$ if and only if $0<2\beta<R$. The first part of Theorem~\ref{thm:one} follows from Theorem~\ref{thm:exists}. In the second part, Theorem~\ref{thm:limit} gives a limit with
+$b=0$, hence $\beta>0$ and $s\ne0$, and $4\beta^2s^2\le2\beta Rs^2$, hence $2\beta\le R$. Equation \eqref{eq:R} follows from $p_\mu=(\mu-\muP)X'Y'/K$.
+
+For Theorem~\ref{thm:gap}, note that $p_{\mu_0}'(\varphi_0)=0$, because $\varphi_0$ is a local minimum of $p_{\mu_0}$. So $R=0$ there. If $\beta(\varphi_0)>0$, then $R<2\beta$ for all $(\mu,\varphi)$ near $(\mu_0,\varphi_0)$ by continuity. If $\beta(\varphi_0)<0$, then $\beta<0$ nearby. So
+Theorem~\ref{thm:one} excludes a limit in a neighbourhood of $\varphi_0$. We choose $\varepsilon<\mu_0$ so small that the closed interval of length $2\varepsilon$ around $\varphi_0$ is inside this neighbourhood, for all $\mu$ with $|\mu-\mu_0|<\varepsilon$. \qed
+
+\subsection{Several shape variables}
+
+Under the assumptions of Theorem~\ref{thm:nogap} $\nabla p_{\mu_0}(\varphi_0)=0$. Let $\varphi(t)=\varphi_0-tw_0$ for small $t>0$. We have $p_\mu=A+\mu Q$ with $A>0$, hence $Q(\varphi_0)=-A(\varphi_0)/\mu_0<0$. So for small $t$ there is a $\mu(t)$ with $p_{\mu(t)}(\varphi(t))=0$, namely
+\[
+\mu(t)-\mu_0=-\frac{p_{\mu_0}(\varphi(t))}{Q(\varphi(t))}=\frac{t^2\,D^2p\,(w_0,w_0)}{2\,|Q(\varphi_0)|}+o(t^2)>0 .
+\]
+Hence, at $\varphi(t)$ and $\mu(t)$,
+\[
+\nabla p\cdot w=-t\,D^2p\,(w_0,w)+o(t)
+\]
+for $w$ near $w_0$. Choose $e$ with $B(e,G)\ne0$ at $\varphi_0$. For small $t$ there is a number $\sigma(t)$ such that $w=w_0+\sigma(t)e$ satisfies $2B(w,G)=-t^2$ at $\varphi(t)$ and $\mu(t)$, and $\sigma(t)\to0$. So for small $t$
+\[
+\alpha_1=-t\,D^2p\,(w_0,w_0)+o(t)<-t^2=\alpha_3<0,\qquad B(w,w)>0 .
+\]
+Both rates are linear in $w$. We multiply $w$ by the positive factor with $B(w,w)=g$ and obtain $b=0$, that is, a jam state. Theorem~\ref{thm:exists} gives the motion. \qed
+
+\subsection{The arm}
+
+For the arm $m=5$ and
+\[
+X=\tfrac95\cos\varphi_1+\tfrac45\cos\varphi_2,\quad Y=\tfrac95\sin\varphi_1+\tfrac45\sin\varphi_2,\quad
+K=\begin{pmatrix}\frac{17}{15}&\frac45\cos(\varphi_1-\varphi_2)\\[2pt]\frac45\cos(\varphi_1-\varphi_2)&\frac{32}{15}\end{pmatrix}.
+\]
+Lean verifies that this $K$ comes from the kinetic energy of the two rods. Let $\varphi_1=\theta+x$ and $\varphi_2=\theta+y$ with $\theta=\arctan4$. For $\mu=8/15$ a computation gives
+\begin{equation}\label{eq:armp}
+p=\frac{8\,\bigl(90\,(1-\cos(2x-2y))+459\,(1-\cos2x)-34\,(1-\cos2y)\bigr)}{5\,\bigl(544-144\cos^2(x-y)\bigr)} .
+\end{equation}
+It is nonnegative, because $1-\cos2y\le2(1-\cos2x)+2(1-\cos(2x-2y))$, and it vanishes for $x=y=0$. As $p_\mu$ is affine in $\mu$ and positive for $\mu=0$, it is positive for $0\le\mu<8/15$. This gives the first part of
+Theorem~\ref{thm:arm} by Theorems~\ref{thm:force} and~\ref{thm:limit}.
+
+For the second part take $w_0=(2,27)$. At the straight arm the derivative of $K$ vanishes, so
+\[
+B(w,e)=\sin\theta\,\bigl(\tfrac95w_1e_1+\tfrac45w_2e_2\bigr),\qquad G=\tfrac{\cos\theta}{50}\,(-102,\,17).
+\]
+Hence $B(w_0,G)=0$ and $B(w_0,w_0)>0$. From \eqref{eq:armp} we get $D^2p\,(w_0,w_0)=2664/5>0$. So Theorem~\ref{thm:nogap} applies. \qed
+
+\section{Formalization}
+
+The definitions and proofs are in nine files of about 2600 lines, added to the library of \cite{celik2026}. The shape space is an arbitrary finite-dimensional normed space, and the arm uses $\R\times\R$. The inverse of $K_\varphi$ is Mathlib's
+inverse of continuous linear maps, which is differentiable where the map is invertible.
+
+\paragraph{Used from Mathlib.} The Picard--Lindel\"of theorem, smooth functions with bounded support, comparison lemmas for derivatives, and compactness arguments. In the proof of Theorem~\ref{thm:exists} the vector field is multiplied by such a function. The new field is bounded and has solutions for all times, which we glue from solutions on
+bounded intervals. Then the estimates show that the solution never reaches the region where the field was changed.
+
+\paragraph{What is checked.} The library contains no \lean{sorry}, Lean's marker for a missing proof. A script verifies that every theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms of Lean, and
+\lean{leanchecker} replays the compiled proofs in the kernel.
+
+\paragraph{A corrected statement.} In our first version of the gap theorem the assumption $\beta\neq0$ was missing. Example~\ref{ex:beta} shows that the statement is then false.
+
+\section{Numerical checks}\label{sec:num}
+
+The numerical programs are independent of the proofs. They support the results but prove nothing.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llcccc}
+\toprule
+Functions & $X$, $Y$; $K$ (with $m=g=1$) & $\mumin$ & $\muC$ & $\muC/\mumin$ & from motions\\
+\midrule
+uniform rod & $\cos\varphi$, $\sin\varphi$;\; $\frac13$ & 1.3333 & 1.5396 & 1.1547 & 1.5395\\[2pt]
+example A & $c\cos\varphi$, $c\sin\varphi$ with $c=1+0.15\cos2\varphi$; & 1.2422 & 1.4067 & 1.1324 & 1.4065\\
+& $0.25+0.1\sin\varphi$ & & & & \\[2pt]
+example B & $\cos\varphi+0.2\cos2\varphi$, $\sin\varphi+0.1\sin2\varphi$; & 0.9736 & 1.1053 & 1.1353 & 1.1052\\
+& $0.3+0.1\cos^2\varphi$ & & & & \\
+\bottomrule
+\end{tabular}
+\caption{Critical values for the uniform rod and two abstract examples with one shape variable, for $0<\varphi<\pi/2$. The column $\muC$ comes from \eqref{eq:muC}, the last column from integrated motions.}
+\label{tab:one}
+\end{table}
+
+\paragraph{One shape variable.} For the uniform rod and two abstract examples we computed $\muC$ from \eqref{eq:muC} for $0<\varphi<\pi/2$. A second computation does not use the formula. It integrates several solutions towards the zero of $p$ and finds the friction coefficient
+above which the difference of their forces grows. The values differ by less than $2\cdot10^{-4}$
+(Table~\ref{tab:one}). The ratio $\muC/\mumin$ is not $2/\sqrt3\approx1.1547$ for the last two examples.
+
+\paragraph{The arm.} A second program derives the equations of the arm from the positions of the two rods, without the formulas of this paper. It confirms \eqref{eq:armp} at random angles and integrates the motions of Figure~\ref{fig:arm} for
+$\mu=1.02\cdot8/15$. On a grid of angles around the straight arm the smallest value of $\muP$ is $8/15$.
+
+\paragraph{The compass biped.} For the biped of \cite{or2014} with three choices of the masses, $\muP$ has the same smallest value at two straight configurations: with the free leg hanging down along the standing leg, as in walking, and
+with the free leg pointing up in the extension of the standing leg. In the second configuration the conditions \eqref{eq:nogap} hold numerically, and a search found jam states from $1.001\,\mumin$. In the first configuration
+$B(w,w)<0$ for the direction $w$ with $B(w,G)=0$, so that Theorem~\ref{thm:nogap} does not apply, and near this configuration the search found jam states only above about $1.1\,\mumin$. This suggests that a local
+gap remains if $B$ is negative in these directions. We have not proved this.
+
+\section{Discussion}
+
+\paragraph{Meaning of the results.} For a rigid body the gap between $\mumin$ and $\muC$ is a protection: for friction coefficients in the gap the paradox exists, but the force does not diverge. Theorem~\ref{thm:gap} gives such a gap locally for other systems with one shape variable. A single hinge can remove
+it completely, and at the same time lower the friction coefficient from which jamming is possible. The motions of Theorem~\ref{thm:arm} start close to jam states, and we make no statement about how likely they are.
+
+\paragraph{Limitations.} The models are planar with one contact point that is fixed in the mechanism, without motors and without friction in the joints. The other points of the mechanism are not prevented from entering the floor. In the converse theorem the shape is assumed to be bounded. The case of equality in
+\eqref{eq:limit} is open; for rigid bodies no divergence occurs there \cite{celik2026reach}. For several variables we have no formula for $\muC$ if the gap does not vanish. The equations \eqref{eq:x}--\eqref{eq:shape} are part of the model and not derived in Lean. We treat only the case that the force
+diverges; a motion can also reach $p=0$ with a finite force \cite{nordmark2018}. After the force has diverged, a velocity jump is one way to continue the motion \cite{stewart1998}.
+
+\section*{Use of AI}
+
+The author chose the problem and the scope, approved the formal definitions, and is responsible for the content. The Lean development, the
+proofs, the numerical programs and the draft of this paper were written with an AI system (Claude Opus~5.6,
+Anthropic). A second system (GPT-6.3 Astra, OpenAI) was used to check the formal statements and the draft.
+
+\section*{Code}
+
+The library, the numerical programs and the source of this paper are in the repository
+\url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1 and Mathlib
+4.37.1. The command \texttt{make check} runs all formal checks, and \texttt{make numerics} runs the numerical tests
+and draws Figure~\ref{fig:arm}. The programs \texttt{numerics/explore\_mechanisms.py} and \texttt{numerics/explore\_links.py} compute Table~\ref{tab:one} and the results on the biped.
+
+\appendix
+\section{Formal statements}\label{app:names}
+
+All names are in the namespace \lean{LeanPainleve}, and most of them in \lean{LeanPainleve.Mechanism}.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Result & Lean name\\
+\midrule
+Rigid body as a mechanism & \lean{rigidBody\_slipContact\_iff}\\
+Equation \eqref{eq:force} & \lean{Dynamics.normal\_accel\_eq}\\
+Theorem~\ref{thm:force} & \lean{exists\_slipContact\_iff}\\
+Theorem~\ref{thm:exists} & \lean{JamState.exists\_slipMotion}\\
+\quad analytic part & \lean{exists\_regular\_flow}, \lean{exists\_singular\_motion}\\
+Theorem~\ref{thm:limit} & \lean{SlipMotion.exists\_limit}\\
+\quad bounded velocities, analysis & \lean{SlipMotion.exists\_bound}, \lean{limit\_of\_diverging}\\
+Jam states for one variable & \lean{exists\_jamState\_iff}\\
+Theorem~\ref{thm:one}, first part & \lean{exists\_diverging\_of\_lt\_jamRate}\\
+Theorem~\ref{thm:one}, second part & \lean{SlipMotion.exists\_le\_jamRate}\\
+Equation \eqref{eq:R} & \lean{jamRate\_critCoeff}\\
+$\muC$ as an infimum & \lean{isGLB\_diverging}\\
+Condition for rigid bodies & \lean{rigidBody\_jamRate\_iff}\\
+Theorem~\ref{thm:gap}, version for compact sets & \lean{exists\_gap}, \lean{exists\_gap\_of\_isCompact}\\
+Theorem~\ref{thm:nogap}, jam states & \lean{exists\_jamState\_of\_pos}\\
+Theorem~\ref{thm:nogap}, motions & \lean{exists\_diverging\_slipMotion}\\
+Kinetic energy of the arm & \lean{arm\_energy}\\
+Equation \eqref{eq:armp} and its sign & \lean{arm\_slipCoeff\_add}, \lean{arm\_slipCoeff\_nonneg}\\
+Theorem~\ref{thm:arm} & \lean{arm\_consistent}, \lean{arm\_not\_diverging},\\
+ & \lean{arm\_no\_gap}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Theorem~\ref{thm:nogap} in Lean, for reference. Here \lean{H} is the second derivative of $p$, and \lean{slipLoad 0} is $b$ for $g=0$, that is, $B(w,w)$; its derivative in the direction $G$ is $2B(w,G)$.
+
+\snippet{nogap}
+
+\bibliographystyle{plainurl}
+\bibliography{../paper/refs}
+\end{document}

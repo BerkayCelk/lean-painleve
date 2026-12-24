@@ -1,0 +1,5 @@
+structure JamState (M : Mechanism E) (g μ : ℝ) (φ w : E) : Prop where
+  coeff_eq : M.slipCoeff μ φ = 0
+  load_eq : M.slipLoad g φ w = 0
+  rate_lt : fderiv ℝ (M.slipCoeff μ) φ w < fderiv ℝ (M.slipLoad g φ) w (M.response μ φ)
+  rate_neg : fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) < 0

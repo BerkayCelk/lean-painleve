@@ -1,0 +1,6 @@
+theorem JamState.exists_slipMotion {M : Mechanism E} (h : M.JamState g μ φ w)
+    (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ 3 M.Y) (hK : ContDiff ℝ 2 M.K) {v₀ : ℝ} (hv₀ : v₀ < 0)
+    {U : Set ((E × E) × ℝ)} (hU : U ∈ 𝓝 ((φ, w), v₀)) :
+    ∃ (φ' w' : ℝ → E) (v N : ℝ → ℝ) (T : ℝ), 0 < T ∧ M.SlipMotion g μ φ' w' v N 0 T ∧
+      (∀ t ∈ Ioo 0 T, ((φ' t, w' t), v t) ∈ U ∧ 0 < M.slipCoeff μ (φ' t)) ∧
+      Tendsto N (𝓝[<] T) atTop

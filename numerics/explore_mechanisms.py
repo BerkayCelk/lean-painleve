@@ -47,8 +47,8 @@ for name,(M,lo,hi) in mechs.items():
     mn=mu.min(); mc=np.where(dom&good,mu,np.inf).min(); print(name,'mu_C/mu_min = %.4f'%(mc/mn))
     for fac in (0.5,0.8,0.95,1.05,1.2,1.5): print('   gap*%.2f  exponent %+.4f'%(fac,exponent(M,mn+fac*(mc-mn),lo,hi)[0]))
     # bisection for the measured critical value
-    a,b=mn+0.6*(mc-mn),mn+1.4*(mc-mn)
-    for _ in range(9):
+    a,b=1.02*mn,1.3*mn
+    for _ in range(14):
         c=(a+b)/2
         if exponent(M,c,lo,hi)[0]>0: b=c
         else: a=c

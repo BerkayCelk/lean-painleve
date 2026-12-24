@@ -1,0 +1,6 @@
+structure SlipMotion (M : Mechanism E) (g μ : ℝ) (φ w : ℝ → E) (v N : ℝ → ℝ) (t₀ T : ℝ) :
+    Prop where
+  shape : ∀ t ∈ Ioo t₀ T, HasDerivAt φ (w t) t
+  sliding : ∀ t ∈ Ioo t₀ T, v t < 0
+  contact : ∀ t ∈ Ioo t₀ T, ∃ a aₜ F, HasDerivAt w a t ∧ HasDerivAt v aₜ t ∧
+    M.SlipContact g μ (φ t) (w t) a aₜ 0 (N t) F

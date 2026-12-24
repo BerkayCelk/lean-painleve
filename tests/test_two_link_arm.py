@@ -1,34 +1,12 @@
-"""Independent check of LeanPainleve/TwoLinkArm.lean.
+"""Independent check of LeanPainleve/TwoLinkArm.lean with the model in `numerics/arm.py`."""
 
-The equations of motion are built from the positions of the two rods (not from the formulas in the
-Lean file), in the coordinates (x of the tip, height of the tip, angle 1, angle 2).
-"""
+import sys
+from pathlib import Path
 
 import numpy as np
 
-M1, M2, J1, J2, G = 1.0, 4.0, 1 / 3, 4 / 3, 1.0
-MU0, TH0 = 8 / 15, np.arctan(4)
-
-
-def system(a, b, p, q):
-    """Mass matrix and free terms for rods with centres u1 and 2 u1 + u2."""
-    e1, e2 = np.array([1.0, 0]), np.array([0, 1.0])
-    da, db = np.array([-np.sin(a), np.cos(a)]), np.array([-np.sin(b), np.cos(b)])
-    ua, ub = np.array([np.cos(a), np.sin(a)]), np.array([np.cos(b), np.sin(b)])
-    jac1 = np.column_stack([e1, e2, da, 0 * db])
-    jac2 = np.column_stack([e1, e2, 2 * da, db])
-    mass = M1 * jac1.T @ jac1 + M2 * jac2.T @ jac2 + np.diag([0, 0, J1, J2])
-    bias1, bias2 = -ua * p**2, -2 * ua * p**2 - ub * q**2
-    rhs = -M1 * jac1.T @ (bias1 + G * e2) - M2 * jac2.T @ (bias2 + G * e2)
-    return mass, rhs
-
-
-def coefficients(mu, a, b, p, q):
-    """slipCoeff and slipLoad: normal acceleration of the tip = coeff * N + load."""
-    mass, rhs = system(a, b, p, q)
-    response = np.linalg.solve(mass, np.array([mu, 1, 0, 0]))
-    free = np.linalg.solve(mass, rhs)
-    return response[1], free[1], response, free
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "numerics"))
+from arm import MU0, TH0, coefficients, critical, jam_state
 
 
 def lean_coeff(a, b):
@@ -52,34 +30,12 @@ def test_second_derivative():
     assert abs((line[0] - 2 * line[1] + line[2]) / h**2 - 2664 / 5) < 2
 
 
-def jam_state(mu):
-    """A jam state on the line used in the proof: coeff = load = 0 and rate1 < rate3 < 0."""
-    from scipy.optimize import brentq
-
-    def rates(a, b, w):
-        d = 1e-6
-        r1 = coefficients(mu, a + d * w[0], b + d * w[1], 0, 0)[0]
-        r1 = (r1 - coefficients(mu, a - d * w[0], b - d * w[1], 0, 0)[0]) / (2 * d)
-        resp = coefficients(mu, a, b, 0, 0)[2][2:]
-        up = coefficients(mu, a, b, *(w - d * resp))[1]
-        lo = coefficients(mu, a, b, *(w + d * resp))[1]
-        return r1, (up - lo) / (2 * d)
-
-    def shape(t):
-        return TH0 - 2 * t, TH0 - 27 * t
-
-    t = brentq(lambda t: coefficients(mu, *shape(t), 0, 0)[0], 1e-6, 0.03)
-    a, b = shape(t)
-    for sigma in np.linspace(-0.5, 0.5, 2001):
-        w = np.array([2.0 + 27 * sigma, 27.0])
-        load = coefficients(mu, a, b, *w)[1] + G
-        if load <= 0:
-            continue
-        w = w * np.sqrt(G / load)
-        r1, r3 = rates(a, b, w)
-        if r1 < 1.2 * r3 < -1e-3:
-            return np.array([a, b]), w, r1, r3
-    raise AssertionError("no jam state found")
+def test_critical_coefficient():
+    """The smallest pointwise coefficient on a grid of angles is 8/15, at the straight arm."""
+    grid = TH0 + np.linspace(-np.pi / 2, np.pi / 2, 61)
+    values = np.array([[critical(a, b) for b in grid] for a in grid])
+    assert abs(values.min() - MU0) < 1e-12
+    assert np.unravel_index(values.argmin(), values.shape) == (30, 30)
 
 
 def test_diverging_motion():

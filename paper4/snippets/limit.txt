@@ -1,0 +1,6 @@
+theorem SlipMotion.exists_limit (h : M.SlipMotion g μ φ w v N t₀ T) (hX : ContDiff ℝ 3 M.X)
+    (hY : ContDiff ℝ 3 M.Y) (hK : ContDiff ℝ 2 M.K) (hμ : 0 ≤ μ) (hT : t₀ < T) {R : ℝ}
+    (hR : ∀ t ∈ Ioo t₀ T, ‖φ t‖ ≤ R) (hN : Tendsto N (𝓝[<] T) atTop) :
+    ∃ φ₁ w₁, Tendsto φ (𝓝[<] T) (𝓝 φ₁) ∧ Tendsto w (𝓝[<] T) (𝓝 w₁) ∧ M.slipCoeff μ φ₁ = 0 ∧
+      M.slipLoad g φ₁ w₁ = 0 ∧ fderiv ℝ (M.slipLoad g φ₁) w₁ (M.response μ φ₁) ^ 2 ≤
+        fderiv ℝ (M.slipCoeff μ) φ₁ w₁ * fderiv ℝ (M.slipLoad g φ₁) w₁ (M.response μ φ₁)

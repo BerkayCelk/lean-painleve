@@ -1,0 +1,10 @@
+theorem exists_diverging_slipMotion (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ 3 M.Y)
+    (hK : ContDiff ℝ 2 M.K) (hμ₀ : 0 < μ₀) (hmin : ∀ᶠ φ in 𝓝 φ₀, 0 ≤ M.slipCoeff μ₀ φ)
+    (h₀ : M.slipCoeff μ₀ φ₀ = 0) {H : E →L[ℝ] E →L[ℝ] ℝ}
+    (hH : HasFDerivAt (fderiv ℝ (M.slipCoeff μ₀)) H φ₀) (hpos : 0 < H w₀ w₀)
+    (hw : fderiv ℝ (M.slipLoad 0 φ₀) w₀ (M.response μ₀ φ₀) = 0)
+    (hv : fderiv ℝ (M.slipLoad 0 φ₀) v (M.response μ₀ φ₀) ≠ 0) (hB : 0 < M.slipLoad 0 φ₀ w₀)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ μ ∈ Ioo μ₀ (μ₀ + ε), ∀ g, 0 < g → ∃ (φ w : ℝ → E) (v N : ℝ → ℝ) (T : ℝ), 0 < T ∧
+      M.SlipMotion g μ φ w v N 0 T ∧ (∀ t ∈ Ioo 0 T, φ t ∈ Metric.ball φ₀ ε) ∧
+      Tendsto N (𝓝[<] T) atTop

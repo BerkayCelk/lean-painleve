@@ -8,7 +8,7 @@
 - `Mechanism.exists_jamState_of_pos` (`LeanPainleve/GapLoss.lean`): loss of the gap (statement 4), any number of shape
   variables. Assumptions: `φ₀` is a local minimum with `p = 0`, the second derivative of `p` is positive in the direction
   `w₀`, `c · w₀ = 0`, `c ≠ 0`, `B(w₀, w₀) > 0`. Conclusion: jam states exist for `μ > μmin` arbitrarily close to `μmin`.
-  Numerically the biped fails only `B(w₀,w₀) > 0`.
+  Numerically the biped with the free leg hanging down fails only `B(w₀,w₀) > 0`; with the leg pointing up it satisfies all.
 - `Mechanism.JamState.exists_slipMotion` (`LeanPainleve/SlipMotion.lean`): next to every jam state there is a slip motion
   in time whose normal force tends to infinity in finite time, for any number of shape variables. Extra smoothness:
   `X, Y ∈ C³`, `K ∈ C²`. The analysis is in `LeanPainleve/SingularFlow.lean` (new time `dt = p dτ`, in which the equation
@@ -33,7 +33,7 @@
   of the friction coefficients with a diverging force, if strict inequality holds arbitrarily close to it. This is an
   infimum only: divergence for *every* `μ > μC` is not claimed. `exists_gap_of_isCompact`: the gap on a compact set of shapes.
   `rigidBody_jamRate_iff`: for the rigid body the inequality is `3 r² tan² θ < r² + l²`, as in `Critical.lean`.
-  The new helper definitions `jamRate` and `critCoeff` **wait for approval**.
+  The helper definitions `jamRate` and `critCoeff` were approved on 2026-12-24.
 - `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
 
 Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
@@ -81,7 +81,7 @@ Check: for the rigid body the condition is `tan² φ < (1 + ℓ²/r²) / 3`, as 
 | Mechanism | `μC / μmin` | formula | measured |
 |---|---|---|---|
 | uniform rod | 1.1547 | 1.5396 | 1.5394 |
-| telescopic | 1.1324 | 1.4067 | 1.4065 |
+| telescopic (`0 < φ < π/2`) | 1.1324 | 1.4067 | 1.4065 |
 | folding | 1.1353 | 1.1053 | 1.1052 |
 
 So the ratio `2/√3` belongs to rigid bodies and is not universal.
@@ -104,7 +104,8 @@ Evidence (`numerics/explore_links.py`, integrated motions):
 | Mechanism | `B` on `c^⊥` | Result |
 |---|---|---|
 | two-link arm sliding on its tip | `> 0` | jams at `1.002 μmin`; the threshold force separates the orbits as predicted |
-| compass biped, three sets of masses | `< 0` (first two checked) | no jamming state below about `1.10` to `1.12 μmin` |
+| compass biped, three sets of masses, free leg hanging down | `< 0` | no jamming state found near this configuration below about `1.10` to `1.12 μmin` |
+| the same bipeds, free leg pointing up (same `μmin`) | `> 0` | jamming states at `1.002 μmin` |
 
 The biped model was checked by a hand calculation (stance leg horizontal, point masses). The numerator `N_B` printed in the
 appendix of Or (2014) disagrees with it, the denominator agrees; the printed formula seems to contain an error. We
@@ -119,11 +120,15 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 - Peiret, Kövecses & Font-Llagunes (2019), Eq. (36): the friction coefficient `μjam` at which the paradox starts in a given
   configuration, for any mechanism with one contact, also in 3D. For planar mechanisms it is our `μP`, so **that formula is
   not new**. The paper treats one instant only: no motion that approaches the singular state, no analogue of `μC`.
-- Not found (search of 2026-12-24, limited): the explicit condition in terms of `X, Y, K`, and the gap statement. Still
-  to be read: the double-pendulum paper (10.1115/1.4037033) and the P-R manipulator.
+- Not found (searches of 2026-12-24): the explicit condition in terms of `X, Y, K`, and the gap statement. Known only from
+  the abstract: Burns & Piiroinen (2017, 10.1115/1.4037033), a graphical and numerical study of a double pendulum; Kuang &
+  Shen (2019, 10.1016/j.euromechsol.2019.103811), a numerical study of a biped; the P-R manipulator.
+- **One shape variable:** a mechanism that can turn freely has its orientation among the shape variables, so for `n = 1` it is
+  a rigid body. Other cases need a foot that does not turn, like the pendulum on a slider. The examples in the table above are
+  abstract functions, not linkages.
 - Or & Rimon (2012), Proposition 4.3 and Theorem 1: `μC = (2/√3) μmin` for a pendulum on a slider (IPOS), by linearization.
 - **Or (2014), Conclusion:** generalizing the explicit expressions of `μmin` and `μC` to `n` degrees of freedom "is currently
-  an open problem"; the biped was studied only numerically. Still to be checked: whether a later paper solved it.
+  an open problem"; the biped was studied only numerically. The searches of 2026-12-24 found no later solution.
 
 ## Plan
 
@@ -131,4 +136,4 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 2. Force equation `d/dt N` for a general mechanism; condition 1, "only if".
 3. The gap statement (done). 4. Existence of diverging motions (done).
 5. A concrete two-link arm in Lean (done). 6. The converse for motions (done, up to equality).
-7. Paper draft.
+7. Paper draft: `paper4/main.tex` (done, reviewed once by Astra).

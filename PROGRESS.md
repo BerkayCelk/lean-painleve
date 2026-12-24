@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, draft of the fourth paper
+- **Did:** searched once more for later work on Or's open problem (none found), wrote `paper4/main.tex` with a figure of the two-rod arm, had it reviewed by Astra and corrected it. The review showed that the numerical gap of the compass biped holds only near the walking configuration: with the free leg pointing up there is none.
+- **Files:** `paper4/`, `numerics/{arm,run_arm,explore_links,explore_mechanisms}.py`, `figures/arm.*`, `tests/test_two_link_arm.py`, `paper/{refs.bib,make_snippets.py}`, `paper3/main.tex` (wording), `README.md`, `Makefile`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass, papers build
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** Berkay reads the drafts
+- **Open questions:** equality `2β = jamRate`; gap for several variables if `B < 0` on `c^⊥`; novelty, to be checked by an expert
+
 ## 2026-12-24 — Claude Code — Phase 9, critical coefficient for one shape variable
 - **Did:** proved conjecture 1 up to the case of equality: sufficient and necessary condition in terms of the shape, `μC` as an infimum, the formula with `μP'`, the gap on compact sets of shapes, and the check against the rigid body.
 - **Files:** `LeanPainleve/CriticalShape.lean`, `Audit.lean`, `docs/{GENERAL,NEXT}.md`

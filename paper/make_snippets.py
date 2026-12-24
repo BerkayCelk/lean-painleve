@@ -22,6 +22,13 @@ SNIPPETS = {
     "paper3/main": ("LocalMotion", ["theorem exists_jump_and_motion"]),
     "paper3/step": ("Impulse", ["structure ImpulseStep", "theorem exists_impulseStep"]),
     "paper3/limit": ("Impulse", ["noncomputable def stopImpulse", "theorem tendsto_impulse_of_paradox"]),
+    "paper4/mechanism": ("Mechanism", ["structure Mechanism", "structure Dynamics", "structure SlipContact"]),
+    "paper4/motion": ("SlipMotion", ["structure SlipMotion"]),
+    "paper4/jam": ("OneShape", ["structure JamState"]),
+    "paper4/exists": ("SlipMotion", ["theorem JamState.exists_slipMotion"]),
+    "paper4/limit": ("LimitState", ["theorem SlipMotion.exists_limit"]),
+    "paper4/nogap": ("SlipMotion", ["theorem exists_diverging_slipMotion"]),
+    "paper4/arm": ("TwoLinkArm", ["theorem arm_consistent", "theorem arm_not_diverging", "theorem arm_no_gap"]),
 }
 
 

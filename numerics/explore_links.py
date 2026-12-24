@@ -71,8 +71,8 @@ def hand():                                    # stance leg horizontal, massless
         f=np.array([np.pi,-np.pi/2-t2]); p=M.pbN(f,np.zeros(2),0.)[0]/2      # total mass 2
         out.append((round(p,5),round((3*np.cos(t2)**2+2)/np.cos(t2)**2,5)))
     return out
-def run(a):
-    lab,M=a; f0,mn=minimum(M,box); lo,hi=1.,None
+def run(a):                                    # muP does not change if the second leg turns by pi
+    lab,M,up=a; f0,mn=minimum(M,box); f0[1]=f0[0] if up else f0[0]-np.pi; lo,hi=1.,None
     for fac in (1.15,1.3,1.5,1.8,2.2):
         if jam(M,f0,mn*fac): hi=fac; break
         lo=fac
@@ -92,6 +92,6 @@ if __name__=='__main__':
         for k in (.8,1.25):
             o=np.array(simulate(T,f,w,mn*fac,N0=k*Ns,p0=1e-7,pend=1e-12))
             print('two-link, mu=%.3f mu_min, start at %.2f times the threshold force: %.3g -> %.3g'%(fac,k,o[0,1],o[-1,1]))
-    cases=[(f'compass rho={r} mh={h}',compass(1,h,1,r*r)) for r,h in ((.3,2),(.4,.5),(.2,1))]
+    cases=[(f'compass rho={r} mh={h} second leg '+('up' if up else 'down'),compass(1,h,1,r*r),up) for r,h in ((.3,2),(.4,.5),(.2,1)) for up in (0,1)]
     with ProcessPoolExecutor(3) as ex:
         for l in ex.map(run,cases): print(l)
