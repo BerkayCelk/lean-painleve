@@ -202,7 +202,24 @@ along the floor a nonzero impulse exists iff `p ≤ 0`; for `p ≤ 0` one stops 
 given `ε > 0` if `k` is large (`exists_stiffness`). Numerically the time behaves like
 `log k / (2 √(-p k))`, the rate of the exponential growth of `y`; the proof only shows that it tends to zero.
 
+**Motions for all time** (planar rigid body, one contact; `WeakMotion.lean`, `TimeStepping.lean`, `SchemeLimit.lean`, `GlobalMotion.lean`,
+`ForcedImpulse.lean`). The normal force is a measure `Λ` on the time axis, the friction has a density `f` with respect to it. The laws are
+Newton, Euler, `y ≥ 0`, `y = 0` and `v = 0` where `Λ` acts, Coulomb's law for the velocity after a possible impact.
+- For all `m, r > 0`, `ℓ, g, μ ≥ 0` and every initial state with `y ≥ 0` such a motion exists for all `t ≥ 0` (`exists_weakMotion`).
+- Proof: time steps of length `h` with an inelastic impulse at contact. The energy bounds the velocities by `R + g t`, and so the sum of the
+  impulses. Helly's theorem gives a subsequence that converges at almost every time. Coulomb's law passes to the limit because of
+  `Steps.friction_right`: if the point slides to the right at the end of a short interval, every impulse in it had full friction to the left.
+- At a point mass of `Λ` the law of impact holds (`WeakMotion.impact`).
+- If `p < 0`, `b < 0`, `v = 0`, `y = 0` and the point slides, every such motion has an impulse at this moment (`WeakMotion.impulse_of_paradox`).
+  This is the impact without collision. It is a theorem here and not an additional law.
+- Not claimed: uniqueness. With `p < 0`, `b > 0` there are several motions.
+
+This is the theorem of Stewart (1998) for this body; the theorem of Stewart covers general systems.
+
 Known before:
+- Stewart (1998, ARMA 145, 215-260): convergence of a time stepping scheme and existence of solutions as measure differential inclusions,
+  including Painlevé's problem. New here is only the machine-checked proof (no earlier one found) and possibly the short argument
+  for Coulomb's law with one contact.
 - Cheesman, Hogan & Kristiansen (2021, arXiv 2110.14324): slender rod in 3D, formula for `p'` at `p = 0`, and an open set of initial
   conditions that reach the inconsistent states for `μ > μP`; regularization in Proc. R. Soc. A 2023 (10.1098/rspa.2023.0419). Our result for the rod is the version for
   the exact equations with the growth rate, and the bound below `μmin`.

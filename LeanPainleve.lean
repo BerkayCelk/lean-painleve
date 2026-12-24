@@ -48,3 +48,8 @@ import LeanPainleve.RigidBodyMotion
 import LeanPainleve.RigidBodyCritical
 import LeanPainleve.RigidBodyOnset
 import LeanPainleve.RigidBodyClass
+import LeanPainleve.WeakMotion
+import LeanPainleve.TimeStepping
+import LeanPainleve.SchemeLimit
+import LeanPainleve.GlobalMotion
+import LeanPainleve.ForcedImpulse

@@ -85,6 +85,8 @@ Extensions (no paper yet): space, motors, two contacts, impacts and a compliant 
 | `RigidBody.exists_diverging`, `RigidBody.SlipMotion.force_bounded` | every rigid body in space: diverging force for every `μ > μMin`, bounded force for `μ < μMin`, with `μMin` from two eigenvalues |
 | `RigidBody.forall_turnRate_nonneg_iff` | which rigid bodies have only attracting singular states: those like a rod |
 | `SpatialMechanism.sInf_attracting_eq` | in space the critical friction coefficient is the smallest one with the paradox |
+| `exists_weakMotion` | from every initial state a rigid body in the plane has a motion for all time, with impacts, through every paradoxical state |
+| `WeakMotion.impulse_of_paradox` | in a paradoxical state every motion has an impulse at once, although the contact point does not approach the floor |
 | `SpatialMechanism.exists_stiffness` | on a stiff elastic floor the slip from a paradoxical state stops within any given time |
 
 | File | Content |
@@ -109,6 +111,7 @@ Extensions (no paper yet): space, motors, two contacts, impacts and a compliant 
 | `LeanPainleve/SlipDirections.lean`, `LeanPainleve/SpatialOnset.lean` | sliding directions near the onset; mechanisms in space |
 | `LeanPainleve/Motors.lean`, `LeanPainleve/TwoContacts.lean` | motors; two contacts and the ladder |
 | `LeanPainleve/MechanismImpact.lean`, `LeanPainleve/StiffLimit.lean`, `LeanPainleve/Compliance.lean` | impacts of mechanisms; compliant floor |
+| `LeanPainleve/WeakMotion.lean`, `LeanPainleve/TimeStepping.lean`, `LeanPainleve/SchemeLimit.lean`, `LeanPainleve/GlobalMotion.lean`, `LeanPainleve/ForcedImpulse.lean` | motions with impacts for all time: definition, time stepping, limit, existence, forced impulses |
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |

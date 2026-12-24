@@ -39,7 +39,8 @@ the examples `rodInSpace`, `railMechanism`, `forceControl`) and to decide about 
 on two contacts, impacts and compliance.
 
 **Phase 11 — goals chosen by Berkay on 2026-12-24**, in this order: (1) `μC = μmin` in space (done), (2) classification of rigid bodies in space
-(done), (3) existence of a motion for all time (next; the analogue on paper is Stewart 1998).
+(done), (3) existence of a motion for all time (done, `exists_weakMotion`; on paper this is a theorem of Stewart 1998). Berkay has to approve the definitions
+`WeakMotion` and `Steps` and to decide whether (3) becomes a paper of its own.
 
 ## Done
 
