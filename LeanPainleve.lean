@@ -26,3 +26,7 @@ import LeanPainleve.DivergingLimit
 import LeanPainleve.LimitState
 import LeanPainleve.CriticalShape
 import LeanPainleve.TwoLinkArm
+import LeanPainleve.CriticalGeneral
+import LeanPainleve.FiniteForce
+import LeanPainleve.ArmFinite
+import LeanPainleve.FiniteOnly

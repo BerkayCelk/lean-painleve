@@ -73,7 +73,7 @@ theorem pos_of_linear_ineq {q w w' : ℝ → ℝ} (hq : Continuous q) (hw : ∀ 
 /-- A bounded function with positive derivative on `[0, ∞)` has an inverse on a bounded interval. -/
 theorem exists_inverse_atTop {τ τ' : ℝ → ℝ} (hd : ∀ x, HasDerivAt τ (τ' x) x)
     (hpos : ∀ x, 0 ≤ x → 0 < τ' x) {M : ℝ} (hM : ∀ x, 0 ≤ x → τ x ≤ M) (h0 : τ 0 = 0) :
-    ∃ (T : ℝ) (σ : ℝ → ℝ), 0 < T ∧ (∀ t ∈ Ioo 0 T, 0 < σ t) ∧
+    ∃ (T : ℝ) (σ : ℝ → ℝ), 0 < T ∧ (∀ t ∈ Ioo 0 T, 0 < σ t ∧ τ (σ t) = t) ∧
       (∀ t ∈ Ioo 0 T, HasDerivAt σ (τ' (σ t))⁻¹ t) ∧ Tendsto σ (𝓝[<] T) atTop := by
   have hcont : Continuous τ := continuous_iff_continuousAt.2 fun x ↦ (hd x).continuousAt
   have hmono : StrictMonoOn τ (Ici 0) := by
@@ -97,7 +97,7 @@ theorem exists_inverse_atTop {τ τ' : ℝ → ℝ} (hd : ∀ x, HasDerivAt τ (
   have hσmono : StrictMonoOn σ (Ioo 0 T) := fun t ht t' ht' htt' ↦ by
     rw [← hmono.lt_iff_lt (hσ t ht).le (hσ t' ht').le, hτσ t ht, hτσ t' ht']
     exact htt'
-  refine ⟨T, σ, h0 ▸ hlt 0 le_rfl, hσ, fun t ht ↦ ?_, ?_⟩
+  refine ⟨T, σ, h0 ▸ hlt 0 le_rfl, fun t ht ↦ ⟨hσ t ht, hτσ t ht⟩, fun t ht ↦ ?_, ?_⟩
   · have himg : σ '' Ioo 0 T ∈ 𝓝 (σ t) := mem_of_superset (Ioi_mem_nhds (hσ t ht))
       fun x hx ↦ ⟨τ x, (hστ x hx).1, (hστ x hx).2⟩
     have hnhds := Ioo_mem_nhds ht.1 ht.2
@@ -372,7 +372,7 @@ theorem exists_singular_motion [FiniteDimensional ℝ F] (hP : ContDiff ℝ 1 P)
       (hPc.stronglyMeasurableAtFilter _ _) hPc.continuousAt)
     (fun s hs ↦ (hγ s hs).2.1) hM (by simp)
   refine ⟨T, fun t ↦ γ (σ t), fun t ↦ -b (γ (σ t)) / P (γ (σ t)), hT, fun t ht ↦ ?_, hN.comp hσT⟩
-  obtain ⟨a1, a2, a3, a4⟩ := hγ (σ t) (hσ t ht).le
+  obtain ⟨a1, a2, a3, a4⟩ := hγ (σ t) (hσ t ht).1.le
   refine ⟨a1, a2, div_pos (neg_pos.2 a3) a2, by field_simp; ring, ?_⟩
   refine (a4.scomp t (hσd t ht)).congr_deriv ?_
   rw [smul_add, smul_smul, smul_smul, inv_mul_cancel₀ a2.ne', one_smul, sub_eq_add_neg, ← neg_smul]
