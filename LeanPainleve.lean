@@ -41,3 +41,10 @@ import LeanPainleve.MechanismImpact
 import LeanPainleve.StiffLimit
 import LeanPainleve.Compliance
 import LeanPainleve.OneShapeSpace
+import LeanPainleve.SlipDirections
+import LeanPainleve.SpatialOnset
+import LeanPainleve.RigidBody
+import LeanPainleve.RigidBodyMotion
+import LeanPainleve.RigidBodyCritical
+import LeanPainleve.RigidBodyOnset
+import LeanPainleve.RigidBodyClass

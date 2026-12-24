@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 11, rigid bodies in space
+- **Did:** new structure `RigidBody` without coordinates for the orientation. Proved that the critical friction coefficient of every rigid body in space is `2 √(λ₁ λ₃) / (λ₃ - λ₁)`, with a bounded force below and diverging forces above, and that a body has only attracting singular states iff `λ₂ = λ₃`. General criterion for mechanisms in space.
+- **Files:** `LeanPainleve/{SlipDirections,SpatialOnset,RigidBody,RigidBodyMotion,RigidBodyCritical,RigidBodyOnset,RigidBodyClass}.lean`, `Audit.lean`, `tests/test_rigid_body.py`, `README.md`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass
+- **Commit:** see `git log` on branch `extensions`, not pushed
+- **Next:** existence of a motion for all time
+- **Open questions:** approval of the definitions; novelty, to be checked by an expert
+
 ## 2026-12-24 — Claude Code — Phase 10, space, motors, two contacts, impacts, compliance
 - **Did:** new structure `SpatialMechanism`. Proved the attracting and repelling singular states in space with the growth rate of the force, the critical value `μmin` for a rod in space, theorems on motors, the paradox of two contacts with a ladder as example, impacts of planar mechanisms, and the stiff limit of a compliant floor.
 - **Files:** `LeanPainleve/{TransversalFlow,SpatialMechanism,SpatialMotion,SpatialEnergy,RodInSpace,OneShapeSpace,Motors,TwoContacts,MechanismImpact,StiffLimit,Compliance}.lean`, `Audit.lean`, `tests/test_extensions.py`, `README.md`, `docs/{GENERAL,NEXT}.md`

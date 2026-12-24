@@ -34,8 +34,12 @@ They need no new definitions except the example `expMechanism`, which Berkay has
 **Phase 10 — extensions**, on the branch `extensions` (on top of `mechanisms`): mechanisms in space, motors, two contacts, impacts, compliant
 floor. The Lean proofs are complete; summary in `docs/GENERAL.md`. Berkay has to approve the new definitions
 (`SpatialMechanism` with `Dynamics`, `SlipContact`, `SlipMotion`, `RestContact`, `Impact`, `CompliantSlip`; `ContactPair`, `LadderDynamics`, `LadderContact`,
-`floorResponse`; the examples `rodInSpace`, `railMechanism`, `forceControl`) and to decide about papers: proposal is paper 5 on space and motors, paper 6
+`floorResponse`; `RigidBody` with `Dynamics`, `SlipContact`, `SlipMotion`, `resp`, `μMin`, `IsRodLike`; `turnForm`, `onset`, `Skew`;
+the examples `rodInSpace`, `railMechanism`, `forceControl`) and to decide about papers: proposal is paper 5 on space and motors, paper 6
 on two contacts, impacts and compliance.
+
+**Phase 11 — goals chosen by Berkay on 2026-12-24**, in this order: (1) `μC = μmin` in space (done), (2) classification of rigid bodies in space
+(done), (3) existence of a motion for all time (next; the analogue on paper is Stewart 1998).
 
 ## Done
 

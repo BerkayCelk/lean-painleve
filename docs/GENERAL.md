@@ -165,7 +165,23 @@ open set, and a generalised force `Q(φ, w)` acts on the shape. `Mechanism` is u
 - Rod: `α₄ > 0` for every sliding direction outside its vertical plane. Diverging forces for every `μ > μmin`
   (`rodInSpace.exists_diverging`), bounded forces for `μ < μmin` (`rodInSpace.force_bounded`). So the critical value is `μmin`,
   not `(2/√3) μmin` as in the plane.
-- Random rigid bodies (numerics): `α₄ < 0` for about 30 %.
+
+**Rigid bodies in space** (`RigidBody*.lean`; no coordinates for the orientation, everything in the body frame). `resp` is the
+acceleration of `P` caused by a force at `P`: symmetric, positive definite, smallest eigenvalue `λ₁ = 1/m` with eigenvector
+`d` (from `P` to the centre of mass), then `λ₂ ≤ λ₃`, and `λ₁ < λ₂`. Let `μMin = 2 √(λ₁ λ₃) / (λ₃ - λ₁)`.
+- For every body and every `μ > μMin` the force diverges in finite time for starting states in an open set, with the centre of
+  mass above `P` (`RigidBody.exists_diverging`). For `μ < μMin` the force of every slip motion is bounded
+  (`RigidBody.SlipMotion.force_bounded`). So `μC = μmin` for every rigid body in space, while the plane has a gap.
+- For every `μ > μMin`: `turnRate ≥ 0` at all singular states iff `λ₂ = λ₃` (`forall_turnRate_nonneg_iff`; rod, body with rotational
+  symmetry about `d`). Then `turnRate = (μ/‖v‖) λ₃ δ ‖d_⊥‖²` with `δ = (λ₃ - λ₁)/‖d‖²` and the part `d_⊥` of `d` perpendicular to `n`
+  and `v`. If `λ₂ < λ₃`, attracting and repelling states both exist, even for the same orientation (`exists_both_of_lt`).
+- If all moments of inertia about axes perpendicular to `d` are equal, `μMin` is the value of the plane (`μMin_eq_of_inertia`).
+- `μMin` ranges over all orientations of the body, so the shape of the body has to allow contact at `P` in these orientations.
+
+**Mechanisms in space, any number of shape variables** (`SpatialOnset.lean`). Let `S` be the horizontal response to horizontal impulses. If
+`S c` is not a multiple of `c` at a shape, there are attracting and repelling singular states for all `μ` slightly above the onset
+at this shape (`Skew.eventually_both`). If these shapes are dense, the infimum of the `μ` with attracting singular states is
+the infimum of the onset (`sInf_attracting_eq`). One shape variable: `S c` is always a multiple of `c`, consistent with the result above.
 
 **Motors.** A torque does not change `p`. Some torque makes every state consistent (`exists_torque`). Torques in the joints
 suffice iff `K⁻¹ ∇Y` is not a multiple of the rigid rotation (`exists_joint_torque_iff`). With torques of bounded power per energy
@@ -190,7 +206,10 @@ Known before:
 - Cheesman, Hogan & Kristiansen (2021, arXiv 2110.14324): slender rod in 3D, formula for `p'` at `p = 0`, and an open set of initial
   conditions that reach the inconsistent states for `μ > μP`; regularization in Proc. R. Soc. A 2023 (10.1098/rspa.2023.0419). Our result for the rod is the version for
   the exact equations with the growth rate, and the bound below `μmin`.
+- Champneys & Várkonyi (2016, arXiv 1601.03545), Section 7: force equation for a general system in space, precise calculations only
+  for the slender rod, which crosses `p = 0` transversely; "much less is known" about the fully three-dimensional case.
 - Várkonyi (arXiv 1602.04043): systems with two contacts. Hogan & Kristiansen (2017, arXiv 1610.00143): impact without collision by
   regularization. arXiv 1907.04070: control of a robotic system with the paradox.
-- Not found: `turnRate` for general mechanisms, its sign for one shape variable, the growth rate `(T - t)^(-1/2)`. To be checked by
+- Not found: `turnRate` for general mechanisms, its sign for one shape variable, the growth rate `(T - t)^(-1/2)`, `μMin` in terms
+  of the eigenvalues and the classification of rigid bodies. To be checked by
   an expert.

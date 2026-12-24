@@ -82,6 +82,9 @@ Extensions (no paper yet): space, motors, two contacts, impacts and a compliant 
 | `SpatialMechanism.exists_joint_torque_iff` | when motors in the joints can remove the paradox |
 | `forall_exists_contactPair_iff`, `ladder_paradox` | when two contacts are inconsistent although each alone is not; a ladder as an example |
 | `SpatialMechanism.paradox_continuation` | every paradoxical state of a planar mechanism can be left by an impact |
+| `RigidBody.exists_diverging`, `RigidBody.SlipMotion.force_bounded` | every rigid body in space: diverging force for every `μ > μMin`, bounded force for `μ < μMin`, with `μMin` from two eigenvalues |
+| `RigidBody.forall_turnRate_nonneg_iff` | which rigid bodies have only attracting singular states: those like a rod |
+| `SpatialMechanism.sInf_attracting_eq` | in space the critical friction coefficient is the smallest one with the paradox |
 | `SpatialMechanism.exists_stiffness` | on a stiff elastic floor the slip from a paradoxical state stops within any given time |
 
 | File | Content |
@@ -102,6 +105,8 @@ Extensions (no paper yet): space, motors, two contacts, impacts and a compliant 
 | `LeanPainleve/FiniteForce.lean`, `LeanPainleve/ArmFinite.lean`, `LeanPainleve/FiniteOnly.lean` | singular states reached with a bounded force; two examples |
 | `LeanPainleve/SpatialMechanism.lean`, `LeanPainleve/SpatialMotion.lean`, `LeanPainleve/TransversalFlow.lean`, `LeanPainleve/SpatialEnergy.lean` | mechanisms in space, diverging motions, energy |
 | `LeanPainleve/RodInSpace.lean`, `LeanPainleve/OneShapeSpace.lean` | the rod in space; one shape variable |
+| `LeanPainleve/RigidBody.lean`, `LeanPainleve/RigidBodyMotion.lean`, `LeanPainleve/RigidBodyCritical.lean`, `LeanPainleve/RigidBodyOnset.lean`, `LeanPainleve/RigidBodyClass.lean` | rigid bodies in space without coordinates; critical coefficient and classification |
+| `LeanPainleve/SlipDirections.lean`, `LeanPainleve/SpatialOnset.lean` | sliding directions near the onset; mechanisms in space |
 | `LeanPainleve/Motors.lean`, `LeanPainleve/TwoContacts.lean` | motors; two contacts and the ladder |
 | `LeanPainleve/MechanismImpact.lean`, `LeanPainleve/StiffLimit.lean`, `LeanPainleve/Compliance.lean` | impacts of mechanisms; compliant floor |
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
