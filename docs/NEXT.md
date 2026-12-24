@@ -22,7 +22,8 @@ describes the library without Phase 7.
 to read it.
 
 **Phase 9 — general mechanisms**: `docs/GENERAL.md` has a precise conjecture with numerical evidence; nothing is
-proved yet. Next: read the remaining literature, propose the definitions to Berkay, then the force equation.
+proved yet. Work is on the local branch `mechanisms`. Next: Berkay approves the definition of a mechanism (Section "Setting"),
+then the force equation and the gap statement in Lean.
 
 ## Done
 

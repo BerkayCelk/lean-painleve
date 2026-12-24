@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, literature and conjectures
+- **Did:** read Or & Rimon (2012) and Or (2014), supplied by Berkay. Or names the generalization of `μmin` and `μC` to `n` degrees of freedom an open problem. Extended the conjecture to several shape variables: the gap between `μmin` and `μC` can vanish. Numerical checks agree.
+- **Files:** `docs/GENERAL.md`, `numerics/explore_links.py`
+- **Result:** no Lean changes
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** approval of the definition of a mechanism; then Lean
+- **Open questions:** has a paper after 2014 solved the problem?
+
 ## 2026-12-24 — Claude Code — Phase 8, motion after the jump
 - **Did:** proved that from every state with the contact point on the floor and an acute angle a motion exists for a positive time, after a velocity jump if the point hits the floor or the state is paradoxical (`exists_jump_and_motion`), and that a paradoxical state admits no motion without a jump (`no_motion_of_paradox`). All borderline cases are included.
 - **Files:** `LeanPainleve/{ContactMotion,OneSided,LocalMotion}.lean`, `Audit.lean`, `tests/test_continuation.py`, `docs/`
