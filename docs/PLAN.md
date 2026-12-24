@@ -85,6 +85,7 @@ that `N` determines the rest of the solution.
 
 - one planar contact, configuration-dependent coefficients; local analysis at the singular point is in Champneys &
   Várkonyi (2016), Section 5.1
+- conjecture, evidence and plan: `docs/GENERAL.md`
 
 ## Acceptance
 

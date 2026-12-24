@@ -21,7 +21,8 @@ describes the library without Phase 7.
 `ContactMotion` still needs approval. The draft `paper3/main.tex` is complete; Berkay has
 to read it.
 
-**Phase 9 — general mechanisms**: literature check, then a precise statement; see `docs/PLAN.md`.
+**Phase 9 — general mechanisms**: `docs/GENERAL.md` has a precise conjecture with numerical evidence; nothing is
+proved yet. Next: read the remaining literature, propose the definitions to Berkay, then the force equation.
 
 ## Done
 
