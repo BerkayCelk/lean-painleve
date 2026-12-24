@@ -11,3 +11,5 @@ import LeanPainleve.Analysis
 import LeanPainleve.Reachable
 import LeanPainleve.Force
 import LeanPainleve.Bounded
+import LeanPainleve.ContactStep
+import LeanPainleve.Impulse

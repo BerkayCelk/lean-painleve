@@ -16,6 +16,9 @@ arXiv (cs.LO, cross-list physics.class-ph).
 still has to read the draft. Tag the release for the first paper from `main` before merging this branch: that paper
 describes the library without Phase 7.
 
+**Phase 8 — third paper**, on the local branch `resolution` (on top of `reachability`). First theorems proved; the
+definitions `ContactStep` and `ImpulseStep` are not yet approved by Berkay.
+
 ## Done
 
 - Phase 0 — `LeanPainleve/Warmup.lean` (`detJ`, `detJ_zero_iff`).

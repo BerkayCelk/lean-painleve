@@ -14,6 +14,12 @@
   as new. The general formula is therefore **not** ours.
 - **Or & Rimon (2012)**, *Investigation of Painlevé's paradox and dynamic jamming during mechanism sliding
   motion*, Nonlinear Dyn. 67:1647–1668, doi:10.1007/s11071-011-0094-3 — read only through later citations.
+- **Stewart (1998)**, *Convergence of a time-stepping scheme for rigid-body dynamics and resolution of Painlevé's
+  problem*, Arch. Rational Mech. Anal. 145:215–260, doi:10.1007/s002050050129 — existence of solutions with impulses;
+  only the abstract read.
+- **Anitescu & Potra (1997)**, *Formulating dynamic multi-rigid-body contact problems with friction as solvable linear
+  complementarity problems*, Nonlinear Dyn. 14:231–247, doi:10.1023/A:1008292328909 — solvability of one time step;
+  only the abstract read.
 - **Nordmark, Várkonyi, Champneys (2018)**, *Dynamics beyond dynamic jam*, SIAM J. Appl. Dyn. Syst.
   17:1267–1309, doi:10.1137/17M1141242, arXiv:1707.08343 — beyond the singular point, with compliance.
 - **Hogan & Kristiansen (2017)**, *On the regularization of impact without collision: the

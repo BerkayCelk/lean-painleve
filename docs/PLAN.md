@@ -63,6 +63,22 @@ that `N` determines the rest of the solution.
 - `numerics/motion.py`, `numerics/run_orbits.py`, `tests/test_motion.py`: independent time integration
 - `paper2/main.tex`: preprint draft
 
+## Phase 8 — contact impulses (third paper) — Lean started, local branch `resolution`
+
+- `ContactStep.lean`: one implicit time step always has a solution (`exists_contactStep`), unique if the contact
+  point would enter the floor
+- `Impulse.lean`: the same for the body (`exists_impulseStep`); in a paradoxical state the contact point stops and the
+  impulse has a positive limit as `h → 0` (`tendsto_impulse_of_paradox`); otherwise the step reproduces the contact
+  force (`impulse_eq_of_consistent`)
+- Only single steps are treated. Before calling the paradox resolved: energy balance of the jump, a valid continuation
+  after it, and convergence of many steps to a motion.
+- Known: Stewart (1998), Anitescu & Potra (1997).
+
+## Phase 9 — general mechanisms (fourth paper, only if there is a new result)
+
+- one planar contact, configuration-dependent coefficients; local analysis at the singular point is in Champneys &
+  Várkonyi (2016), Section 5.1
+
 ## Acceptance
 
 - `lake build` passes, `grep -rn sorry` = 0, axioms ⊆ {propext, Classical.choice, Quot.sound}
