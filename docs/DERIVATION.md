@@ -54,7 +54,7 @@ Uniform rod: `B = 1 + 3 cos²θ − 3 μ sin θ cos θ`, `μ_P(θ) = (1/3 + cos�
 Numeric check, uniform rod, μ = 1.6, maintained contact: `tan θ = 2` gives `B = −0.32`, `N = −3.125 mg`;
 θ = 63° gives `B = −0.3233`, `N = −3.093 mg`.
 
-## Motion in time (Phase 7, definitions not yet signed off by Berkay)
+## Motion in time (Phase 7, definitions signed off by Berkay on 2026-12-24)
 
 Lean counterpart: `LeanPainleve/Motion.lean`. A sliding motion on `(t₀, T)` satisfies the equations above with
 `aₙ = 0`, `N ≥ 0` and `v = ẋ < 0` at every instant. It *reaches the threshold* if `θ(t) → θs` as `t → T`,

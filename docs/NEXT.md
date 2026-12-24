@@ -12,8 +12,8 @@ author and reads it (affiliation is set, no e-mail in the paper, ORCID to be add
 arXiv (cs.LO, cross-list physics.class-ph).
 
 **Phase 7 — second paper**, on the local branch `reachability` (not pushed). The Lean proofs are complete and
-`paper2/main.tex` is a full draft. Berkay has to approve the new definitions in `LeanPainleve/Motion.lean` and
-read the draft. Tag the release for the first paper from `main` before merging this branch: that paper
+`paper2/main.tex` is a full draft. Berkay approved the new definitions on 2026-12-24 and
+still has to read the draft. Tag the release for the first paper from `main` before merging this branch: that paper
 describes the library without Phase 7.
 
 ## Done
