@@ -22,10 +22,10 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 - **Added after reading Stewart (1998):** the jump does not increase the energy, and the state after it has consistent forces.
 - **Files:** `LeanPainleve/{ContactStep,Impulse,Jump}.lean`, `Audit.lean`, `tests/test_impulse.py`, `docs/`
 - **Review by GPT-6.3 Astra:** no wrong statement; docstrings no longer speak of a resolution, since only single steps are treated.
-- **Definitions added (need Berkay's approval):** `ContactStep`, `ImpulseStep`, `stopImpulse`, `kineticEnergy`, `RestContact`
+- **Definitions added (approved by Berkay on 2026-12-24):** `ContactStep`, `ImpulseStep`, `stopImpulse`, `kineticEnergy`, `RestContact`
 - **Result:** `make check` ok
 - **Commit:** see `git log` on branch `resolution`, not pushed
-- **Next:** approval of the definitions; scope of the third paper (one step, or convergence of many steps)
+- **Next:** scope of the third paper: add the motion after the jump on a time interval, or write the draft now
 - **Open questions:** none
 
 ## 2026-12-24 — Claude Code — Phase 7, sliding motions in time
