@@ -462,7 +462,7 @@ theorem exists_diverging (hg : 0 < g) (hμ : B.μMin < μ) :
   have hb : B.slipLoad g n 0 < 0 := by rw [slipLoad_zero g n h1]; linarith
   obtain ⟨V, hV, key⟩ := exists_diverging_slipMotion h4 h5 hb h6 one_pos
   refine ⟨n, v, h1, h2, h3, V, hV, fun x hx x1 x2 x3 ↦ ?_, frequently_start h1 h3 h4 h5 h6 0⟩
-  obtain ⟨n', ω', v', N, T, y, hT, -, k1, k2, -, -, -, k3, -⟩ := key x hx x1 x2 x3
+  obtain ⟨n', ω', v', N, T, y, hT, -, k1, k2, -, -, -, -, -, k3, -⟩ := key x hx x1 x2 x3
   exact ⟨n', ω', v', N, T, hT, k1, k2, k3⟩
 
 end RigidBody

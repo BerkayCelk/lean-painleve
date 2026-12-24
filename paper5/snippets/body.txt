@@ -1,0 +1,20 @@
+structure RigidBody where
+  mass : ℝ
+  J : V3 ≃L[ℝ] V3
+  d : V3
+  mass_pos : 0 < mass
+  J_symm : ∀ a b, ⟪J a, b⟫ = ⟪a, J b⟫
+  J_pos : ∀ a, a ≠ 0 → 0 < ⟪J a, a⟫
+  d_ne : d ≠ 0
+
+structure Dynamics (g : ℝ) (n ω α A R : V3) : Prop where
+  newton : B.mass • (A + α ×₃ B.d + ω ×₃ (ω ×₃ B.d)) = R - (B.mass * g) • n
+  euler : B.J α + ω ×₃ B.J ω = -(B.d ×₃ R)
+
+noncomputable def slipForce (μ N : ℝ) (n v : V3) : V3 := N • (n - (μ / ‖v‖) • v)
+
+structure SlipContact (g μ : ℝ) (n ω v α A : V3) (N : ℝ) : Prop extends
+    B.Dynamics g n ω α A (slipForce μ N n v) where
+  normal_nonneg : 0 ≤ N
+  accel_nonneg : 0 ≤ ⟪n, A⟫
+  complementarity : N * ⟪n, A⟫ = 0

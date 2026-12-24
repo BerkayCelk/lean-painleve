@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — fifth paper
+- **Did:** draft of the paper on rigid bodies in space with a table of example bodies, a figure and the snippets from Lean; the model functions of the test moved to `numerics/rigid_body.py`. Independent review by Astra.
+- **Files:** `paper5/`, `numerics/{rigid_body,run_spatial}.py`, `tests/test_rigid_body.py`, `figures/spatial.*`, `paper/{refs.bib,make_snippets.py}`, `Makefile`, `README.md`, `docs/NEXT.md`
+- **Result:** paper builds, tests pass. `RigidBody.exists_diverging_slipMotion` has a stronger conclusion (`v ≠ 0` and a positive turn rate in the limit), as suggested by the review; no other change in Lean
+- **Commit:** see `git log` on branch `extensions`, not pushed
+- **Next:** no new theorems; Berkay reads the drafts and decides how many papers to publish
+- **Open questions:** approval of the definitions of Phases 10 and 11; merging papers 1 to 3
+
 ## 2026-12-24 — Claude Code — Phase 11, motions for all time
 - **Did:** new definition `WeakMotion` (normal force as a measure). Proved that a motion exists for all time from every initial state, by the convergence of a time stepping scheme, and that an impulse is forced in the paradox.
 - **Files:** `LeanPainleve/{WeakMotion,TimeStepping,SchemeLimit,GlobalMotion,ForcedImpulse}.lean`, `Audit.lean`, `tests/test_time_stepping.py`, `README.md`, `docs/{GENERAL,NEXT}.md`

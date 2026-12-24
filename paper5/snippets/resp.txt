@@ -1,0 +1,10 @@
+noncomputable def resp : V3 →L[ℝ] V3 := LinearMap.toContinuousLinearMap
+  ((1 / B.mass) • LinearMap.id + (crossLin.flip B.d).comp
+    ((B.J.symm : V3 →L[ℝ] V3).toLinearMap.comp (crossLin B.d)))
+
+noncomputable def μMin : ℝ := 2 * √(1 / B.mass * ‖B.resp‖) / (‖B.resp‖ - 1 / B.mass)
+
+noncomputable def slipCoeff (μ : ℝ) (n v : V3) : ℝ := ⟪n, B.resp (n - (μ / ‖v‖) • v)⟫
+
+noncomputable def turnRate (μ : ℝ) (n v : V3) : ℝ :=
+  μ / ‖v‖ * ⟪B.resp (n - (μ / ‖v‖) • v), B.resp n - (⟪v, B.resp n⟫ / ‖v‖ ^ 2) • v⟫

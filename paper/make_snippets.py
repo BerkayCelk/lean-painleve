@@ -30,6 +30,14 @@ SNIPPETS = {
     "paper4/nogap": ("SlipMotion", ["theorem exists_diverging_slipMotion"]),
     "paper4/finite": ("FiniteForce", ["theorem exists_finite_slipMotion"]),
     "paper4/arm": ("TwoLinkArm", ["theorem arm_consistent", "theorem arm_not_diverging", "theorem arm_no_gap"]),
+    "paper5/body": ("RigidBody", ["structure RigidBody", "structure Dynamics", "noncomputable def slipForce",
+                                  "structure SlipContact"]),
+    "paper5/motion": ("RigidBody", ["structure SlipMotion"]),
+    "paper5/resp": [("RigidBody", ["noncomputable def resp"]), ("RigidBodyCritical", ["noncomputable def μMin"]),
+                    ("RigidBody", ["noncomputable def slipCoeff"]), ("RigidBodyMotion", ["noncomputable def turnRate"])],
+    "paper5/main": [("RigidBodyOnset", ["theorem exists_diverging"]), ("RigidBodyClass", ["theorem SlipMotion.force_bounded"])],
+    "paper5/class": ("RigidBodyClass", ["def IsRodLike", "theorem forall_turnRate_nonneg_iff"]),
+    "paper5/flow": ("RigidBodyMotion", ["theorem exists_diverging_slipMotion"]),
 }
 
 
@@ -44,9 +52,9 @@ def declaration(source, head):
 
 
 def main():
-    for name, (module, heads) in SNIPPETS.items():
-        source = (ROOT / "LeanPainleve" / f"{module}.lean").read_text()
-        text = "\n\n".join(declaration(source, h) for h in heads)
+    for name, parts in SNIPPETS.items():
+        text = "\n\n".join(declaration((ROOT / "LeanPainleve" / f"{module}.lean").read_text(), head)
+                           for module, heads in (parts if isinstance(parts, list) else [parts]) for head in heads)
         folder, stem = name.split("/")
         out = ROOT / folder / "snippets"
         out.mkdir(exist_ok=True)

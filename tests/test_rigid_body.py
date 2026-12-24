@@ -4,10 +4,15 @@ The accelerations come from Newton's and Euler's equations, solved as a linear s
 point masses, not from the response map of the Lean files.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
 
-G = 9.81
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "numerics"))
+from rigid_body import (G, accelerations, brick, coeff_load, cone, force, frame, mu_min, response,
+                        singular_directions, turn_rate)
 
 
 def random_body(rng):
@@ -19,70 +24,6 @@ def random_body(rng):
     x -= m @ x / M
     J = sum(mi * ((xi @ xi) * np.eye(3) - np.outer(xi, xi)) for mi, xi in zip(m, x, strict=True))
     return M, J, rng.normal(size=3) * rng.uniform(0.3, 1.5)
-
-
-def skew(d):
-    return np.array([[0, -d[2], d[1]], [d[2], 0, -d[0]], [-d[1], d[0], 0]])
-
-
-def accelerations(body, n, w, R, g=G):
-    """Solve the six equations of motion for the angular acceleration and that of the contact."""
-    M, J, d = body
-    A = np.zeros((6, 6))
-    A[:3, :3], A[:3, 3:] = -M * skew(d), M * np.eye(3)
-    A[3:, :3] = J
-    rhs = np.concatenate(
-        [
-            R - M * g * n - M * np.cross(w, np.cross(w, d)),
-            -np.cross(d, R) - np.cross(w, J @ w),
-        ]
-    )
-    s = np.linalg.solve(A, rhs)
-    return s[:3], s[3:]
-
-
-def force(mu, n, v):
-    return n - mu * v / np.linalg.norm(v)
-
-
-def coeff_load(body, mu, n, w, v):
-    b = n @ accelerations(body, n, w, np.zeros(3))[1]
-    return n @ accelerations(body, n, w, force(mu, n, v))[1] - b, b
-
-
-def response(body):
-    """Columns: acceleration of the contact caused by unit forces."""
-    z = np.zeros(3)
-    return np.array([accelerations(body, z, z, e, 0)[1] for e in np.eye(3)]).T
-
-
-def mu_min(body):
-    a, b = 1 / body[0], np.linalg.norm(response(body), 2)
-    return 2 * np.sqrt(a * b) / (b - a)
-
-
-def turn_rate(body, mu, n, v):
-    """Minus the derivative of the coefficient along the velocity change caused by the force."""
-    kick = response(body) @ force(mu, n, v)
-    h, z = 1e-5, np.zeros(3)
-    f = [coeff_load(body, mu, n, z, v + s * h * kick)[0] for s in (1, -1)]
-    return -(f[0] - f[1]) / (2 * h)
-
-
-def frame(body, n):
-    c = response(body) @ n
-    a = c @ n
-    c = c - a * n
-    k = np.linalg.norm(c)
-    return a, k, c / k, np.cross(n, c / k)
-
-
-def singular_directions(body, mu, n):
-    a, k, u, e = frame(body, n)
-    q = a / (mu * k)
-    if q >= 1:
-        return []
-    return [q * u + s * np.sqrt(1 - q * q) * e for s in (1, -1)]
 
 
 def test_eigenvalues():
@@ -117,6 +58,14 @@ def test_uniform_rod_limit():
     """A thin rod gives Painleve's 4/3."""
     body = 1.0, np.diag([1 / 3, 1 / 3, 1e-9]), np.array([0, 0, 1.0])
     assert mu_min(body) == pytest.approx(4 / 3)
+
+
+def test_examples():
+    """The values quoted in the fifth paper."""
+    assert mu_min(brick(1, 1, 1)) == pytest.approx(2 * np.sqrt(22) / 9)
+    assert mu_min(cone(1e-6)) == pytest.approx(8 / 15)
+    lam = np.linalg.eigvalsh(response(brick(1, 1, 1)))
+    assert lam[1] == pytest.approx(lam[2])
 
 
 def test_rod_like_only_attracts():
@@ -224,4 +173,7 @@ def test_diverging_motion():
         T = ts[-1] + (c / Ns[-1]) ** 2
         i = np.searchsorted(Ns, 1e4)
         assert Ns[i] * np.sqrt(T - ts[i]) == pytest.approx(c, rel=0.02)
+        # the slope of `1 / N ^ 2` gives the same constant without the end time
+        slope = np.polyfit(np.array(ts[i:]) - ts[i], np.array(Ns[i:]) ** -2.0, 1)[0]
+        assert slope == pytest.approx(-1 / c**2, rel=0.02)
         done += 1

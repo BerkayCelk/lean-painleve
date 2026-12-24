@@ -210,21 +210,25 @@ theorem exists_diverging_slipMotion {n ω v : V3} (hv : v ≠ 0) (hp : B.slipCoe
         B.SlipMotion g μ n' ω' v' N 0 T ∧
         Tendsto (fun t ↦ ((n' t, ω' t), v' t)) (𝓝[>] 0) (𝓝 x) ∧
         Tendsto (fun t ↦ ((n' t, ω' t), v' t)) (𝓝[<] T) (𝓝 y) ∧
-        B.slipCoeff μ y.1.1 y.2 = 0 ∧ B.slipLoad g y.1.1 y.1.2 < 0 ∧
-        Tendsto N (𝓝[<] T) atTop ∧ Tendsto (fun t ↦ N t * √(T - t)) (𝓝[<] T)
+        y.2 ≠ 0 ∧ B.slipCoeff μ y.1.1 y.2 = 0 ∧ B.slipLoad g y.1.1 y.1.2 < 0 ∧
+        0 < B.turnRate μ y.1.1 y.2 ∧ Tendsto N (𝓝[<] T) atTop ∧ Tendsto (fun t ↦ N t * √(T - t)) (𝓝[<] T)
           (𝓝 √(-B.slipLoad g y.1.1 y.1.2 / (2 * B.turnRate μ y.1.1 y.2))) := by
-  have hU : {x : (V3 × V3) × V3 | x.2 ≠ 0} ∈ 𝓝 ((n, ω), v) :=
-    (continuous_snd.tendsto ((n, ω), v)).eventually_ne hv
+  have hκ : ContinuousAt (fun x : (V3 × V3) × V3 ↦ B.turnRate μ x.1.1 x.2) ((n, ω), v) := by
+    have h1 : ‖v‖ ≠ 0 := norm_ne_zero_iff.2 hv
+    unfold turnRate
+    fun_prop (disch := simpa using h1)
+  have hU : {x : (V3 × V3) × V3 | x.2 ≠ 0 ∧ 0 < B.turnRate μ x.1.1 x.2} ∈ 𝓝 ((n, ω), v) :=
+    ((continuous_snd.tendsto ((n, ω), v)).eventually_ne hv).and (hκ.eventually_const_lt hturn)
   obtain ⟨V, hV, key⟩ := exists_transversal_motion (x₀ := ((n, ω), v)) (B.contDiffAt_coeff μ hv)
     (B.contDiffAt_load g) (B.contDiffAt_drift g) (B.contDiffAt_kick μ hv) hp hb
     (by rw [B.fderiv_coeff_kick μ hv]; exact hturn) hU hε
   refine ⟨V, hV, fun x hx h1 h2 hpx ↦ ?_⟩
   obtain ⟨T, X, N, y, hT, hTε, hX, h0, h3, hy, h4, h5, h6, h7⟩ := key x hx hpx
-  rw [B.fderiv_coeff_kick μ hy] at h7
+  rw [B.fderiv_coeff_kick μ hy.1] at h7
   exact ⟨fun t ↦ (X t).1.1, fun t ↦ (X t).1.2, fun t ↦ (X t).2, N, T, y, hT, hTε,
     slipMotion_of_solution h1 h2 h0 fun t ht ↦
-      ⟨(hX t ht).1, (hX t ht).2.2.1.le, (hX t ht).2.2.2.1, (hX t ht).2.2.2.2⟩,
-    h0, h3, h4, h5, h6, h7⟩
+      ⟨(hX t ht).1.1, (hX t ht).2.2.1.le, (hX t ht).2.2.2.1, (hX t ht).2.2.2.2⟩,
+    h0, h3, hy.1, h4, h5, hy.2, h6, h7⟩
 
 /-- The starting states of `exists_diverging_slipMotion` exist arbitrarily close to the singular
 state. -/

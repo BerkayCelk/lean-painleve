@@ -1,0 +1,7 @@
+structure SlipMotion (g μ : ℝ) (n ω v : ℝ → V3) (N : ℝ → ℝ) (t₀ T : ℝ) : Prop where
+  unit : ∀ t ∈ Ioo t₀ T, ⟪n t, n t⟫ = 1
+  tangent : ∀ t ∈ Ioo t₀ T, ⟪n t, v t⟫ = 0
+  sliding : ∀ t ∈ Ioo t₀ T, v t ≠ 0
+  normal : ∀ t ∈ Ioo t₀ T, HasDerivAt n (n t ×₃ ω t) t
+  contact : ∀ t ∈ Ioo t₀ T, ∃ α A, HasDerivAt ω α t ∧ HasDerivAt v (A + v t ×₃ ω t) t ∧
+    B.SlipContact g μ (n t) (ω t) (v t) α A (N t) ∧ ⟪n t, A⟫ = 0

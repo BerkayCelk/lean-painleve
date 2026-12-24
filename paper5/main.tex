@@ -1,0 +1,533 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₁}{\ensuremath{{}_1}}
+\newunicodechar{ₙ}{\ensuremath{{}_n}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm f}}}
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+\newunicodechar{∨}{\ensuremath{\vee}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal N}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{‖}{\ensuremath{\Vert}}
+\newunicodechar{≠}{\ensuremath{\neq}}
+\newunicodechar{ₜ}{\ensuremath{{}_t}}
+\newunicodechar{ε}{\ensuremath{\varepsilon}}
+\newunicodechar{φ}{\ensuremath{\varphi}}
+\newunicodechar{₂}{\ensuremath{{}_2}}
+\newunicodechar{₃}{\ensuremath{{}_3}}
+\newunicodechar{⟪}{\ensuremath{\langle}}
+\newunicodechar{⟫}{\ensuremath{\rangle}}
+\newunicodechar{•}{\ensuremath{\cdot}}
+\newunicodechar{≃}{\ensuremath{\simeq}}
+\newunicodechar{⁻}{\ensuremath{{}^{-}}}
+\newunicodechar{¹}{\ensuremath{{}^{1}}}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\snippet}[1]{\VerbatimInput[samepage=true,fontsize=\fontsize{8}{10}\selectfont,xleftmargin=0.5em]{snippets/#1.txt}}
+\newcommand{\muC}{\mu_{\mathrm C}}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\vh}{\hat v}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Sliding into the Painlev\'e paradox in space:\\ the critical friction coefficient of a rigid body}
+\author{Berkay \c{C}elik\\[2pt]
+  \small Department of Mechanical Engineering, Manisa Celal Bayar University, Manisa, T\"urkiye}
+\date{December 2026}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A rigid body that slides on a rough floor with one point in contact can be in a state in which no contact force satisfies Newton's laws and Coulomb's law of
+friction, the Painlev\'e paradox. Let $\mumin$ be the friction coefficient from which such states exist. In the plane a sliding motion can reach the
+boundary of these states with a diverging contact force only above a larger value, $\muC=\frac2{\sqrt3}\mumin$ for every rigid body. We prove that this gap is absent in space if all orientations of the body are allowed. For every rigid body with a fixed contact point
+and every $\mu>\mumin$ there are sliding motions, from an open set of initial states, whose contact force tends to infinity in finite time, like $(T-t)^{-1/2}$. For $\mu<\mumin$ the force stays bounded. The value $\mumin$
+depends only on the ratio of the largest to the smallest eigenvalue of a symmetric $3\times3$ matrix, the response of the contact point to forces. The reason for the
+difference is that the friction force turns the sliding direction. At the boundary of the paradox it can turn it inwards or outwards. We prove that it never turns it outwards, for any $\mu>\mumin$, exactly for
+the bodies whose two larger eigenvalues are equal, such as a rod or a cube on its corner. For mechanisms with one shape variable it is the opposite: the force
+never turns it inwards. The theorems are checked by the Lean~4 proof assistant.
+\end{abstract}
+
+\section{Introduction}
+
+A rod is pushed over a rough table with its tip ahead of its centre. The friction at the tip presses the tip into the table. If the friction coefficient $\mu$ is large enough, there are states in which no
+contact force and no accelerations satisfy Newton's laws, Coulomb's law and the condition that the floor only pushes. This is the Painlev\'e paradox
+\cite{painleve1895,champneys2016}. We call these states \emph{inconsistent}, and $\mumin$ is the infimum of the friction coefficients for which they exist.
+
+For motions in a plane it is well understood whether a sliding body can get there. G\'enot and Brogliato \cite{genot1999} showed for a uniform rod that the contact force of a sliding motion can grow without bound only
+if the motion approaches one special state on the boundary of the inconsistent states. This is possible only for $\mu>\muC$, where $\muC$ is larger than $\mumin$. For every rigid body in the plane $\muC=\frac2{\sqrt3}\,\mumin$
+\cite{kristiansen2018,celik2026reach}. Friction coefficients between the two values are safe in this sense.
+
+In space much less is known. Zhao, Liu and Chen \cite{zhao2008} derived the equations for a slender rod in three dimensions. Champneys and V\'arkonyi \cite[Sect.~7]{champneys2016} wrote down the force equation for a general body with
+one contact. For the slender rod they gave an asymptotic argument and a simulation: the rod crosses the boundary of the paradox transversely, because the friction turns the sliding
+direction. Cheesman, Hogan and Kristiansen \cite{cheesman2022} analysed the geometry of the rod in detail and found that sliding into the inconsistent states is the default motion. They later studied how a compliant floor resolves this
+\cite{cheesman2023}. For bodies other than the slender rod we found no results on motions.
+
+This paper treats every rigid body with one fixed contact point. The body may take every orientation; its shape is not part of the model. Our results are the following.
+\begin{itemize}
+\item \emph{Critical value.} Let $S$ be the symmetric $3\times3$ matrix that maps a force at the contact point $P$ to the acceleration of $P$. Its smallest eigenvalue is $\lambda_1=1/m$ with the mass $m$. Let
+  $\lambda_3$ be the largest one. Then
+  \begin{equation}\label{eq:mumin}
+  \mumin=\frac{2\sqrt{\lambda_1\lambda_3}}{\lambda_3-\lambda_1}
+  \end{equation}
+  (Theorem~\ref{thm:mumin}).
+\item \emph{No gap.} For every $\mu>\mumin$ the contact force of some motions diverges in finite time, and for $\mu<\mumin$ it stays bounded for all of them (Theorem~\ref{thm:main}). So $\muC=\mumin$ for every rigid body in
+  this model.
+\item \emph{Classification.} At the boundary of the inconsistent states the contact force turns the sliding direction into this set at some states and possibly out of it at others. States of the second kind are absent for one, and then for every, $\mu>\mumin$ if and only if the two larger eigenvalues of $S$ are equal (Theorem~\ref{thm:class}).
+\item \emph{Mechanisms.} For mechanisms with one shape variable the first kind does not occur. For several shape variables we give a condition under which it exists for friction coefficients arbitrarily close to the smallest one for which the coefficient of the
+  contact force can vanish (Theorem~\ref{thm:mech}).
+\end{itemize}
+
+What is new? That the friction turns the sliding direction, and that a slender rod can therefore slide into the paradox, is known \cite{champneys2016,cheesman2022}. Formula \eqref{eq:mumin} is a short consequence of a classical inequality on the angle between a vector and its image under a
+positive definite matrix \cite{gustafson1997}. New, as far as we know, are the theorems on motions for an arbitrary rigid body, for the full nonlinear equations and with the growth rate of the force, the bound below $\mumin$, the classification, and the
+results on mechanisms. We searched the web and databases of papers in December 2026; such a search can miss work.
+
+An example shows the size of the effect. A uniform cube that slides on one of its corners has $\lambda_3=\frac{11}2\lambda_1$ and $\mumin=\frac{2\sqrt{22}}9\approx1.04$. As long as it moves in a vertical plane of symmetry, its contact force stays bounded for
+$\mu\le\frac2{\sqrt3}\,\mumin\approx1.20$. If it slides in a direction outside this plane, the force can diverge for every $\mu>\mumin$.
+
+All theorems are proved in the proof assistant Lean~4 \cite{lean4} with the library Mathlib \cite{mathlib}. Statements marked (Lean) are part of this development. The proofs in Section~\ref{sec:proofs} are for the
+reader. Appendix~\ref{app:names} lists the names of the formal statements.
+
+\section{A rigid body on one point}\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},scale=1.12]
+  \fill[black!7] (-3.0,-0.75) -- (3.1,-0.75) -- (4.3,0.5) -- (-1.8,0.5) -- cycle;
+  \draw[black!45] (-3.0,-0.75) -- (3.1,-0.75) -- (4.3,0.5) -- (-1.8,0.5) -- cycle;
+  % faces of the cube
+  \fill[black!16] (0,0) -- (2.002,0.305) -- (1.238,1.249) -- (-0.764,0.944) -- cycle;
+  \fill[black!28] (2.002,0.305) -- (2.337,2.142) -- (1.573,3.087) -- (1.238,1.249) -- cycle;
+  \fill[black!9] (-0.764,0.944) -- (1.238,1.249) -- (1.573,3.087) -- (-0.430,2.782) -- cycle;
+  \draw[black!70] (0,0) -- (2.002,0.305) -- (2.337,2.142) -- (1.573,3.087) -- (-0.430,2.782) -- (-0.764,0.944) -- cycle;
+  \draw[black!70] (1.238,1.249) -- (2.002,0.305) (1.238,1.249) -- (-0.764,0.944) (1.238,1.249) -- (1.573,3.087);
+  % vectors
+  \draw[->,thick] (0,0) -- (0.786,1.543) node[pos=0.62,right=1pt] {$d$};
+  \fill (0.786,1.543) circle (1.6pt);
+  \draw[->,thick] (0,0) -- (0,2.25) node[left,pos=0.93] {$n$};
+  \draw[densely dashed,black!60] (0,0) -- (-2.0,0) node[left] {$u$};
+  \draw[->,very thick,blue!60!black] (0,0) -- (-1.468,-0.393) node[below left=-2pt] {$v$};
+  \draw[->,thick,orange!85!black] (0,0) -- (1.101,0.295) node[anchor=north west,inner sep=2pt] {friction};
+  \draw[->,black!75] (-1.28,-0.31) to[bend left=22] (-1.42,-0.04);
+  \fill (0,0) circle (1.9pt);
+  \node[anchor=north west] at (0.02,-0.05) {$P$};
+\end{tikzpicture}
+\caption{A cube slides on its corner $P$. The centre of mass has the position $d$ relative to $P$. For a given orientation $u$ is the sliding direction for which the paradox begins first. If $v$ has another
+direction, the contact force of a cube turns it towards $u$.}
+\label{fig:model}
+\end{figure}
+
+A rigid body of mass $m$ touches a horizontal floor at a point $P$ that is fixed in the body (Figure~\ref{fig:model}). We describe all vectors by their components in a frame fixed to the body. So the position $d\ne0$ of the centre of mass relative to $P$ and the inertia matrix
+$J$ about the centre of mass are constant, and $J$ is symmetric and positive definite. The state consists of the upward unit normal $n$ of the floor, which describes the orientation of the body up to a rotation about the vertical, the angular
+velocity $\omega$, and the velocity $v$ of $P$. We assume $\ip nv=0$ and, for sliding, $v\neq0$.
+
+Let $R$ be the contact force at $P$, $A$ the acceleration of $P$ and $\alpha$ the angular acceleration. Newton's and Euler's equations are
+\begin{align}
+m\,\bigl(A+\alpha\times d+\omega\times(\omega\times d)\bigr)&=R-mg\,n,\label{eq:newton}\\
+J\alpha+\omega\times J\omega&=-d\times R.\label{eq:euler}
+\end{align}
+We write $\vh=v/|v|$. During slip Coulomb's law gives $R=Nf$ with the normal force $N$ and
+\begin{equation}\label{eq:f}
+f=n-\mu\,\vh .
+\end{equation}
+The floor only pushes and the point does not enter it:
+\begin{equation}\label{eq:laws}
+N\ge0,\qquad \ip nA\ge0,\qquad N\ip nA=0 .
+\end{equation}
+In Lean, \lean{⟪a, b⟫} is the inner product, \lean{•} the product of a number and a vector, and \lean{V3 ≃L[ℝ] V3} the type of invertible linear maps. The structures \lean{Dynamics} and \lean{SlipContact} are \eqref{eq:newton}--\eqref{eq:euler} and \eqref{eq:laws}.
+
+\snippet{body}
+
+\begin{definition}
+A \emph{slip motion} on $(t_0,T)$ consists of functions $n,\omega,v,N$ of time with $|n|=1$, $\ip nv=0$ and $v\ne0$ such that at every instant
+\begin{equation}\label{eq:kin}
+\dot n=n\times\omega,\qquad \dot\omega=\alpha,\qquad \dot v=A+v\times\omega,\qquad \ip nA=0
+\end{equation}
+with $\alpha$, $A$ and $N$ that satisfy \eqref{eq:newton}--\eqref{eq:laws}. Its force \emph{diverges} if $T<\infty$ and $N(t)\to\infty$ as $t\to T$.
+\end{definition}
+
+The terms with $\times\,\omega$ appear because the components refer to the rotating frame. We do not model the shape of the body. So every orientation is allowed, although a real body may touch the floor with another point in some of them.
+
+\section{The response matrix and the paradox}\label{sec:paradox}
+
+Equations \eqref{eq:newton} and \eqref{eq:euler} can be solved for the accelerations. The acceleration of $P$ is $A=SR+A_0$, where $A_0$ is the acceleration without contact force and
+\begin{equation}\label{eq:S}
+SR=\frac1m\,R+\bigl(J^{-1}(d\times R)\bigr)\times d .
+\end{equation}
+We call $S$ the \emph{response matrix}. It is constant in the body frame. For the normal acceleration during slip this gives
+\begin{equation}\label{eq:force}
+\ip nA=pN+b,\qquad p=\ip n{Sf},\qquad b=\ip n{A_0} .
+\end{equation}
+Here $p=p_\mu(n,\vh)$ depends on the orientation and on the sliding \emph{direction}, and $b=b(n,\omega)$. For $\omega=0$ we have $b=-g$.
+
+\begin{theorem}[Lean]\label{thm:force}
+In a state with sliding velocity $v\ne0$ there are accelerations and a normal force that satisfy \eqref{eq:newton}--\eqref{eq:laws} if and only if $b\ge0$ or $p>0$.
+\end{theorem}
+\begin{proof}
+For $b\ge0$ take $N=0$. For $b<0<p$ take $N=-b/p$. For $b<0$ and $p\le0$ we have $\ip nA<0$ for every $N\ge0$.
+\end{proof}
+
+So the inconsistent states are those with $p\le0$ and $b<0$. This is the criterion of \cite{champneys2016}. From \eqref{eq:S},
+\begin{equation}\label{eq:quad}
+\ip{SR}{R'}=\frac1m\ip R{R'}+\ip{J^{-1}(d\times R)}{d\times R'} .
+\end{equation}
+Therefore $S$ is symmetric, $Sd=\frac1md$, and $\ip{SR}R>\frac1m|R|^2$ if $R$ is not a multiple of $d$. Hence the eigenvalues of $S$ are
+\[
+\lambda_1=\frac1m<\lambda_2\le\lambda_3 .
+\]
+
+\begin{theorem}[Lean]\label{thm:mumin}
+Let $\mumin$ be given by \eqref{eq:mumin}.
+\begin{enumerate}
+\item If $0\le\mu\le\mumin$, then $p\ge\frac1m\bigl(1-\frac\mu{\mumin}\bigr)$ for all orientations and all sliding directions. So there are no inconsistent states for $\mu<\mumin$.
+\item If $\mu>\mumin$ and $g>0$, there are inconsistent states with $\omega=0$ and with the centre of mass above $P$.
+\end{enumerate}
+\end{theorem}
+
+There is a geometric reading. By \eqref{eq:force}, $p=\ip{Sn}n-\mu\ip{Sn}\vh$. So for a given $n$ the paradox occurs for some sliding direction if and only if the tangent of the angle between $n$ and $Sn$ is at least $1/\mu$. The largest angle $\phi$ between a vector and its image under $S$ satisfies
+$\sin\phi=(\lambda_3-\lambda_1)/(\lambda_3+\lambda_1)$ \cite{gustafson1997}, and $\mumin=\cot\phi$. The angle $\phi$ is attained if the centre of mass has the tilt $\arctan\sqrt{\lambda_1/\lambda_3}$ against the vertical, in the plane of $d$ and an eigenvector for $\lambda_3$.
+
+If $S$ has the same value $\lambda_2=\lambda_3$ on all vectors perpendicular to $d$, we call the body \emph{rod-like}. By \eqref{eq:quad} this means that the quadratic form of $J^{-1}$ is a multiple of the identity on the plane perpendicular to $d$. For example, it holds if $Jx=Ix$ for all $x\perp d$ with one number $I$ (Lean), as for bodies with rotational symmetry about $d$. Then $\lambda_3=\frac1m+\frac{\ell^2}I$ with
+$\ell=|d|$, and with the radius of gyration $r=\sqrt{I/m}$
+\begin{equation}\label{eq:rodlike}
+\mumin=\frac{2r\sqrt{r^2+\ell^2}}{\ell^2}\qquad\text{(Lean)},
+\end{equation}
+the known value for the plane. Table~\ref{tab:examples} gives examples. A cube has the same moment of inertia about every axis through its centre, so it is rod-like, although it has no rotational symmetry. Bodies with a small moment of inertia compared to $m\ell^2$ have a small $\mumin$. For a thin
+uniform cone on its apex it is $8/15$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Uniform body & $\lambda_2/\lambda_1$ & $\lambda_3/\lambda_1$ & $\mumin$ & rod-like\\
+\midrule
+slender rod & 4 & 4 & $4/3\approx1.333$ & yes\\
+cube on a corner & 5.5 & 5.5 & $2\sqrt{22}/9\approx1.042$ & yes\\
+brick $1:2:3$ on a corner & 4.381 & 6.619 & 0.916 & no\\
+brick $1:1:4$ on a corner & 4.176 & 6.824 & 0.897 & no\\
+cone on its apex, radius $=\frac12\,$height & 8.5 & 8.5 & 0.777 & yes\\
+thin cone on its apex & 16 & 16 & $8/15\approx0.533$ & yes\\
+\bottomrule
+\end{tabular}
+\caption{Eigenvalues of the response matrix and the smallest friction coefficient with the paradox. The slender rod and the thin cone are limits. For the cube and the brick $1:2:3$ the optimal orientation can be chosen such that only the corner touches the floor. For the brick $1:1:4$ this is not possible, because another corner would be slightly below the floor.}
+\label{tab:examples}
+\end{table}
+
+\section{The contact force turns the sliding direction}\label{sec:turn}
+
+During slip the body stays on the floor, so $pN+b=0$. Near a state with $p=0$ and $b<0$ the force $N=-b/p$ is large. We call such a state \emph{singular}. It is inconsistent and lies on the boundary to the states with $p>0$.
+
+In the plane, $p$ depends only on the orientation, because the sliding direction cannot change without a stop. Then $\dot p$ does not contain $N$, and a motion cannot reach a singular state: $p$ would be at most of the order $T-t$, so $N=-b/p$ would be at least of the order $1/(T-t)$, and the impulse would be infinite. In space the force changes the sliding direction, and $p$ depends on this direction. Along a
+slip motion
+\begin{equation}\label{eq:pdot}
+\dot p=\alpha_0-\kappa N,\qquad \kappa=\frac\mu{|v|}\,\bigl\langle Sf,\,Sn-\ip{Sn}{\vh}\vh\bigr\rangle,
+\end{equation}
+where $\alpha_0$ depends only on the state. Let $w=n\times\vh$ be the horizontal direction perpendicular to $v$. In a state with $p=\ip n{Sf}=0$ the formula becomes
+\begin{equation}\label{eq:kappa}
+\kappa=\frac\mu{|v|}\,\ip{Sf}w\,\ip{Sn}w .
+\end{equation}
+The first factor is the sideways acceleration of $P$ caused by the contact force. The second one tells to which side $p$ decreases. If $\kappa>0$, a large force makes $p$ decrease, which makes the force larger. We call a singular state \emph{attracting} if $\kappa>0$ and \emph{repelling} if $\kappa<0$.
+
+\begin{theorem}[Lean]\label{thm:flow}
+Let $(n_0,\omega_0,v_0)$ be a singular state.
+\begin{enumerate}
+\item If it is attracting, it has a neighbourhood $V$ such that from every state $(n,\omega,v)\in V$ with $|n|=1$, $\ip nv=0$ and $p>0$ a slip motion starts whose force diverges in finite time $T$. Its state converges as $t\to T$ to an attracting singular state $y$, and
+  \begin{equation}\label{eq:rate}
+  N(t)\,\sqrt{T-t}\ \longrightarrow\ \sqrt{\frac{-b(y)}{2\,\kappa(y)}} .
+  \end{equation}
+  There are such starting states in every neighbourhood of $(n_0,\omega_0,v_0)$, and $V$ can be chosen such that $T$ is as small as we like.
+\item If it is repelling, no slip motion with $p>0$ converges to it in finite time.
+\end{enumerate}
+\end{theorem}
+
+The conditions on the starting states are that $n$ is a unit vector, that $v$ is horizontal, and the strict inequality $p>0$. So the starting states form a nonempty relatively open subset of the states with $|n|=1$ and $\ip nv=0$. There is another difference from the plane. There the limit of a motion with diverging force satisfies
+$p=b=0$, and in this state every normal force is consistent. Here $b<0$ in the limit: the body arrives at a state in which no contact force is consistent. The impulse up to this time is finite, because $(T-t)^{-1/2}$ is integrable.
+
+\section{The critical friction coefficient}\label{sec:main}
+
+\begin{theorem}[Lean]\label{thm:main}
+Let $g>0$.
+\begin{enumerate}
+\item For every rigid body and every $\mu>\mumin$ there is an attracting singular state with $\omega=0$ and with the centre of mass above $P$. So there are slip motions whose force diverges in finite time, and their starting states are as in Theorem~\ref{thm:flow}.
+\item For every rigid body, $0\le\mu<\mumin$, every slip motion on $(t_0,T)$ and every $t_1\in(t_0,T)$, the force is bounded on $(t_1,T)$.
+\end{enumerate}
+\end{theorem}
+
+\snippet{main}
+
+Let $\muC$ be the infimum of the friction coefficients for which the force of some slip motion diverges. Then $\muC=\mumin$ for every rigid body in space, if every orientation is allowed, and the force can diverge for every $\mu>\muC$. What happens for $\mu=\mumin$ is open. For a real body the floor excludes some orientations. If it excludes those close to the optimal one, as for the brick $1:1:4$, the smallest value that the body can realize is larger than $\mumin$.
+
+For a body with a plane of symmetry through $P$ the motions in this plane are special motions in space. For $\mumin<\mu\le\frac2{\sqrt3}\,\mumin$ none of them has a diverging force, if $\mumin$ is attained in this plane \cite{kristiansen2018,celik2026reach}. But other motions of the same body
+with the same friction coefficient do. The sliding directions of these motions need not be far from the plane. For the orientation in which $\mumin$ is attained the singular directions make the angle $\arccos(\mumin/\mu)$ with $u$, at most $30^\circ$ in this range.
+
+\begin{theorem}[Lean]\label{thm:class}
+Let $\mu>\mumin$. All singular states satisfy $\kappa\ge0$ if and only if the body is rod-like. For a rod-like body
+\begin{equation}\label{eq:kapparod}
+\kappa=\frac\mu{|v|}\,\lambda_3\,\frac{\lambda_3-\lambda_1}{|d|^2}\,|d_\perp|^2
+\end{equation}
+in these states, where $d_\perp$ is the part of $d$ perpendicular to $n$ and $v$. If the body is not rod-like, there are, for every $\mu>\mumin$, orientations with the centre of mass above $P$ that have an attracting and a repelling singular state.
+\end{theorem}
+
+\snippet{class}
+
+In a rod-like body $\kappa=0$ only if the body slides in the vertical plane through $P$ and the centre of mass, and \eqref{eq:kapparod} is the general form of the result for the slender rod in \cite{champneys2016,cheesman2022}. So close to every singular state with $d_\perp\ne0$ a rod-like body slides into the inconsistent states, as it was found for the rod. Other bodies have in addition singular states
+that slip motions with $p>0$ cannot reach. The theorem is about the states with $p=0$ only. It does not say how the direction turns far away from them.
+
+\begin{figure}[!tp]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/spatial.pdf}
+\caption{Top: singular sliding directions for $\mu=1.15\,\mumin$ as a function of the orientation. The distance from the centre is the tilt of $d$ against the vertical, and the angle in the picture is the direction of the tilt in the body frame. There are two singular
+directions, one on each side of $u$, or none (exactly one on the curves in between). Contacts at other points of the bodies are ignored. Bottom: motions of the cube (mass $m$, edge $1\,$m) with $\mu=1.1$, computed from the full equations. They start with $\omega=0$, the speed $0.5\,$m/s and the sliding direction given at the curve, measured from $u$. The direction turns to $18.6^\circ$, where $p=0$. The force follows the law
+$(T-t)^{-1/2}$. For motions of the cube in a vertical plane of symmetry the force is bounded for this $\mu$.}
+\label{fig:spatial}
+\end{figure}
+
+Figure~\ref{fig:spatial} shows both cases. For the brick there is also a small region in which both singular directions repel. We do not have a theorem about this.
+
+\section{Mechanisms in space}\label{sec:mech}
+
+The mechanism has a shape $\varphi$ in an open set $\Omega\subset\R^k$, for example angles between its links and its orientation. The centre of mass has the horizontal position $X(\varphi)\in\R^2$ and the height $Y(\varphi)$ relative to $P$, and the kinetic energy relative to
+the centre of mass is $\frac12K_\varphi(\dot\varphi,\dot\varphi)$ with a symmetric positive definite form $K_\varphi$. The equations are those of \cite{celik2026mech} with a horizontal vector $X$ and the friction force $-\mu N\vh$. Generalized forces that depend on $\varphi$ and $\dot\varphi$, for example of motors or springs, may act on the shape. As in the formal definition, $X$ and $Y$ are $C^3$, $K$ is $C^2$ and the generalized forces are $C^1$. Now
+\[
+\begin{gathered}
+G=K^{-1}\nabla Y-\mu K^{-1}DX^{\mathsf T}\vh,\qquad c=DX\,K^{-1}\nabla Y,\\
+p=\frac1m+\nabla Y\cdot G,\qquad \kappa=\frac\mu{|v|}\,\bigl\langle DX\,G,\ c-\ip c\vh\vh\bigr\rangle,
+\end{gathered}
+\]
+and Theorem~\ref{thm:flow} holds in the same form (Lean). For a rigid body $c$ is the horizontal part of $Sn$ up to sign, and it plays the same role here. At a shape with $c\ne0$ the smallest friction coefficient for which $p=0$ occurs is $\mu_0(\varphi)=\bigl(\frac1m+\nabla Y\cdot K^{-1}\nabla Y\bigr)/|c|$.
+
+\begin{theorem}[Lean]\label{thm:mech}
+\begin{enumerate}
+\item If $k=1$, then at every state with $p=0$
+  \[
+  \kappa=-\frac\mu{m\,K\,|v|}\,|X'_\perp|^2\le0,
+  \]
+  where $X'_\perp$ is the part of $X'$ perpendicular to $v$. So there are no attracting states.
+\item Let $C=DX\,K^{-1}DX^{\mathsf T}$, a symmetric $2\times2$ matrix. If $c$ is not an eigenvector of $C$ at $\varphi$ and $c\neq0$, there are states at $\varphi$ with $p=0$ and $\kappa>0$ and others with $p=0$ and $\kappa<0$ for all $\mu>\mu_0(\varphi)$ close to $\mu_0(\varphi)$.
+\item If the shapes with this property are dense in $\Omega\ne\emptyset$, the infimum of the friction coefficients for which there are states with $p=0$ and $\kappa>0$ is the infimum of $\mu_0$ over the shapes with $c\ne0$.
+\end{enumerate}
+\end{theorem}
+
+The theorem is about $p$ and $\kappa$ only. A state with $p=0$ is singular if also $b<0$, and only then Theorem~\ref{thm:flow} applies. Without generalized forces this holds for $\dot\varphi=0$, where $b=-g$. With motors it is a separate condition.
+
+In the first case the mechanism has a foot that does not turn, for example a block that carries a mass on an oblique rail. There friction protects the mechanism: where $p=0$, the contact force never turns the sliding direction towards smaller $p$. A free rigid body has more
+shape variables, because its orientation is part of the shape. In the plane every mechanism has $\kappa=0$. There the gap between $\mumin$ and $\muC$ exists for rigid bodies and can disappear for mechanisms with two shape variables \cite{celik2026mech}. In space it is absent already for a single body.
+
+\section{Proofs}\label{sec:proofs}
+
+\subsection{\texorpdfstring{The value $\mumin$}{The smallest friction coefficient}}
+
+Let $|n|=1$, $a=\ip{Sn}n$, $c=Sn-an$ and $k=|c|$. Then $p=a-\mu\ip c\vh\ge a-\mu k$, with equality for $\vh=c/k$. The matrix $(S-\lambda_1)(\lambda_3-S)$ is positive semidefinite, so $|Sn|^2\le(\lambda_1+\lambda_3)a-\lambda_1\lambda_3$ and
+\begin{equation}\label{eq:side}
+k^2=|Sn|^2-a^2\le(\lambda_1+\lambda_3)a-\lambda_1\lambda_3-a^2 .
+\end{equation}
+Multiply by $4\lambda_1\lambda_3$ and use
+\[
+(\lambda_3-\lambda_1)^2a^2-4\lambda_1\lambda_3\bigl((\lambda_1+\lambda_3)a-\lambda_1\lambda_3-a^2\bigr)=\bigl((\lambda_1+\lambda_3)a-2\lambda_1\lambda_3\bigr)^2\ge0 .
+\]
+This gives $\mumin k\le a$. Hence $p\ge(1-\mu/\mumin)a\ge(1-\mu/\mumin)/m$ for $\mu\le\mumin$, the first part of Theorem~\ref{thm:mumin}. The second part follows from the first part of Theorem~\ref{thm:main}, because $b=-g<0$ for $\omega=0$. \qed
+
+\subsection{Motions near singular states}
+
+Let $x=(n,\omega,v)$. During slip with $\ip nA=0$ equations \eqref{eq:newton}--\eqref{eq:kin} have the form
+\begin{equation}\label{eq:ode}
+\dot x=W_1(x)-N\,W_2(x),\qquad p(x)N+b(x)=0,\qquad W_2=\bigl(0,\ J^{-1}(d\times f),\ -Sf\bigr),
+\end{equation}
+with vector fields that are $C^1$ for $v\ne0$. Conversely, a solution with $N\ge0$ that starts with $|n|=1$ and $\ip nv=0$ is a slip motion, because both are preserved:
+\[
+\tfrac{d}{dt}|n|^2=2\ip n{n\times\omega}=0,\qquad \tfrac{d}{dt}\ip nv=\ip{n\times\omega}v+\ip n{A+v\times\omega}=\ip nA=0 .
+\]
+The derivative of $p=\ip{Sn}n-\mu\ip{Sn}\vh$ in the direction $W_2$ contains only the change of $v$, and it is
+\[
+Dp\,W_2=-\frac\mu{|v|}\bigl\langle -Sf,\ Sn-\ip{Sn}\vh\vh\bigr\rangle=\kappa .
+\]
+This is \eqref{eq:pdot}. If $p=0$, then $Sf\perp n$, and only the component along $w$ of the second factor remains, which gives \eqref{eq:kappa}.
+
+\emph{Attracting states.} In the new time $s$ with $dt=p\,ds$ the equation is regular \cite{genot1999,champneys2016}:
+\[
+\frac{dx}{ds}=p\,W_1+b\,W_2,\qquad \frac{dp}{ds}=p\,Dp\,W_1+b\,\kappa .
+\]
+Near the singular state there are constants $C,\delta>0$ with $|b|,|W_1|,|W_2|\le C$ and $b\kappa\le-2\delta$. Where $p$ is small enough we have $dp/ds\le-\delta$. A solution that starts close to the singular state with $p>0$ reaches $p=0$ at a finite $s=s_1$, and it stays close, because $s_1\le p(0)/\delta$ and $|dx/ds|\le C(p+C)$. Let $y$ be its
+end point. For starting states close enough to the singular state $\kappa(y)>0$ and $b(y)<0$ by continuity. As $s\to s_1$,
+\[
+p\approx|b(y)|\,\kappa(y)\,(s_1-s),\qquad T-t=\int_s^{s_1}p\,ds'\approx\tfrac12\,|b(y)|\,\kappa(y)\,(s_1-s)^2,\qquad N=\frac{|b|}p ,
+\]
+and hence $N^2(T-t)\to|b(y)|/(2\kappa(y))$. Starting states are $x_0+\sigma W_2(x_0)$ for small $\sigma>0$: this changes $\omega$ and $v$ only, $p$ increases at the rate $\kappa>0$, and $v$ stays horizontal because $\ip n{Sf}=p=0$.
+
+\emph{Repelling states.} Suppose that a slip motion with $p>0$ converges to a repelling state as $t\to T$. Then $p\to0$ and $N=-b/p\to\infty$. By \eqref{eq:pdot}, $\dot p=\alpha_0-\kappa N>0$ close to $T$. This contradicts $p>0$ and $p\to0$. \qed
+
+\subsection{Bounded force}
+
+Let $\mu<\mumin$. The energy
+\[
+E=\tfrac m2\,|v+\omega\times d|^2+\tfrac12\ip{J\omega}\omega+mg\ip nd
+\]
+satisfies $\dot E=\ip Rv=-\mu N|v|\le0$ during slip. So $E$ is bounded from above on $(t_1,T)$. As $\ip nd\ge-|d|$ and $J$ is positive definite, $\omega$ is bounded there. The load satisfies $-b\le g+C|\omega|^2$ with a constant $C$. By Theorem~\ref{thm:mumin}
+$p\ge(1-\mu/\mumin)/m>0$, so $N=-b/p$ is bounded. \qed
+
+\subsection{Attracting states exist for every body}
+
+Let $\mu>\mumin$. For an orientation $n$ with $k>0$ let $u=c/k$, $e=n\times u$ and $q=a/(\mu k)$. If $q<1$, the singular directions are $\vh=qu+\beta e$ with $\beta=\pm\sqrt{1-q^2}$. With $S_{uu}=\ip{Su}u$, $S_{ue}=\ip{Su}e$ and $S_{ee}=\ip{Se}e$, formula \eqref{eq:kappa} becomes
+\begin{equation}\label{eq:turnform}
+\kappa=\frac\mu{|v|}\,k\beta\,\Bigl(k\beta-\mu\bigl(q\beta\,(S_{uu}-S_{ee})-(q^2-\beta^2)\,S_{ue}\bigr)\Bigr) .
+\end{equation}
+
+\emph{Case $\lambda_2=\lambda_3$.} Take the orientation in which $\mumin$ is attained: with orthonormal eigenvectors $u_1$ (in the direction of $d$), $u_2$, $u_3$ for $\lambda_1,\lambda_2,\lambda_3$,
+\[
+n=\frac{\sqrt{\lambda_3}\,u_1+\sqrt{\lambda_1}\,u_3}{\sqrt{\lambda_1+\lambda_3}},\qquad a=\frac{2\lambda_1\lambda_3}{\lambda_1+\lambda_3}=\mumin k,\qquad q=\frac{\mumin}\mu<1 .
+\]
+Here $e=\pm u_2$, $S_{ue}=0$, $S_{ee}=\lambda_2$, and \eqref{eq:turnform} with $\mu qk=a$ gives
+\[
+\kappa=\frac\mu{|v|}\,\beta^2\bigl(k^2-a(S_{uu}-S_{ee})\bigr)=\frac\mu{|v|}\,\beta^2\,\frac{\lambda_1\lambda_3\,(2\lambda_2-\lambda_1-\lambda_3)}{\lambda_1+\lambda_3}>0 .
+\]
+
+\emph{Case $\lambda_2<\lambda_3$.} Now $2\lambda_2-\lambda_1-\lambda_3$ can be negative, and we use orientations close to the boundary of the paradox instead. If $q\to1$, then $\beta\to0$ and the bracket in \eqref{eq:turnform} tends to $\mu S_{ue}$. So if $S_{ue}\ne0$ in the limit, one sign of $\beta$ gives $\kappa>0$ and the
+other one $\kappa<0$.
+
+First, $S_{ue}\ne0$ if all three components $\ip n{u_i}$ are different from zero. Indeed, $\ip{Se}n=\ip e{Sn}=0$. If also $\ip{Se}u=0$, then $e$ is an eigenvector of $S$. As the eigenvalues are different, $e$ is a multiple of some $u_i$, and $\ip en=0$ contradicts $\ip n{u_i}\neq0$.
+
+Second, we need orientations of this kind with $q<1$ arbitrarily close to $1$. Let $n$ have the components $(\sqrt{1-\varepsilon-\tau},\sqrt\varepsilon,\sqrt\tau)$ along $u_1,u_2,u_3$, and let $\Phi_\varepsilon(\tau)=a^2-\mu^2k^2$, a polynomial. We have $\Phi_0(0)=\lambda_1^2>0$. For
+$\tau_0=\lambda_1/(\lambda_1+\lambda_3)$ the orientation with $\varepsilon=0$ is the one in which $\mumin$ is attained, so $\Phi_0(\tau_0)<0$. For small $\varepsilon>0$ we still have $\Phi_\varepsilon(\varepsilon)>0>\Phi_\varepsilon(\tau_0)$. Let $\tau_1$ be the last zero of $\Phi_\varepsilon$ in $(\varepsilon,\tau_0)$. For $\tau$ slightly larger than $\tau_1$ we have
+$\Phi_\varepsilon<0$, that is $q<1$, and $q\to1$ as $\tau\to\tau_1$. All components of $n$ are positive, so $\ip nd>0$.
+
+This gives attracting states in both cases, and in the second case repelling states for the same orientation. As $b=-g$ for $\omega=0$, Theorem~\ref{thm:flow} completes the proof of Theorem~\ref{thm:main}. \qed
+
+\subsection{Rod-like bodies}
+
+It remains to show \eqref{eq:kapparod}. If $\lambda_2=\lambda_3$, then $Sx=\lambda_3x-\delta\ip dx\,d$ with $\delta=(\lambda_3-\lambda_1)/|d|^2$. Let $d_n$, $d_v$, $d_w$ be the components of $d$ along $n$, $\vh$ and $w$. Then
+\[
+\ip{Sn}w=-\delta d_nd_w,\qquad \ip{Sf}w=-\delta(d_n-\mu d_v)d_w,\qquad p=\lambda_3-\delta(d_n-\mu d_v)d_n .
+\]
+In a singular state $p=0$, and the product in \eqref{eq:kappa} is $\delta\cdot\delta(d_n-\mu d_v)d_n\cdot d_w^2=\delta\lambda_3d_w^2$. This is \eqref{eq:kapparod}, because $|d_\perp|=|d_w|$. Together with the second case above it proves Theorem~\ref{thm:class}. \qed
+
+\subsection{Mechanisms}
+
+The proof of Theorem~\ref{thm:flow} uses only the form \eqref{eq:ode} and applies to mechanisms. For $k=1$ the numbers $K$ and $Y'$ are scalars. If $p=0$, then $Y'G=-\frac1m$, and with $c=X'Y'/K$ we get
+\[
+\kappa=\frac\mu{|v|}\,G\,\frac{Y'}K\,\ip{X'}{X'_\perp}=-\frac\mu{mK|v|}\,|X'_\perp|^2 .
+\]
+For the second part of Theorem~\ref{thm:mech} let $c=|c|u$ and let $e$ be a unit vector perpendicular to $u$. Formula \eqref{eq:turnform} holds with $C$ in place of $S$ and $|c|$ in place of the number $k$ there, and $q=\mu_0(\varphi)/\mu$. The assumption means $\ip{Cu}e\ne0$. As $\mu\to\mu_0(\varphi)$ from above, $q\to1$ and $\beta\to0$, and the argument of the case $\lambda_2<\lambda_3$ applies. For the third
+part note that $p=0$ requires $\mu\ge\mu_0(\varphi)$, and that $\mu_0$ is continuous where $c\ne0$. \qed
+
+\section{Formalization}
+
+The definitions and proofs are in 11 files of about 3000 lines, added to the library of \cite{celik2026}. The development uses no coordinates for the orientation, such as Euler angles. These have singularities, and the vertical position of the body is one of them for the usual choice. In the body frame
+$S$ is constant and the state is a point of $\R^9$. The constraints $|n|=1$ and $\ip nv=0$ are proved to be preserved and are not built into the state space.
+
+\paragraph{Used from Mathlib.} The spectral theorem for symmetric maps, the Picard--Lindel\"of theorem, smooth functions with bounded support, and inverse functions of monotone functions for the change of time. The cross product on Euclidean space is defined in our library together with the identities that we need.
+
+\paragraph{What is checked.} The library contains no \lean{sorry}, Lean's marker for a missing proof. A script verifies that every theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms of Lean, and
+\lean{leanchecker} replays the compiled proofs in the kernel. Statements in the text without the mark (Lean), such as the values in Table~\ref{tab:examples}, are computed by hand or numerically.
+
+\section{Numerical checks}\label{sec:num}
+
+The numerical programs are independent of the proofs. They solve \eqref{eq:newton} and \eqref{eq:euler} as a linear system with six unknowns, without the matrix $S$ of \eqref{eq:S}, and compute $\kappa$ as a difference quotient. They support the results but prove nothing.
+
+\paragraph{Random bodies.} For $60$ bodies made of random point masses, no orientation in a sample of $4000$ has the paradox below $\mumin$, and the orientation in the proof attains it. For $25$ random bodies both kinds of singular states were found at $\mu=1.02\,\mumin$. For random rod-like bodies $\kappa$ agrees with \eqref{eq:kapparod}.
+
+\paragraph{Motions.} We integrated the equations for two random bodies with $\mu=1.3\,\mumin$ until $N$ was $10^5$ in SI units. The constraints hold, the energy decreases, and $N\sqrt{T-t}$ agrees with \eqref{eq:rate} within $2\%$ close to the end. Here $T$ is extrapolated from the last step with \eqref{eq:rate}. As a check without $T$, the slope of $N^{-2}$ as a function of time agrees with $-2\kappa/|b|$ within $2\%$. For the cube of Figure~\ref{fig:spatial} we integrated until $p=10^{-7}/m$, and $N\sqrt{T-t}$ agrees within $2\%$, too.
+
+\section{Discussion}
+
+\paragraph{Meaning of the results.} In the plane there is a range of friction coefficients in which the paradox exists but the contact force of a sliding body does not diverge. Our theorems say that this protection comes from the restriction to the plane. In space, with all orientations allowed, it is lost for every friction coefficient above $\mumin$, and the body does not only reach the boundary
+state of the plane, where the solution becomes indeterminate, but a state without solution. In a real system the contact is compliant. For the rod in space such a model leads to a fast transition with a large force \cite{cheesman2023}, and one can expect the same for other bodies near attracting states.
+
+\paragraph{Limitations.} The contact point is fixed in the body, so a rounded tip that rolls is not covered. The friction law is isotropic, and there is no friction torque about the vertical. The shape of the body is not modelled, and the orientations in our theorems have to be checked for a given body. We prove that motions with diverging force exist from an
+open set of states for every $\mu>\mumin$, but we do not estimate how large this set is. States with $p=0$ and $\kappa=0$, the case $\mu=\mumin$, and the continuation after the time $T$ are open here. One way to continue is a jump of the velocity \cite{stewart1998}. Equations \eqref{eq:newton} and \eqref{eq:euler} are part of the model and not derived in Lean.
+
+\section*{Use of AI}
+
+The author chose the problem and the scope, approves the formal definitions, and is responsible for the content. The Lean development, the
+proofs, the numerical programs and the draft of this paper were written with an AI system (Claude Opus~5.6,
+Anthropic). A second system (GPT-6.3 Astra, OpenAI) was used to check the draft. The correctness of the formal proofs does not depend on these systems, because they are checked by the Lean kernel.
+
+\section*{Code}
+
+The library, the numerical programs and the source of this paper are in the repository
+\url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1 and Mathlib
+4.37.1. The command \texttt{make check} runs all formal checks, and \texttt{make numerics} runs the numerical tests
+and draws Figure~\ref{fig:spatial}. The program \texttt{numerics/run\_spatial.py} also prints Table~\ref{tab:examples}.
+
+\appendix
+\section{Formal statements}\label{app:names}
+
+The names in the first part of the table are in the namespace \lean{RigidBody}, those in the second part in \lean{SpatialMechanism}. Both are inside the namespace \lean{LeanPainleve}.
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Result & Lean name\\
+\midrule
+Accelerations, equation \eqref{eq:S} & \lean{dynamics\_iff}, \lean{resp}\\
+Equation \eqref{eq:force} & \lean{inner\_accel}\\
+Theorem~\ref{thm:force} & \lean{exists\_slipContact\_iff}\\
+Equation \eqref{eq:quad}, symmetry & \lean{inner\_resp}, \lean{resp\_symm}\\
+Eigenvalues of $S$ & \lean{exists\_axes}, \lean{resp\_d}\\
+Theorem~\ref{thm:mumin}, first part & \lean{slipCoeff\_lower\_bound}\\
+\quad second part & \lean{exists\_attracting}, \lean{slipLoad\_zero}\\
+Equation \eqref{eq:rodlike} & \lean{isRodLike\_of\_inertia}, \lean{μMin\_eq\_of\_inertia}\\
+Derivative of $p$, equation \eqref{eq:pdot} & \lean{fderiv\_coeff\_kick}\\
+Theorem~\ref{thm:flow}, first part & \lean{exists\_diverging\_slipMotion}, \lean{frequently\_start}\\
+\quad second part & \lean{SlipMotion.not\_tendsto}\\
+\quad analytic part & \lean{LeanPainleve.exists\_transversal\_motion}\\
+Theorem~\ref{thm:main}, first part & \lean{exists\_attracting}, \lean{exists\_diverging}\\
+\quad second part & \lean{SlipMotion.force\_bounded}\\
+Theorem~\ref{thm:class} & \lean{forall\_turnRate\_nonneg\_iff}\\
+\quad equation \eqref{eq:kapparod} & \lean{IsRodLike.turnRate\_eq}\\
+\quad both kinds & \lean{exists\_both\_of\_lt}\\
+A body that is not rod-like & \lean{exists\_not\_isRodLike}\\
+\midrule
+Theorem~\ref{thm:flow} for mechanisms & \lean{exists\_diverging\_slipMotion}, \lean{SlipMotion.not\_tendsto}\\
+Theorem~\ref{thm:mech}, first part & \lean{turnRate\_one\_shape}\\
+\quad second part & \lean{Skew.eventually\_both}\\
+\quad third part & \lean{sInf\_attracting\_eq}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The definitions of a slip motion, of the response matrix \lean{resp} with $\mumin$, and of $\kappa$ in Lean:
+
+\snippet{motion}
+\snippet{resp}
+
+Theorem~\ref{thm:flow}, first part. A state is written as \lean{((n, ω), v)}, and \lean{𝓝[<] T} means $t\to T$ from the left.
+
+\snippet{flow}
+
+\bibliographystyle{plainurl}
+\bibliography{../paper/refs}
+\end{document}

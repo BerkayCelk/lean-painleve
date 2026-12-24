@@ -1,0 +1,10 @@
+theorem exists_diverging (hg : 0 < g) (hμ : B.μMin < μ) :
+    ∃ n v : V3, ⟪n, n⟫ = 1 ∧ 0 < ⟪n, B.d⟫ ∧ ⟪n, v⟫ = 0 ∧ ∃ V ∈ 𝓝 ((n, (0 : V3)), v),
+      (∀ x ∈ V, ⟪x.1.1, x.1.1⟫ = 1 → ⟪x.1.1, x.2⟫ = 0 → 0 < B.slipCoeff μ x.1.1 x.2 →
+        ∃ (n' ω' v' : ℝ → V3) (N : ℝ → ℝ) (T : ℝ), 0 < T ∧ B.SlipMotion g μ n' ω' v' N 0 T ∧
+          Tendsto (fun t ↦ ((n' t, ω' t), v' t)) (𝓝[>] 0) (𝓝 x) ∧ Tendsto N (𝓝[<] T) atTop) ∧
+      ∃ᶠ x in 𝓝 ((n, (0 : V3)), v), ⟪x.1.1, x.1.1⟫ = 1 ∧ ⟪x.1.1, x.2⟫ = 0 ∧
+        0 < B.slipCoeff μ x.1.1 x.2
+
+theorem SlipMotion.force_bounded (h : B.SlipMotion g μ n ω v N t₀ T) (hμ : 0 ≤ μ) (hμ' : μ < B.μMin)
+    (hg : 0 ≤ g) {t₁ : ℝ} (ht₁ : t₁ ∈ Ioo t₀ T) : ∃ C, ∀ t ∈ Ioo t₁ T, N t ≤ C

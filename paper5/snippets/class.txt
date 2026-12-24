@@ -1,0 +1,5 @@
+def IsRodLike : Prop := ∀ x : V3, ⟪B.d, x⟫ = 0 → B.resp x = ‖B.resp‖ • x
+
+theorem forall_turnRate_nonneg_iff (hμ : B.μMin < μ) :
+    (∀ n v : V3, ⟪n, n⟫ = 1 → ⟪n, v⟫ = 0 → v ≠ 0 → B.slipCoeff μ n v = 0 → 0 ≤ B.turnRate μ n v) ↔
+      B.IsRodLike

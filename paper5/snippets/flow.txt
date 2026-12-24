@@ -1,0 +1,11 @@
+theorem exists_diverging_slipMotion {n ω v : V3} (hv : v ≠ 0) (hp : B.slipCoeff μ n v = 0)
+    (hb : B.slipLoad g n ω < 0) (hturn : 0 < B.turnRate μ n v) {ε : ℝ} (hε : 0 < ε) :
+    ∃ V ∈ 𝓝 ((n, ω), v), ∀ x ∈ V, ⟪x.1.1, x.1.1⟫ = 1 → ⟪x.1.1, x.2⟫ = 0 →
+      0 < B.slipCoeff μ x.1.1 x.2 →
+      ∃ (n' ω' v' : ℝ → V3) (N : ℝ → ℝ) (T : ℝ) (y : (V3 × V3) × V3), 0 < T ∧ T ≤ ε ∧
+        B.SlipMotion g μ n' ω' v' N 0 T ∧
+        Tendsto (fun t ↦ ((n' t, ω' t), v' t)) (𝓝[>] 0) (𝓝 x) ∧
+        Tendsto (fun t ↦ ((n' t, ω' t), v' t)) (𝓝[<] T) (𝓝 y) ∧
+        y.2 ≠ 0 ∧ B.slipCoeff μ y.1.1 y.2 = 0 ∧ B.slipLoad g y.1.1 y.1.2 < 0 ∧
+        0 < B.turnRate μ y.1.1 y.2 ∧ Tendsto N (𝓝[<] T) atTop ∧ Tendsto (fun t ↦ N t * √(T - t)) (𝓝[<] T)
+          (𝓝 √(-B.slipLoad g y.1.1 y.1.2 / (2 * B.turnRate μ y.1.1 y.2)))

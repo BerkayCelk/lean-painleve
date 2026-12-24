@@ -30,6 +30,7 @@ numerics:
 	$(PY) numerics/run_modes.py
 	$(PY) numerics/run_orbits.py
 	$(PY) numerics/run_arm.py
+	$(PY) numerics/run_spatial.py
 
 paper:
 	python3 paper/make_snippets.py
@@ -37,5 +38,6 @@ paper:
 	cd paper2 && tectonic main.tex
 	cd paper3 && tectonic main.tex
 	cd paper4 && tectonic main.tex
+	cd paper5 && tectonic main.tex
 
 check: build sorry audit checker
