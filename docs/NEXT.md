@@ -24,7 +24,9 @@ to read it.
 and `JamState` are approved; the force equation, the local gap theorem for one shape variable and the loss of the gap for
 several are proved, also as motions in time (`exists_diverging_slipMotion`) and for a concrete two-rod arm (`arm_no_gap`).
 `SlipMotion` and `ForceDiverges` for mechanisms were approved on 2026-12-24. The converse
-(`SlipMotion.exists_limit`) and the gap for motions (`exists_gap`) are proved too. Next: draft of the fourth paper; before
+(`SlipMotion.exists_limit`) and the gap for motions (`exists_gap`) are proved too. So is the
+characterization of `μC` for one shape variable (`CriticalShape.lean`; `jamRate`, `critCoeff` need approval; equality case open).
+Next: draft of the fourth paper; before
 that, read the double-pendulum paper (10.1115/1.4037033) and search once more for later work on Or's open problem.
 
 ## Done

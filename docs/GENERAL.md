@@ -26,12 +26,21 @@
 - `Mechanism.exists_gap`: hence the gap for one shape variable (`β ≠ 0`) holds for motions, not only for jam states.
 - `arm_not_diverging`: for `0 ≤ μ < 8/15` the force of the two-rod arm diverges in no slip motion with bounded angles. With
   `arm_no_gap`, the critical coefficient of this arm is exactly `8/15`.
+- `LeanPainleve/CriticalShape.lean`, one shape variable (statement 1): with `jamRate = -m Y' ∂p/∂φ`,
+  `exists_diverging_of_lt_jamRate`: `p = 0`, `β > 0`, `2β < jamRate` at a shape gives diverging motions close to it, for every
+  `g > 0`; `SlipMotion.exists_le_jamRate`: a diverging motion with bounded shape converges to a shape with `p = 0`, `β > 0`,
+  `2β ≤ jamRate`. `jamRate_critCoeff`: `jamRate = m X' Y'² μP' / K` (`critCoeff` is `μP`). `isGLB_diverging`: `μC` is the infimum
+  of the friction coefficients with a diverging force, if strict inequality holds arbitrarily close to it. This is an
+  infimum only: divergence for *every* `μ > μC` is not claimed. `exists_gap_of_isCompact`: the gap on a compact set of shapes.
+  `rigidBody_jamRate_iff`: for the rigid body the inequality is `3 r² tan² θ < r² + l²`, as in `Critical.lean`.
+  The new helper definitions `jamRate` and `critCoeff` **wait for approval**.
 - `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
 
 Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
 `JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) was approved on 2026-12-24 as well. The new definitions
 `SlipMotion` and `ForceDiverges` (same form as for the rigid body) were approved on 2026-12-24.
-Everything else below is conjecture.
+Statements 1, 2 and the first half of 4 below are now theorems; the case of equality in 1, statement 3 and the last sentence
+of 4 are not proved.
 
 ## Setting
 
@@ -51,7 +60,7 @@ While `P` stays on the floor, `p N + b = 0` with
 
 and `p = 0` iff `μ = μP(φ) = -(K + m Y'²) / (m X' Y')` (for `X' Y' < 0`).
 
-## Conjecture
+## Statements
 
 1. A slip motion can approach `p = 0` with `N → ∞` iff `μP(φ) = μ` for some `φ` with `β > 0` and
    `m X' Y'² μP'(φ) / K > 2 β` (borderline case `=` open). The critical coefficient `μC` is the infimum of `μP` over

@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, critical coefficient for one shape variable
+- **Did:** proved conjecture 1 up to the case of equality: sufficient and necessary condition in terms of the shape, `μC` as an infimum, the formula with `μP'`, the gap on compact sets of shapes, and the check against the rigid body.
+- **Files:** `LeanPainleve/CriticalShape.lean`, `Audit.lean`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** draft of the fourth paper
+- **Open questions:** approval of the helper definitions `jamRate` and `critCoeff`; the case `2β = jamRate`
+
 ## 2026-12-24 — Claude Code — Phase 9, a diverging force needs a jam state
 - **Did:** Berkay approved `SlipMotion`, `ForceDiverges` and `ContactMotion`. Proved the converse for mechanisms with any number of shape variables (energy bound, limit state, inequality of the rates), the gap for motions with one shape variable, and that the arm has no diverging motion below `8/15`.
 - **Files:** `LeanPainleve/{DivergingLimit,LimitState,OneShape,SlipMotion,TwoLinkArm}.lean`, `Audit.lean`, `docs/{GENERAL,NEXT}.md`

@@ -24,4 +24,5 @@ import LeanPainleve.SingularFlow
 import LeanPainleve.SlipMotion
 import LeanPainleve.DivergingLimit
 import LeanPainleve.LimitState
+import LeanPainleve.CriticalShape
 import LeanPainleve.TwoLinkArm
