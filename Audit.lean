@@ -437,3 +437,14 @@ import LeanPainleve
 #print axioms LeanPainleve.SpatialMechanism.friction_of_neg
 #print axioms LeanPainleve.SpatialMechanism.exists_compliantSlip
 #print axioms LeanPainleve.SpatialMechanism.exists_stiffness
+#print axioms LeanPainleve.SpatialMechanism.apply_eq_smul
+#print axioms LeanPainleve.SpatialMechanism.turnRate_one_shape
+#print axioms LeanPainleve.SpatialMechanism.turnRate_one_shape_nonpos
+#print axioms LeanPainleve.railMechanism.fderiv_X
+#print axioms LeanPainleve.railMechanism.fderiv_Y
+#print axioms LeanPainleve.railMechanism.K_eq
+#print axioms LeanPainleve.railMechanism.solve_eq
+#print axioms LeanPainleve.railMechanism.slipCoeff_eq
+#print axioms LeanPainleve.railMechanism.slipLoad_eq
+#print axioms LeanPainleve.railMechanism.turnRate_neg
+#print axioms LeanPainleve.railMechanism.not_tendsto

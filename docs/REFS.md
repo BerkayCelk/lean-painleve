@@ -25,9 +25,10 @@
 - **Nordmark, Várkonyi, Champneys (2018)**, *Dynamics beyond dynamic jam*, SIAM J. Appl. Dyn. Syst.
   17:1267–1309, doi:10.1137/17M1141242, arXiv:1707.08343 — beyond the singular point, with compliance.
 - **Hogan & Kristiansen (2017)**, *On the regularization of impact without collision: the
-  Painlevé paradox and compliance*, Proc. R. Soc. A 473:20160773.
+  Painlevé paradox and compliance*, Proc. R. Soc. A 473:20160773, arXiv:1610.00143.
 - **Cheesman, Hogan, Kristiansen (2022)**, *The geometry of the Painlevé paradox*, SIAM J. Appl.
-  Dyn. Syst. 21(3):1798–1831, arXiv:2110.14324.
+  Dyn. Syst. 21(3):1798–1831, arXiv:2110.14324 — slender rod in three dimensions; Eq. (4.2) is the rate of `p` at
+  `p = 0`, Corollary 4.3 the open set of initial conditions that reach the inconsistent states for `μ > μ_P`.
 - Demo: chalk bouncing on a blackboard (Walter Lewin); robot-arm realization: Zhen et al. (2008),
   J. Appl. Mech. 75:041006.
 - Index site: https://paperswithlean.com
@@ -47,3 +48,7 @@
 - https://loogle.lean-lang.org
 - https://leansearch.net
 - Mathlib docs: https://leanprover-community.github.io/mathlib4_docs/
+- **Cheesman, Hogan & Kristiansen (2023)**, *The Painlevé paradox in three dimensions: resolution with regularization*, Proc. R.
+  Soc. A, doi:10.1098/rspa.2023.0419.
+- **Várkonyi**, arXiv:1602.04043 — rigid bodies with two contacts and friction, classification near the singular states.
+- arXiv:1907.04070, *Control of Painlevé paradox in a robotic system* — motors; read only in part.

@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 10, space, motors, two contacts, impacts, compliance
+- **Did:** new structure `SpatialMechanism`. Proved the attracting and repelling singular states in space with the growth rate of the force, the critical value `μmin` for a rod in space, theorems on motors, the paradox of two contacts with a ladder as example, impacts of planar mechanisms, and the stiff limit of a compliant floor.
+- **Files:** `LeanPainleve/{TransversalFlow,SpatialMechanism,SpatialMotion,SpatialEnergy,RodInSpace,OneShapeSpace,Motors,TwoContacts,MechanismImpact,StiffLimit,Compliance}.lean`, `Audit.lean`, `tests/test_extensions.py`, `README.md`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass
+- **Commit:** see `git log` on branch `extensions`, not pushed
+- **Next:** approval of the definitions, then papers
+- **Open questions:** novelty; motions after an impact for mechanisms; damping in the floor; three-dimensional impacts
+
 ## 2026-12-24 — Claude Code — Phase 9, jam states for several variables and bounded forces
 - **Did:** proved when the existence of a jam state decides about a diverging force for any number of shape variables, `μC = μmin` for the arm, and that singular states can be reached with a bounded force (general criterion, the arm for an interval of `μ`, and a mechanism whose force never diverges). Added all of it to the fourth paper. Astra's review led to a weaker assumption in the characterization (the first version failed at every minimum of `μP`).
 - **Files:** `LeanPainleve/{CriticalGeneral,FiniteForce,ArmFinite,FiniteOnly,SingularFlow}.lean`, `Audit.lean`, `tests/test_finite_force.py`, `numerics/explore_mechanisms.py`, `paper4/`, `paper/make_snippets.py`, `README.md`, `docs/{GENERAL,NEXT}.md`

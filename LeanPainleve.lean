@@ -40,3 +40,4 @@ import LeanPainleve.TwoContacts
 import LeanPainleve.MechanismImpact
 import LeanPainleve.StiffLimit
 import LeanPainleve.Compliance
+import LeanPainleve.OneShapeSpace

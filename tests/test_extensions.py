@@ -166,7 +166,7 @@ def stop_time(k, m, r, l, mu, th, v):
         ay = N / m - G - l * (al * np.cos(th) - om**2 * np.sin(th))
         return np.array([om, al, ax, z, ay])
 
-    h, t = 0.01 * k ** (-1 / 3), 0.0
+    h, t = 0.02 / np.sqrt(k), 0.0  # resolves the growth rate of the penetration
     while x[2] < 0 and t < 5:
         k1 = field(x)
         k2 = field(x + h / 2 * k1)

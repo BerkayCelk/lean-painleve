@@ -149,6 +149,48 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 3. The gap statement (done). 4. Existence of diverging motions (done).
 5. A concrete two-link arm in Lean (done). 6. The converse for motions (done, up to equality).
 7. Paper draft: `paper4/main.tex` (done, reviewed twice by Astra).
-8. Possible extension: motor torques `Q(φ, w)` in the shape equation. The local theorems should carry over; the converse needs an
-   energy bound for bounded torques. This changes the approved definition `Mechanism`, so ask first. Two contacts, impacts of
-   mechanisms, 3D and compliance are separate projects.
+8. Extensions: space, motors, two contacts, impacts, compliance (Lean done, see below; definitions wait for approval).
+
+## Extensions (branch `extensions`)
+
+New definition `SpatialMechanism E H`: the horizontal space `H` is any inner product space, the shape coordinates are valid on an
+open set, and a generalised force `Q(φ, w)` acts on the shape. `Mechanism` is unchanged.
+
+**Space.** The friction `-(μ N / ‖v‖) v` depends on the direction of `v`, and `N` turns this direction. So `p' = α₁ - α₄ N` with
+`α₄ = turnRate = (μ / ‖v‖) ⟨DX G, c_⊥⟩`, `c = DX K⁻¹ ∇Y`. In the plane `α₄ = 0`.
+- `p = 0`, `b < 0`, `α₄ > 0`: every slip motion that starts close with `p > 0` reaches `p = 0` in finite time `T`, and
+  `N √(T - t) → √(-b / (2 α₄))` (`exists_diverging_slipMotion`). No jam state is needed.
+- `α₄ < 0`: no slip motion with `p > 0` tends to the state (`SlipMotion.not_tendsto`).
+- One shape variable: `α₄ = -(μ / (m K ‖v‖)) ‖X'_⊥‖² ≤ 0` (`turnRate_one_shape`; example `railMechanism`).
+- Rod: `α₄ > 0` for every sliding direction outside its vertical plane. Diverging forces for every `μ > μmin`
+  (`rodInSpace.exists_diverging`), bounded forces for `μ < μmin` (`rodInSpace.force_bounded`). So the critical value is `μmin`,
+  not `(2/√3) μmin` as in the plane.
+- Random rigid bodies (numerics): `α₄ < 0` for about 30 %.
+
+**Motors.** A torque does not change `p`. Some torque makes every state consistent (`exists_torque`). Torques in the joints
+suffice iff `K⁻¹ ∇Y` is not a multiple of the rigid rotation (`exists_joint_torque_iff`). With torques of bounded power per energy
+the velocities stay bounded, and so does the force if `p ≥ δ > 0` (`SlipMotion.exists_force_bound`). In the plane, a feedback
+torque keeps the force constant through `p = 0` (`exists_forceControl_slipMotion`). For `p < 0` lift-off is a second
+consistent solution, and with a compliant floor this control should be unstable (not studied).
+
+**Two contacts.** `a = P N + b` with a `2 × 2` matrix, `p₁₁, p₂₂ > 0`. Some load has no consistent contact iff `p₁₂ < 0`, `p₂₁ < 0` and
+`det P ≤ 0` (`forall_exists_contactPair_iff`). For a rigid body on one flat floor `det P = (x₁ - x₂)² / (m J) > 0`, so this does not happen. A
+ladder on a rough floor against a smooth wall has no consistent contact during slow sliding if
+`1 + r²/ℓ² ≤ μ₁ sin 2θ`; uniform ladder at 45°: from `4/3` on, while the lower contact alone needs `5/3`.
+
+**Impacts** (planar). An impulse always exists, does not increase the kinetic energy, and is unique if `P` approaches the floor. During slip
+along the floor a nonzero impulse exists iff `p ≤ 0`; for `p ≤ 0` one stops `P`, and then a consistent contact exists
+(`paradox_continuation`).
+
+**Compliance** (planar, elastic floor `N = k max(0, -y)`). A slip motion starts at every state. For `p < 0`, `b < 0` it lasts less than any
+given `ε > 0` if `k` is large (`exists_stiffness`). Numerically the time behaves like
+`log k / (2 √(-p k))`, the rate of the exponential growth of `y`; the proof only shows that it tends to zero.
+
+Known before:
+- Cheesman, Hogan & Kristiansen (2021, arXiv 2110.14324): slender rod in 3D, formula for `p'` at `p = 0`, and an open set of initial
+  conditions that reach the inconsistent states for `μ > μP`; regularization in Proc. R. Soc. A 2023 (10.1098/rspa.2023.0419). Our result for the rod is the version for
+  the exact equations with the growth rate, and the bound below `μmin`.
+- Várkonyi (arXiv 1602.04043): systems with two contacts. Hogan & Kristiansen (2017, arXiv 1610.00143): impact without collision by
+  regularization. arXiv 1907.04070: control of a robotic system with the paradox.
+- Not found: `turnRate` for general mechanisms, its sign for one shape variable, the growth rate `(T - t)^(-1/2)`. To be checked by
+  an expert.

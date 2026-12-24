@@ -31,6 +31,12 @@ shape variables (`CriticalGeneral.lean`) and motions with a bounded force (`Fini
 They need no new definitions except the example `expMechanism`, which Berkay has to approve. The draft
 `paper4/main.tex` is complete; Berkay has to read it.
 
+**Phase 10 — extensions**, on the branch `extensions` (on top of `mechanisms`): mechanisms in space, motors, two contacts, impacts, compliant
+floor. The Lean proofs are complete; summary in `docs/GENERAL.md`. Berkay has to approve the new definitions
+(`SpatialMechanism` with `Dynamics`, `SlipContact`, `SlipMotion`, `RestContact`, `Impact`, `CompliantSlip`; `ContactPair`, `LadderDynamics`, `LadderContact`,
+`floorResponse`; the examples `rodInSpace`, `railMechanism`, `forceControl`) and to decide about papers: proposal is paper 5 on space and motors, paper 6
+on two contacts, impacts and compliance.
+
 ## Done
 
 - Phase 0 — `LeanPainleve/Warmup.lean` (`detJ`, `detJ_zero_iff`).

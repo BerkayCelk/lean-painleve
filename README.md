@@ -72,6 +72,18 @@ normal acceleration, and a *jam state* is a state from which the force can diver
 | `Mechanism.exists_diverging_iff_jamState` | under a condition on the rates, the force can diverge if and only if a jam state exists |
 | `Mechanism.exists_finite_slipMotion`, `arm_finite_force` | a criterion for motions that reach the singular states with a bounded force, and the arm as an example |
 
+Extensions (no paper yet): space, motors, two contacts, impacts and a compliant floor.
+
+| Theorem | Statement |
+|---|---|
+| `SpatialMechanism.exists_diverging_slipMotion` | in space the contact force can turn the sliding direction towards the paradox; then it diverges like `1/√(T - t)` for an open set of initial states |
+| `SpatialMechanism.turnRate_one_shape` | with one shape variable it turns the direction away |
+| `rodInSpace.exists_diverging`, `rodInSpace.force_bounded` | a rod in space: diverging forces for `μ > μ_min`, bounded forces for `μ < μ_min` |
+| `SpatialMechanism.exists_joint_torque_iff` | when motors in the joints can remove the paradox |
+| `forall_exists_contactPair_iff`, `ladder_paradox` | when two contacts are inconsistent although each alone is not; a ladder as an example |
+| `SpatialMechanism.paradox_continuation` | every paradoxical state of a planar mechanism can be left by an impact |
+| `SpatialMechanism.exists_stiffness` | on a stiff elastic floor the slip from a paradoxical state stops within any given time |
+
 | File | Content |
 |---|---|
 | `LeanPainleve/Defs.lean` | equations of motion, Coulomb friction, unilateral contact |
@@ -88,6 +100,10 @@ normal acceleration, and a *jam state* is a state from which the force can diver
 | `LeanPainleve/CriticalShape.lean`, `LeanPainleve/TwoLinkArm.lean` | critical coefficient for one shape variable; the two-rod arm |
 | `LeanPainleve/CriticalGeneral.lean` | jam states and the critical coefficient for any number of shape variables |
 | `LeanPainleve/FiniteForce.lean`, `LeanPainleve/ArmFinite.lean`, `LeanPainleve/FiniteOnly.lean` | singular states reached with a bounded force; two examples |
+| `LeanPainleve/SpatialMechanism.lean`, `LeanPainleve/SpatialMotion.lean`, `LeanPainleve/TransversalFlow.lean`, `LeanPainleve/SpatialEnergy.lean` | mechanisms in space, diverging motions, energy |
+| `LeanPainleve/RodInSpace.lean`, `LeanPainleve/OneShapeSpace.lean` | the rod in space; one shape variable |
+| `LeanPainleve/Motors.lean`, `LeanPainleve/TwoContacts.lean` | motors; two contacts and the ladder |
+| `LeanPainleve/MechanismImpact.lean`, `LeanPainleve/StiffLimit.lean`, `LeanPainleve/Compliance.lean` | impacts of mechanisms; compliant floor |
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
