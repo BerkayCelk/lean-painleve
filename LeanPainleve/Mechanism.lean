@@ -136,19 +136,25 @@ theorem no_slipContact (hp : M.slipCoeff μ φ < 0) (hb : M.slipLoad g φ w < 0)
   have := h.normal_accel_eq h.friction
   nlinarith [h.normal_nonneg, h.accel_nonneg]
 
-/-- The equations of motion with slip are solvable for every value of the normal force. -/
-theorem exists_dynamics (M : Mechanism E) (g μ : ℝ) (φ w : E) (N : ℝ) :
-    ∃ a aₜ, M.Dynamics g φ w a aₜ (M.slipCoeff μ φ * N + M.slipLoad g φ w) N (μ * N) := by
+/-- The accelerations during slip for a given value of the normal force. -/
+theorem dynamics_slip (M : Mechanism E) (g μ : ℝ) (φ w : E) (N : ℝ) :
+    M.Dynamics g φ w (-(N • M.response μ φ + M.solve φ (M.inertial φ w)))
+      (μ * N / M.mass - fderiv ℝ M.X φ (-(N • M.response μ φ + M.solve φ (M.inertial φ w))) -
+        fderiv ℝ (fderiv ℝ M.X) φ w w)
+      (M.slipCoeff μ φ * N + M.slipLoad g φ w) N (μ * N) := by
   have hm := M.mass_pos.ne'
-  refine ⟨-(N • M.response μ φ + M.solve φ (M.inertial φ w)), μ * N / M.mass -
-    fderiv ℝ M.X φ (-(N • M.response μ φ + M.solve φ (M.inertial φ w))) -
-    fderiv ℝ (fderiv ℝ M.X) φ w w, ?_, ?_, fun e ↦ ?_⟩
+  refine ⟨?_, ?_, fun e ↦ ?_⟩
   · field_simp; ring
   · simp only [map_neg, map_add, map_smul, smul_eq_mul, slipCoeff, slipLoad]
     field_simp; ring
   · simp only [map_neg, map_add, map_smul, response, K_solve, neg_apply, add_apply,
       smul_apply, inertial_apply, smul_eq_mul]
     ring
+
+/-- The equations of motion with slip are solvable for every value of the normal force. -/
+theorem exists_dynamics (M : Mechanism E) (g μ : ℝ) (φ w : E) (N : ℝ) :
+    ∃ a aₜ, M.Dynamics g φ w a aₜ (M.slipCoeff μ φ * N + M.slipLoad g φ w) N (μ * N) :=
+  ⟨_, _, dynamics_slip M g μ φ w N⟩
 
 /-- Consistent slip exists unless both coefficients are in the paradoxical range. -/
 theorem exists_slipContact_iff (M : Mechanism E) (g μ : ℝ) (φ w : E) :

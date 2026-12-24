@@ -20,3 +20,6 @@ import LeanPainleve.LocalMotion
 import LeanPainleve.Mechanism
 import LeanPainleve.OneShape
 import LeanPainleve.GapLoss
+import LeanPainleve.SingularFlow
+import LeanPainleve.SlipMotion
+import LeanPainleve.TwoLinkArm

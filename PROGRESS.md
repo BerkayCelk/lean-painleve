@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, diverging motions and a concrete arm
+- **Did:** proved that every jam state produces a slip motion in time with a diverging normal force, and that an arm of two uniform rods has no gap: consistent slip in every state for `μ < 8/15`, diverging motions for `μ` arbitrarily close to `8/15`.
+- **Files:** `LeanPainleve/{SingularFlow,SlipMotion,TwoLinkArm,Mechanism}.lean`, `Audit.lean`, `tests/test_two_link_arm.py`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** the converse for one shape variable, then the paper draft
+- **Open questions:** approval of `SlipMotion` and `ForceDiverges` for mechanisms, and of `ContactMotion`
+
 ## 2026-12-24 — Claude Code — Phase 9, loss of the gap
 - **Did:** Berkay approved `JamState`. Proved that with several shape variables jam states can exist for friction coefficients arbitrarily close to the smallest paradoxical one.
 - **Files:** `LeanPainleve/GapLoss.lean`, `Audit.lean`, `docs/{GENERAL,NEXT}.md`

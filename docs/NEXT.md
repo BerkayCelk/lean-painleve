@@ -23,7 +23,9 @@ to read it.
 
 **Phase 9 — general mechanisms**, on the local branch `mechanisms`; status in `docs/GENERAL.md`. The definition `Mechanism`
 and `JamState` are approved; the force equation, the local gap theorem for one shape variable and the loss of the gap for
-several are proved. Next: the link between `JamState` and diverging motions, then a concrete two-link arm.
+several are proved, also as motions in time (`exists_diverging_slipMotion`) and for a concrete two-rod arm (`arm_no_gap`).
+`SlipMotion` and `ForceDiverges` for mechanisms need approval. Next: the converse for one shape variable (a diverging force
+needs a jam state), so that the gap is proved for motions; then the paper draft.
 
 ## Done
 
