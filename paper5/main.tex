@@ -92,8 +92,8 @@ For motions in a plane it is well understood whether a sliding body can get ther
 if the motion approaches one special state on the boundary of the inconsistent states. This is possible only for $\mu>\muC$, where $\muC$ is larger than $\mumin$. For every rigid body in the plane $\muC=\frac2{\sqrt3}\,\mumin$
 \cite{kristiansen2018,celik2026lean}. Friction coefficients between the two values are safe in this sense.
 
-In space much less is known. In the theory of impacts Batlle and Cardona \cite{batlle1998} showed that during a collision with friction the sliding direction can enter and leave the sector of directions in which the normal impulse presses the bodies together. This happens at a fixed orientation, because an impact takes no time. Peiret, K\"ovecses and Font-Llagunes \cite{peiret2019} determined for one contact of a multibody system the smallest friction coefficient
-with the paradox in a given configuration, and minimized it numerically for a robot arm. For motions in time, Zhao, Liu and Chen \cite{zhao2008} derived the equations for a slender rod in three dimensions. Champneys and V\'arkonyi \cite[Sect.~7]{champneys2016} wrote down the force equation for a general body with
+In space much less is known. In the theory of impacts it is known that friction can change the sliding direction \cite{keller1986}. Batlle and Cardona \cite{batlle1998} showed that during a collision with friction the sliding direction can enter and leave the sector of directions in which the normal impulse presses the bodies together. This happens at a fixed orientation, because an impact takes no time. Peiret, K\"ovecses and Font-Llagunes \cite{peiret2019} determined for one contact of a multibody system the smallest friction coefficient
+with the paradox in a given configuration, and minimized it numerically for a robot arm. Related bounds for several contacts are in \cite{blumentals2016,li2026}; the latter are verified in Lean. Antali and St\'ep\'an \cite{antali2019} study slipping and rolling of a general body on one point and exclude the paradox. For motions in time, Zhao, Liu and Chen \cite{zhao2008} derived the equations for a slender rod in three dimensions. Champneys and V\'arkonyi \cite[Sect.~7]{champneys2016} wrote down the force equation for a general body with
 one contact. For the slender rod they gave an asymptotic argument and a simulation: the rod crosses the boundary of the paradox transversely, because the friction turns the sliding
 direction. Cheesman, Hogan and Kristiansen \cite{cheesman2022} analysed the geometry of the rod in detail and found that sliding into the inconsistent states is the default motion. They later studied how a compliant floor resolves this
 \cite{cheesman2023}. For bodies other than the slender rod we found no theorem on motions that reach the inconsistent states.
@@ -189,7 +189,7 @@ Equations \eqref{eq:newton} and \eqref{eq:euler} can be solved for the accelerat
 \begin{equation}\label{eq:S}
 SR=\frac1m\,R+\bigl(J^{-1}(d\times R)\bigr)\times d .
 \end{equation}
-We call $S$ the \emph{response matrix}. It is constant in the body frame. For the normal acceleration during slip this gives
+We call $S$ the \emph{response matrix}; in contact mechanics such a matrix is known as a Delassus operator \cite{blumentals2016}. It is constant in the body frame. For the normal acceleration during slip this gives
 \begin{equation}\label{eq:force}
 \ip nA=pN+b,\qquad p=\ip n{Sf},\qquad b=\ip n{A_0} .
 \end{equation}

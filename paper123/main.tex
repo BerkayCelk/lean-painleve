@@ -137,7 +137,7 @@ plausible. They also have many borderline cases, in which an inequality of the g
 
 \paragraph{What is not new.} The reduction to one linear complementarity problem, the threshold, the value $4/3$ and the distinction between inconsistent and indeterminate states are found in \cite{champneys2016}. The value of $\muC$ is due to
 \cite{genot1999,kristiansen2018}. That the paradox disappears when velocities may jump is Stewart's result, for a much larger class of systems. New are the formal development and, as far as we know, the form of the proofs in
-Sections~\ref{sec:reach} and~\ref{sec:continue}. We searched arXiv, GitHub and the web in December 2026 and found no earlier formalization of the paradox or of motions with contact and friction. Such a search cannot exclude that one exists.
+Sections~\ref{sec:reach} and~\ref{sec:continue}. A preprint of Li \cite{li2026}, which appeared shortly before this paper, verifies in Lean the critical friction coefficient of the instantaneous problem for several sliding contacts in a fixed configuration; its case of one contact contains the sign condition behind Section~\ref{sec:instant}. We searched arXiv, GitHub, Zenodo and the web in December 2026 and found no formalization of motions that reach a paradoxical state or start from one. Such a search cannot exclude that one exists.
 
 Results marked (Lean) are proved in Lean; the proofs in the text are for the reader. Appendix~\ref{app:names} gives the name of
 each formal statement.
@@ -776,7 +776,7 @@ cases; each had a solution, and exactly one when the point would enter the floor
 and high energy physics \cite{toobysmith2024}. Closest to our topic are the library
 \lean{lean-mechanics} \cite{leanmechanics}, which includes Coulomb friction for a block on an incline,
 and the work of Milehins and Marghitu \cite{milehins2026}, who verify properties of a hybrid model of
-repeated collinear impacts. We found no treatment of the Painlev\'e paradox in either.
+repeated collinear impacts. We found no treatment of the Painlev\'e paradox in either. Li \cite{li2026} treats the linear complementarity problem of $n$ sliding contacts in Lean. For friction below a critical value the solution is unique for every load, and the sensitivity of the forces to the load is bounded sharply. The configuration is fixed there, and motions in time are not considered.
 
 \paragraph{Earlier proofs for the critical value.} G\'enot and Brogliato \cite{genot1999} rescale time so that the singular point becomes an equilibrium, linearize there
 and use the centre-manifold theorem. The quotient of the two eigenvalues decides which

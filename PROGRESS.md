@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — second literature search
+- **Did:** compared the Hermes report with the Astra report and checked the critical sources. Li's preprint (Zenodo, 2026-12-01) verifies the instantaneous friction threshold for n contacts in Lean, so the merged paper no longer says that no formalization of the paradox was found.
+- **Files:** `paper123/main.tex`, `paper5/main.tex`, `paper/refs.bib`, `docs/NEXT.md`
+- **Result:** no earlier version of the main theorems of paper 5 found by either search; four more works cited
+- **Commit:** see `git log` on branch `extensions`, not pushed
+- **Next:** Berkay reads `paper5`
+- **Open questions:** approval of `WeakMotion` and `Steps`; push of `extensions`; the old draft `paper/` still has the outdated sentence
+
 ## 2026-12-24 — Claude Code — papers 1 to 3 merged
 - **Did:** merged the first three drafts into one paper with one notation (`paper123/`); papers 4 and 5 cite it. Berkay approved the definitions of paper 5. Literature search on the novelty of paper 5 (Astra with sub-agents; a second one by Berkay with Hermes).
 - **Files:** `paper123/`, `paper4/main.tex`, `paper5/main.tex`, `paper/{refs.bib,make_snippets.py}`, `Makefile`, `README.md`, `docs/NEXT.md`

@@ -48,7 +48,8 @@ the examples `rodInSpace`, `railMechanism`, `forceControl`). Motors, two contact
 **No new theorems, three publications.** Berkay decided on 2026-12-24 to stop after paper 5 and to merge papers 1, 2 and 3. (A) `paper123/main.tex`, one
 formalization paper (draft complete, replaces the drafts in `paper/`, `paper2/`, `paper3/`; `paper/` also holds `refs.bib` and `make_snippets.py` for all papers),
 (B) `paper4/`, (C) `paper5/`. Berkay reads A, B and C. A literature search (Astra) found two closely related works that C now cites: Batlle and Cardona 1998 (turning of the sliding
-direction in impacts) and Peiret et al. 2019 (threshold for a fixed configuration). No earlier version of the main theorems was found. Berkay runs a second search with Hermes.
+direction in impacts) and Peiret et al. 2019 (threshold for a fixed configuration). No earlier version of the main theorems was found. The second search (Hermes) agrees. It found a preprint of
+Li (Zenodo, 2026-12-01) that verifies the instantaneous friction threshold for n contacts in Lean; A and C cite it and A no longer claims to be the first formalization of the paradox.
 Order: C first. Berkay reads it, shows it to an expert in mechanics, then arXiv and a journal. ASME journals prohibit content made with
 generative AI, SIAM journals require a disclosure; check the policy of a journal before submission.
 
