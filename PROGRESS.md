@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — README
+- **Did:** rewrote the README: idea, example and main results first, full theorem and file tables in collapsible sections. Work is paused.
+- **Files:** `README.md`, `docs/NEXT.md`
+- **Result:** all names in the README exist
+- **Commit:** see `git log` on branch `extensions`, pushed
+- **Next:** Berkay reads `paper5`
+- **Open questions:** approval of `WeakMotion` and `Steps`; update of `main`
+
 ## 2026-12-24 — Claude Code — second literature search
 - **Did:** compared the Hermes report with the Astra report and checked the critical sources. Li's preprint (Zenodo, 2026-12-01) verifies the instantaneous friction threshold for n contacts in Lean, so the merged paper no longer says that no formalization of the paradox was found.
 - **Files:** `paper123/main.tex`, `paper5/main.tex`, `paper/refs.bib`, `docs/NEXT.md`

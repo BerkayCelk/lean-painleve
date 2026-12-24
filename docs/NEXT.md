@@ -7,6 +7,8 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
+**Paused by Berkay on 2026-12-24.** Next step when work resumes: Berkay reads `paper5` and derives the rod example by hand.
+
 **Current plan: three publications, no new theorems** (see the end of this section). Phases 6 to 8 below describe the three earlier drafts, which
 `paper123/main.tex` replaces.
 
