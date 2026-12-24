@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, jam states for several variables and bounded forces
+- **Did:** proved when the existence of a jam state decides about a diverging force for any number of shape variables, `μC = μmin` for the arm, and that singular states can be reached with a bounded force (general criterion, the arm for an interval of `μ`, and a mechanism whose force never diverges). Added all of it to the fourth paper. Astra's review led to a weaker assumption in the characterization (the first version failed at every minimum of `μP`).
+- **Files:** `LeanPainleve/{CriticalGeneral,FiniteForce,ArmFinite,FiniteOnly,SingularFlow}.lean`, `Audit.lean`, `tests/test_finite_force.py`, `numerics/explore_mechanisms.py`, `paper4/`, `paper/make_snippets.py`, `README.md`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass, tests pass, paper builds
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** Berkay reads the drafts; possible extension to motor torques
+- **Open questions:** approval of the example `expMechanism`; equality case; continuation after a singular state with bounded force; novelty
+
 ## 2026-12-24 — Claude Code — Phase 9, draft of the fourth paper
 - **Did:** searched once more for later work on Or's open problem (none found), wrote `paper4/main.tex` with a figure of the two-rod arm, had it reviewed by Astra and corrected it. The review showed that the numerical gap of the compass biped holds only near the walking configuration: with the free leg pointing up there is none.
 - **Files:** `paper4/`, `numerics/{arm,run_arm,explore_links,explore_mechanisms}.py`, `figures/arm.*`, `tests/test_two_link_arm.py`, `paper/{refs.bib,make_snippets.py}`, `paper3/main.tex` (wording), `README.md`, `Makefile`, `docs/{GENERAL,NEXT}.md`

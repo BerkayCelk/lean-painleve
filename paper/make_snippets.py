@@ -28,6 +28,7 @@ SNIPPETS = {
     "paper4/exists": ("SlipMotion", ["theorem JamState.exists_slipMotion"]),
     "paper4/limit": ("LimitState", ["theorem SlipMotion.exists_limit"]),
     "paper4/nogap": ("SlipMotion", ["theorem exists_diverging_slipMotion"]),
+    "paper4/finite": ("FiniteForce", ["theorem exists_finite_slipMotion"]),
     "paper4/arm": ("TwoLinkArm", ["theorem arm_consistent", "theorem arm_not_diverging", "theorem arm_no_gap"]),
 }
 

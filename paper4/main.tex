@@ -27,6 +27,7 @@
 \newunicodechar{≤}{\ensuremath{\leq}}
 
 \newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
 \newunicodechar{∈}{\ensuremath{\in}}
 \newunicodechar{∀}{\ensuremath{\forall}}
 \newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm f}}}
@@ -67,19 +68,20 @@
 A rod that slides on a rough floor can be in a state in which rigid-body mechanics with Coulomb friction has no solution, the Painlev\'e
 paradox. Such states exist from a friction coefficient $\mumin$ on. A sliding motion of the rod can approach the boundary of these states with a
 contact force that grows without bound only above a larger value $\muC=\frac2{\sqrt3}\,\mumin$. We study
-these two values for planar mechanisms with one contact point and any finite number of shape variables. A simple condition on one state implies that there is a motion
+these two values for planar mechanisms with one contact point and any finite number of shape variables. A simple condition on one state, which we call a jam state, implies that there is a motion
 nearby whose contact force tends to infinity in finite time. Conversely, every such motion with bounded shape
 converges to a state that satisfies a weak form of this condition. For one shape variable this gives bounds for $\muC$, which are a formula if they coincide, and
 a gap: near a configuration where the paradox begins no motion has a diverging force, under a mild condition. For two or more shape variables the gap can disappear, and we give a criterion for
 this. An arm made of two hinged uniform rods is an example: slip is consistent in every state for $\mu<8/15$, and there are motions with a
-diverging force for friction coefficients arbitrarily close to $8/15$. The theorems are checked by the Lean~4 proof assistant.
+diverging force for friction coefficients arbitrarily close to $8/15$. Under a condition on the rates at the possible limit states, the force of a motion with bounded shape can diverge if and only if a jam state exists. Finally, we prove that motions can also reach the
+singular states in finite time with a bounded force, and that the arm does this in an interval of friction coefficients above $8/15$. The theorems are checked by the Lean~4 proof assistant.
 \end{abstract}
 
 \section{Introduction}
 
 Let a mechanism slide on a rough floor and touch it at one point $P$. For large friction coefficients there can be states in which no accelerations and no
 contact force satisfy Newton's laws, Coulomb's law and the condition that the floor only pushes. This is
-the Painlev\'e paradox \cite{painleve1895,champneys2016}, and we call such states \emph{inconsistent}. Let $\mumin$ be the smallest friction coefficient for which they exist. A motion that starts
+the Painlev\'e paradox \cite{painleve1895,champneys2016}, and we call such states \emph{inconsistent}. Let $\mumin$ be the infimum of the friction coefficients for which they exist. A motion that starts
 consistently need not come close to them. G\'enot and Brogliato \cite{genot1999} showed for a uniform rod that this needs a larger friction
 coefficient. The contact force of some motions then grows without bound in finite time, while the motion approaches the boundary of the inconsistent states. This is called \emph{dynamic jamming}. Let $\muC$ be the infimum of the friction
 coefficients for which it occurs. For every rigid body
@@ -101,12 +103,15 @@ library Mathlib \cite{mathlib}. The shape variables describe the mechanism relat
   (Theorem~\ref{thm:one}). If the paradox begins at a configuration with $\beta\ne0$, a quantity defined below, no motion near this configuration has a diverging force for
   friction coefficients near the value where the paradox begins (Theorem~\ref{thm:gap}).
 \item \emph{Several shape variables.} We give a criterion under which there is no such gap (Theorem~\ref{thm:nogap}) and prove that a concrete arm of two uniform rods satisfies
-  it (Theorem~\ref{thm:arm}). For this arm $\mumin=\muC=8/15$, if the angles are bounded.
+  it (Theorem~\ref{thm:arm}). For this arm $\mumin=\muC=8/15$, if the angles are bounded. So the ratio $2/\sqrt3$ does not hold for all mechanisms.
+\item \emph{When jam states decide.} If some direction satisfies strict inequalities at each possible limit state, the force of a motion with bounded shape can diverge if and only if there is a jam state (Theorem~\ref{thm:char}).
+\item \emph{Bounded force.} A second condition implies that an open set of initial states leads to the singular states in finite time with a bounded force (Theorem~\ref{thm:finite}). We give
+  the arm as an example (Theorem~\ref{thm:armfinite}), and a mechanism with one variable whose force never diverges while its shape is bounded (Theorem~\ref{thm:exp}).
 \end{itemize}
 
-This answers a part of Or's question. For one shape variable we get a formula for $\muC$ if the two bounds coincide. For more variables we do not give a general formula. The local
+This answers a part of Or's question. For one shape variable we get a formula for $\muC$ if the two bounds coincide. For more variables $\muC$ is the infimum of $\muP$ over an explicit set of configurations, under a condition of the same kind. The local
 classification near the singular states is that of \cite{nordmark2018}, and the formula for one configuration is that of \cite{peiret2019}. New, as far as we know, are the proofs for
-the full nonlinear equations in both directions, the explicit condition for one variable, the gap theorem, and the criterion and the example for the loss of the gap. We searched the web and databases of
+the full nonlinear equations, in both directions for a diverging force and as a sufficient condition for a bounded force, the explicit condition for one variable, the gap theorem, the criterion for the loss of the gap, and the examples. We searched the web and databases of
 papers in December 2026; such a search can miss work.
 
 Results marked (Lean) are proved in Lean. The proofs in the text are for the reader. Appendix~\ref{app:names} gives the names of the formal statements.
@@ -323,6 +328,62 @@ until the computation stops at $p=10^{-9}$ (orange). For the four that start bel
 \label{fig:arm}
 \end{figure}
 
+\paragraph{When jam states decide.} Theorems~\ref{thm:exists} and~\ref{thm:limit} differ only in the case of equality. For several variables this case can often be removed, because there is room to change the velocity. For a configuration $\varphi$ with $p=0$ consider the condition
+\begin{equation}\label{eq:rate}
+\text{there is a direction } e\in\R^n \text{ with}\quad \nabla p\cdot e<2B(e,G)<0 .
+\end{equation}
+
+\begin{theorem}[Lean]\label{thm:char}
+Let $g>0$ and $\mu\ge0$.
+\begin{enumerate}
+\item If a state $(\varphi,w)$ satisfies \eqref{eq:limit} and $\varphi$ satisfies \eqref{eq:rate}, there is a jam state $(\varphi,w')$ for $\mu$.
+\item If \eqref{eq:rate} holds at every $\varphi$ for which some state $(\varphi,w)$ satisfies \eqref{eq:limit}, the force of some slip motion with bounded $\varphi$ diverges if and only if there is a jam state for $\mu$.
+\end{enumerate}
+\end{theorem}
+
+There is a jam state at $\varphi$ if and only if $p_\mu(\varphi)=0$ and some $w$ satisfies $B(w,w)>0$ and $\nabla p\cdot w<2B(w,G)<0$ (Lean). This does not depend on $g$. Let $\mathcal J$ be the set of these configurations for $\mu=\muP(\varphi)$, and define $\muC$ with motions of bounded $\varphi$ as before. Then
+\begin{equation}\label{eq:muCn}
+\muC=\inf_{\varphi\in\mathcal J}\muP(\varphi)
+\end{equation}
+if \eqref{eq:rate} holds at the configurations of all states that satisfy \eqref{eq:limit} with a friction coefficient below the right side (Lean, for $\mathcal J\neq\emptyset$; otherwise both sides are $\infty$ by Theorem~\ref{thm:char}). Without this assumption the right side is an upper bound. For the arm of
+Theorem~\ref{thm:arm} the assumption holds, because $p>0$ for $\mu<8/15$.
+
+For $n=1$ and $\beta>0$ condition \eqref{eq:rate} means $2\beta<R$, so the theorem says nothing about the case $2\beta=R$. For $n\ge2$ the condition holds if the linear forms $\nabla p$ and $B(\cdot,G)$ are linearly independent. It fails where $\nabla p=0$, for example at a minimum of $\muP$. It also fails for the straight arm at an acute angle $\theta$ with
+$\tan^2\theta\ge16/3$ and $p=0$, because there $\nabla p$ is a multiple of $2B(\cdot,G)$ with a factor of at most~$1$.
+
+\section{Reaching the singular states with a bounded force}\label{sec:finite}
+
+The force need not diverge when a motion comes to $p=0$. If $\alpha_3<\alpha_1$, the force changes by \eqref{eq:N} towards the value
+\begin{equation}\label{eq:N0}
+N_0=\frac{\alpha_2}{\alpha_3-\alpha_1},
+\end{equation}
+as long as the coefficients are constant. This is another case of the leading-order analysis in \cite{nordmark2018}. We prove the statement for the full equations.
+
+\begin{theorem}[Lean]\label{thm:finite}
+Let $(\varphi_0,w_0)$ be a state with $p=b=0$, $\alpha_3<\alpha_1<0$ and $\alpha_2<0$, so that $N_0>0$. Let $v_0<0$ and $0<\varepsilon\le N_0$. Then $(\varphi_0,w_0,v_0)$ has a neighbourhood $V$ with the following property. From every state in $V$ with $p>0$ and $|-b/p-N_0|<\varepsilon$ a slip motion starts
+that converges in finite time to a state with $p=b=0$, and $|N-N_0|<\varepsilon$ during the motion. There are such starting states in $V$.
+\end{theorem}
+
+The conditions on the starting states are strict inequalities between continuous functions. So these states form a nonempty open set in $V$. The theorem says nothing about the motion after it has reached the singular state.
+
+\begin{theorem}[Lean]\label{thm:armfinite}
+Let the arm of Theorem~\ref{thm:arm} be straight at the angle $\theta\in(0,\pi/2)$ with $4/\sqrt3<\tan\theta<4$, and let
+\begin{equation}\label{eq:mustraight}
+\mu=\frac{16+\tan^2\theta}{15\tan\theta} .
+\end{equation}
+Then $\mu>8/15$, and for every $g>0$ the state with angular velocities $\sigma\,(1,3)$, for a suitable $\sigma>0$, satisfies the assumptions of Theorem~\ref{thm:finite}.
+\end{theorem}
+
+These values of $\mu$ fill the interval from $8/15\approx0.533$ to $16\sqrt3/45\approx0.616$. So for friction coefficients just above the critical value the arm has motions with a bounded force that reach the singular states, and by Theorem~\ref{thm:arm} it has, for some of these coefficients, motions with a diverging force. The next example has motions of the first kind and none of the second.
+
+\begin{theorem}[Lean]\label{thm:exp}
+Let $n=1$, $m=1$, $Y=\varphi$, $K=e^\varphi$ and $X=-(2\varphi+3e^\varphi+\frac12e^{2\varphi})$, and let $g>0$ and $0<\mu<1/2$. Then there are inconsistent states. The force of a slip motion with bounded $\varphi$ never diverges. There are slip motions that converge in finite time to a state with $p=b=0$ and
+whose force stays as close as we like to a value $N_0>0$.
+\end{theorem}
+
+This mechanism is again given by functions and not by a linkage. For it $\mumin=0$, which is not attained, and no motion with bounded $\varphi$ has a diverging force, so $\muC=\infty$. A rigid body does not satisfy the assumptions of Theorem~\ref{thm:finite} at acute angles: $\alpha_3<0$ requires $w>0$, and then $\alpha_2=\ell w^3\cos\theta>0$. Example A of Section~\ref{sec:num} satisfies them for $\mu$ in the whole
+gap between $\mumin$ and $\muC$ (numerical).
+
 \section{Proofs}\label{sec:proofs}
 
 \subsection{From a jam state to a motion}
@@ -426,9 +487,45 @@ B(w,e)=\sin\theta\,\bigl(\tfrac95w_1e_1+\tfrac45w_2e_2\bigr),\qquad G=\tfrac{\co
 \]
 Hence $B(w_0,G)=0$ and $B(w_0,w_0)>0$. From \eqref{eq:armp} we get $D^2p\,(w_0,w_0)=2664/5>0$. So Theorem~\ref{thm:nogap} applies. \qed
 
+\subsection{When jam states decide}
+
+Let $(\varphi,w)$ satisfy \eqref{eq:limit}, and let $e$ be as in \eqref{eq:rate}. We have $B(w,w)=g>0$. The rates $\alpha_1$, $\alpha_3$ are linear in $w$, and \eqref{eq:limit} means $\alpha_1\le\alpha_3\le0$ or $0\le\alpha_3\le\alpha_1$, except for $\alpha_3=0$, where $\alpha_1$ has any sign. So $u=w$ or $u=-w$ satisfies
+$\alpha_1\le\alpha_3\le0$. Then $u+se$ satisfies $\alpha_1<\alpha_3<0$ for every $s>0$, and $B(u+se,u+se)>0$ for small $s$. A positive multiple of $u+se$ gives $b=0$ and hence a jam state. This is the first part of Theorem~\ref{thm:char}. The second part follows from
+Theorems~\ref{thm:exists} and~\ref{thm:limit}. \qed
+
+\subsection{Motions with a bounded force}
+
+We use \eqref{eq:regular} again. Let $x_0$ be given by the state and $v_0$, and let $N_\pm=N_0\pm\varepsilon$. By \eqref{eq:N0} the function $\alpha_2+N_\pm(\alpha_1-\alpha_3)$ has the value $\pm\varepsilon(\alpha_1-\alpha_3)$ at $x_0$, which is positive for $+$ and negative for $-$. So there is a ball around $x_0$ in which these signs hold, $v<0$, $\alpha_1<-l$ for some $l>0$, and
+$|W_1|,|W_2|<C$.
+
+While the solution is in the ball, $p$ stays positive, and $q_\pm=b+N_\pm p$ satisfies
+\[
+\frac{dq_\pm}{d\tau}=\alpha_3\,q_\pm+p\,\bigl(\alpha_2+N_\pm(\alpha_1-\alpha_3)\bigr).
+\]
+So $q_+>0>q_-$ is preserved. This means $N_-<-b/p<N_+$. Hence $|b|\le(N_0+\varepsilon)p$ and $|dx/d\tau|\le C(1+N_0+\varepsilon)\,p\le-\frac{C(1+N_0+\varepsilon)}l\,dp/d\tau$. The length of the path is at most a constant times $p(0)$, so a solution that starts close to $x_0$ stays in the ball. As $dp/d\tau\le-l\,p$, $p$ tends
+to $0$ and $\int_0^\infty p\,d\tau\le p(0)/l$ is finite, so the original time is finite. The velocities are bounded in the original time, therefore the state converges, and $p=b=0$ in the limit.
+
+Starting states are the points $x_0-s(W_1-N_0W_2)$ for small $s>0$. There $p=-s\alpha_1+o(s)>0$ and $b=-s(\alpha_2-N_0\alpha_3)+o(s)=sN_0\alpha_1+o(s)$, so $-b/p\to N_0$. This proves Theorem~\ref{thm:finite}. \qed
+
+For Theorem~\ref{thm:armfinite} we compute the rates of the straight arm. With $L=\frac{81}{25}w_1-\frac6{25}w_2$ they are
+\begin{gather*}
+p=\tfrac15+3\cos\theta\,(\cos\theta-\mu\sin\theta),\qquad
+\alpha_3=2L\sin\theta\,(\cos\theta-\mu\sin\theta),\\
+\alpha_1=L\,\bigl(\mu(\sin^2\theta-\cos^2\theta)-2\sin\theta\cos\theta\bigr),\\
+\alpha_2=\cos\theta\,\Bigl(\tfrac95w_1^3+\tfrac45w_2^3+\tfrac1{25}(w_1-w_2)(6w_1^2+36w_2^2)\Bigr).
+\end{gather*}
+The equation $p=0$ gives \eqref{eq:mustraight}, and then with $\tau=\tan\theta$
+\[
+\alpha_1=-\frac{16-\tau^2}{15\,\tau}\,L,\qquad \alpha_3=-\frac{2\tau}{15}\,L .
+\]
+For $L>0$ the condition $\alpha_3<\alpha_1<0$ is $16/3<\tau^2<16$. For $w=\sigma(1,3)$ we have $L=\frac{63}{25}\sigma>0$ and $\alpha_2=-3\sigma^3\cos\theta<0$, and $B(w,w)=9\sigma^2\sin\theta=g$ determines $\sigma$. \qed
+
+In Theorem~\ref{thm:exp} $\beta=\frac12$ and $p=e^{-\varphi}(1+e^\varphi)\,(1-\mu(2+e^\varphi))$, so $p\le0$ for large $\varphi$. Where $p=0$, we have $G=-1$, $\alpha_3=-w$, $\alpha_1=-\mu(1+e^\varphi)w=-(1-\mu)w$ and $\alpha_2=-\frac12w^3$, and $b=0$ means $w^2=2g$. So \eqref{eq:limit} never holds, and for $w>0$ Theorem~\ref{thm:finite} applies with
+$N_0=w^2/(2\mu)=g/\mu$. \qed
+
 \section{Formalization}
 
-The definitions and proofs are in nine files of about 2600 lines, added to the library of \cite{celik2026}. The shape space is an arbitrary finite-dimensional normed space, and the arm uses $\R\times\R$. The inverse of $K_\varphi$ is Mathlib's
+The definitions and proofs are in 13 files of about 3700 lines, added to the library of \cite{celik2026}. The shape space is an arbitrary finite-dimensional normed space, and the arm uses $\R\times\R$. The inverse of $K_\varphi$ is Mathlib's
 inverse of continuous linear maps, which is differentiable where the map is invertible.
 
 \paragraph{Used from Mathlib.} The Picard--Lindel\"of theorem, smooth functions with bounded support, comparison lemmas for derivatives, and compactness arguments. In the proof of Theorem~\ref{thm:exists} the vector field is multiplied by such a function. The new field is bounded and has solutions for all times, which we glue from solutions on
@@ -466,7 +563,7 @@ above which the difference of their forces grows. The values differ by less than
 (Table~\ref{tab:one}). The ratio $\muC/\mumin$ is not $2/\sqrt3\approx1.1547$ for the last two examples.
 
 \paragraph{The arm.} A second program derives the equations of the arm from the positions of the two rods, without the formulas of this paper. It confirms \eqref{eq:armp} at random angles and integrates the motions of Figure~\ref{fig:arm} for
-$\mu=1.02\cdot8/15$. On a grid of angles around the straight arm the smallest value of $\muP$ is $8/15$.
+$\mu=1.02\cdot8/15$. It also confirms the rates in the proof of Theorem~\ref{thm:armfinite}, and motions that start with $0.8N_0$ and $1.2N_0$ next to such a state reach $p=10^{-8}$ with a force that stays within $25\%$ of $N_0$. On a grid of angles around the straight arm the smallest value of $\muP$ is $8/15$.
 
 \paragraph{The compass biped.} For the biped of \cite{or2014} with three choices of the masses, $\muP$ has the same smallest value at two straight configurations: with the free leg hanging down along the standing leg, as in walking, and
 with the free leg pointing up in the extension of the standing leg. In the second configuration the conditions \eqref{eq:nogap} hold numerically, and a search found jam states from $1.001\,\mumin$. In the first configuration
@@ -476,11 +573,11 @@ gap remains if $B$ is negative in these directions. We have not proved this.
 \section{Discussion}
 
 \paragraph{Meaning of the results.} For a rigid body the gap between $\mumin$ and $\muC$ is a protection: for friction coefficients in the gap the paradox exists, but the force does not diverge. Theorem~\ref{thm:gap} gives such a gap locally for other systems with one shape variable. A single hinge can remove
-it completely, and at the same time lower the friction coefficient from which jamming is possible. The motions of Theorem~\ref{thm:arm} start close to jam states, and we make no statement about how likely they are.
+it completely, and at the same time lower the friction coefficient from which jamming is possible. By Theorem~\ref{thm:finite} motions can also reach the boundary of the inconsistent states while the force stays bounded, and for the
+mechanism of Theorem~\ref{thm:exp} this is possible although no motion with bounded shape jams. So the absence of jamming does not imply that the singular states are avoided. The motions of Theorem~\ref{thm:arm} start close to jam states, and we make no statement about how likely they are.
 
 \paragraph{Limitations.} The models are planar with one contact point that is fixed in the mechanism, without motors and without friction in the joints. The other points of the mechanism are not prevented from entering the floor. In the converse theorem the shape is assumed to be bounded. The case of equality in
-\eqref{eq:limit} is open; for rigid bodies no divergence occurs there \cite{celik2026reach}. For several variables we have no formula for $\muC$ if the gap does not vanish. The equations \eqref{eq:x}--\eqref{eq:shape} are part of the model and not derived in Lean. We treat only the case that the force
-diverges; a motion can also reach $p=0$ with a finite force \cite{nordmark2018}. After the force has diverged, a velocity jump is one way to continue the motion \cite{stewart1998}.
+\eqref{eq:limit} is open where \eqref{eq:rate} fails; for rigid bodies no divergence occurs there \cite{celik2026reach}. Formula \eqref{eq:muCn} needs a minimization over the configurations, and its assumption has to be checked for each mechanism. The equations \eqref{eq:x}--\eqref{eq:shape} are part of the model and not derived in Lean. We do not say how a motion continues after it has reached a singular state with a bounded force. After the force has diverged, a velocity jump is one way to continue the motion \cite{stewart1998}.
 
 \section*{Use of AI}
 
@@ -525,12 +622,28 @@ Kinetic energy of the arm & \lean{arm\_energy}\\
 Equation \eqref{eq:armp} and its sign & \lean{arm\_slipCoeff\_add}, \lean{arm\_slipCoeff\_nonneg}\\
 Theorem~\ref{thm:arm} & \lean{arm\_consistent}, \lean{arm\_not\_diverging},\\
  & \lean{arm\_no\_gap}\\
+\quad values $\mumin$, $\muC$ and their ratio & \lean{arm\_isLeast\_inconsistent}, \lean{arm\_isGLB\_diverging},\\
+ & \lean{arm\_ratio}\\
+Theorem~\ref{thm:char} & \lean{exists\_jamState\_of\_weak},\\
+ & \lean{exists\_diverging\_iff\_jamState}\\
+Jam states at a configuration & \lean{exists\_jamState\_iff\_direction}\\
+Equation \eqref{eq:muCn} & \lean{isGLB\_diverging\_of\_isGLB\_jamState}\\
+Theorem~\ref{thm:finite} & \lean{exists\_finite\_slipMotion}\\
+\quad analytic part & \lean{exists\_finite\_flow}, \lean{exists\_finite\_motion}\\
+Theorem~\ref{thm:armfinite} & \lean{arm\_finite\_force}\\
+Theorem~\ref{thm:exp} & \lean{expMechanism.exists\_inconsistent},\\
+ & \lean{expMechanism.not\_diverging},\\
+ & \lean{expMechanism.exists\_finite}\\
 \bottomrule
 \end{tabular}
 \end{center}
 Theorem~\ref{thm:nogap} in Lean, for reference. Here \lean{H} is the second derivative of $p$, and \lean{slipLoad 0} is $b$ for $g=0$, that is, $B(w,w)$; its derivative in the direction $G$ is $2B(w,G)$.
 
 \snippet{nogap}
+
+Theorem~\ref{thm:finite} in Lean. The function \lean{M.drift} is $W_1$, so the equation for \lean{N₀} is \eqref{eq:N0}.
+
+\snippet{finite}
 
 \bibliographystyle{plainurl}
 \bibliography{../paper/refs}

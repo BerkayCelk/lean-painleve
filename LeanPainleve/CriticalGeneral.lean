@@ -122,20 +122,22 @@ theorem JamState.exists_bounded_diverging (h : M.JamState g μ φ w) (hX : ContD
   have h4 : ‖φ' t - φ‖ < 1 := mem_ball_iff_norm.1 (h2 t ht).1
   linarith [norm_le_norm_add_norm_sub' (φ' t) φ]
 
-/-- **Characterization of jamming.** Suppose that at every shape with `slipCoeff μ = 0` some
-velocity satisfies the strict inequalities for the rates. Then the normal force of some slip motion
-with bounded shape diverges if and only if there is a jam state. -/
+/-- **Characterization of jamming.** Suppose that at the shape of every state that satisfies the
+necessary condition some velocity satisfies the strict inequalities for the rates. Then the normal
+force of some slip motion with bounded shape diverges if and only if there is a jam state. -/
 theorem exists_diverging_iff_jamState (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ 3 M.Y)
     (hK : ContDiff ℝ 2 M.K) (hg : 0 < g) (hμ : 0 ≤ μ)
-    (hrate : ∀ φ, M.slipCoeff μ φ = 0 → ∃ e,
-      fderiv ℝ (M.slipCoeff μ) φ e < fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) ∧
-      fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) < 0) :
+    (hrate : ∀ φ w, M.slipCoeff μ φ = 0 → M.slipLoad g φ w = 0 →
+      fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) ^ 2 ≤
+        fderiv ℝ (M.slipCoeff μ) φ w * fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) →
+      ∃ e, fderiv ℝ (M.slipCoeff μ) φ e < fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) ∧
+        fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) < 0) :
     (∃ (φ w : ℝ → E) (v N : ℝ → ℝ) (t₀ T R : ℝ), t₀ < T ∧ M.SlipMotion g μ φ w v N t₀ T ∧
       (∀ t ∈ Ioo t₀ T, ‖φ t‖ ≤ R) ∧ Tendsto N (𝓝[<] T) atTop) ↔ ∃ φ w, M.JamState g μ φ w := by
   constructor
   · rintro ⟨φ, w, v, N, t₀, T, R, hT, h, hR, hN⟩
     obtain ⟨φ₁, w₁, -, -, h1, h2, h3⟩ := h.exists_limit hX hY hK hμ hT hR hN
-    obtain ⟨e, he, he'⟩ := hrate φ₁ h1
+    obtain ⟨e, he, he'⟩ := hrate φ₁ w₁ h1 h2 h3
     exact ⟨φ₁, exists_jamState_of_weak hg h1 h2 h3 he he'⟩
   · rintro ⟨φ, w, h⟩
     exact h.exists_bounded_diverging hX hY hK
@@ -161,6 +163,28 @@ theorem isGLB_diverging_of_jamState (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ
     refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
     obtain ⟨μ, hlt, hμ, φ, w, h⟩ := hC' ε hε
     exact (hc ⟨hμ, h.exists_bounded_diverging hX hY hK⟩).trans_lt hlt
+
+/-- **`μC` as the infimum over jam states.** Let `μC` be the infimum of the friction coefficients
+with a jam state. If the condition on the rates holds at all states below `μC` that satisfy the
+necessary condition, `μC` is also the infimum of the friction coefficients for which the normal force
+of a slip motion with bounded shape diverges. -/
+theorem isGLB_diverging_of_isGLB_jamState (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ 3 M.Y)
+    (hK : ContDiff ℝ 2 M.K) (hg : 0 < g) {μC : ℝ}
+    (hC : IsGLB {μ | 0 ≤ μ ∧ ∃ φ w, M.JamState g μ φ w} μC)
+    (hrate : ∀ μ φ w, 0 ≤ μ → μ < μC → M.slipCoeff μ φ = 0 → M.slipLoad g φ w = 0 →
+      fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) ^ 2 ≤
+        fderiv ℝ (M.slipCoeff μ) φ w * fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) →
+      ∃ e, fderiv ℝ (M.slipCoeff μ) φ e < fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) ∧
+        fderiv ℝ (M.slipLoad g φ) e (M.response μ φ) < 0) :
+    IsGLB {μ | 0 ≤ μ ∧ ∃ (φ w : ℝ → E) (v N : ℝ → ℝ) (t₀ T R : ℝ), t₀ < T ∧
+      M.SlipMotion g μ φ w v N t₀ T ∧ (∀ t ∈ Ioo t₀ T, ‖φ t‖ ≤ R) ∧ Tendsto N (𝓝[<] T) atTop}
+      μC := by
+  refine isGLB_diverging_of_jamState (g := g) hX hY hK (fun μ φ w hμ h1 h2 h3 ↦ ?_) fun ε hε ↦ ?_
+  · by_contra! hlt
+    obtain ⟨e, he, he'⟩ := hrate μ φ w hμ hlt h1 h2 h3
+    exact hlt.not_ge (hC.1 ⟨hμ, φ, exists_jamState_of_weak hg h1 h2 h3 he he'⟩)
+  · obtain ⟨μ, ⟨hμ, h⟩, -, hlt⟩ := hC.exists_between (lt_add_of_pos_right μC hε)
+    exact ⟨μ, hlt, hμ, h⟩
 
 end Mechanism
 

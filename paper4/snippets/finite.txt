@@ -1,0 +1,18 @@
+theorem exists_finite_slipMotion {M : Mechanism E} (hX : ContDiff ℝ 3 M.X) (hY : ContDiff ℝ 3 M.Y)
+    (hK : ContDiff ℝ 2 M.K) (hp : M.slipCoeff μ φ = 0) (hb : M.slipLoad g φ w = 0)
+    (h1 : fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) < fderiv ℝ (M.slipCoeff μ) φ w)
+    (h2 : fderiv ℝ (M.slipCoeff μ) φ w < 0)
+    (hN₀ : fderiv ℝ (fun x : (E × E) × ℝ ↦ M.slipLoad g x.1.1 x.1.2) ((φ, w), v₀)
+      (M.drift ((φ, w), v₀)) = N₀ * (fderiv ℝ (M.slipLoad g φ) w (M.response μ φ) -
+        fderiv ℝ (M.slipCoeff μ) φ w))
+    (hv₀ : v₀ < 0) (hε : 0 < ε) (hεN : ε ≤ N₀) {U : Set ((E × E) × ℝ)}
+    (hU : U ∈ 𝓝 ((φ, w), v₀)) :
+    ∃ V ∈ 𝓝 ((φ, w), v₀), (∃ x ∈ V, 0 < M.slipCoeff μ x.1.1 ∧
+        |-M.slipLoad g x.1.1 x.1.2 / M.slipCoeff μ x.1.1 - N₀| < ε) ∧
+      ∀ x ∈ V, 0 < M.slipCoeff μ x.1.1 →
+        |-M.slipLoad g x.1.1 x.1.2 / M.slipCoeff μ x.1.1 - N₀| < ε →
+        ∃ (φ' w' : ℝ → E) (v N : ℝ → ℝ) (T : ℝ), 0 < T ∧ M.SlipMotion g μ φ' w' v N 0 T ∧
+          Tendsto (fun t ↦ ((φ' t, w' t), v t)) (𝓝[>] 0) (𝓝 x) ∧
+          (∀ t ∈ Ioo 0 T, ((φ' t, w' t), v t) ∈ U ∧ 0 < M.slipCoeff μ (φ' t) ∧ |N t - N₀| < ε) ∧
+          ∃ y : (E × E) × ℝ, Tendsto (fun t ↦ ((φ' t, w' t), v t)) (𝓝[<] T) (𝓝 y) ∧
+            M.slipCoeff μ y.1.1 = 0 ∧ M.slipLoad g y.1.1 y.1.2 = 0

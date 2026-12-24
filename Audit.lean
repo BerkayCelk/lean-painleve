@@ -288,6 +288,7 @@ import LeanPainleve
 #print axioms LeanPainleve.Mechanism.JamState.exists_bounded_diverging
 #print axioms LeanPainleve.Mechanism.exists_diverging_iff_jamState
 #print axioms LeanPainleve.Mechanism.isGLB_diverging_of_jamState
+#print axioms LeanPainleve.Mechanism.isGLB_diverging_of_isGLB_jamState
 #print axioms LeanPainleve.arm_isLeast_inconsistent
 #print axioms LeanPainleve.arm_isGLB_diverging
 #print axioms LeanPainleve.arm_ratio

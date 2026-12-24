@@ -68,6 +68,9 @@ normal acceleration, and a *jam state* is a state from which the force can diver
 | `Mechanism.exists_gap` | one shape variable: no diverging force near a configuration where the paradox begins (if `β ≠ 0`) |
 | `Mechanism.exists_diverging_slipMotion` | several shape variables: a criterion under which this gap disappears |
 | `arm_not_diverging`, `arm_no_gap` | an arm of two uniform rods: no diverging force for `μ < 8/15`, diverging forces for `μ` arbitrarily close to `8/15` |
+| `arm_ratio` | so for this arm `μC = μmin`; the ratio `2/√3` of rigid bodies is not universal |
+| `Mechanism.exists_diverging_iff_jamState` | under a condition on the rates, the force can diverge if and only if a jam state exists |
+| `Mechanism.exists_finite_slipMotion`, `arm_finite_force` | a criterion for motions that reach the singular states with a bounded force, and the arm as an example |
 
 | File | Content |
 |---|---|
@@ -83,6 +86,8 @@ normal acceleration, and a *jam state* is a state from which the force can diver
 | `LeanPainleve/SlipMotion.lean`, `LeanPainleve/SingularFlow.lean` | motions with a diverging force |
 | `LeanPainleve/LimitState.lean`, `LeanPainleve/DivergingLimit.lean` | the limit of such motions |
 | `LeanPainleve/CriticalShape.lean`, `LeanPainleve/TwoLinkArm.lean` | critical coefficient for one shape variable; the two-rod arm |
+| `LeanPainleve/CriticalGeneral.lean` | jam states and the critical coefficient for any number of shape variables |
+| `LeanPainleve/FiniteForce.lean`, `LeanPainleve/ArmFinite.lean`, `LeanPainleve/FiniteOnly.lean` | singular states reached with a bounded force; two examples |
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |

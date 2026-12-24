@@ -35,12 +35,24 @@
   `rigidBody_jamRate_iff`: for the rigid body the inequality is `3 r² tan² θ < r² + l²`, as in `Critical.lean`.
   The helper definitions `jamRate` and `critCoeff` were approved on 2026-12-24.
 - `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
+- `LeanPainleve/CriticalGeneral.lean`, any number of shape variables. `exists_jamState_iff_direction`: a jam state exists at `φ`
+  iff `p = 0` and some `w` has `B(w,w) > 0`, `α₁(w) < α₃(w) < 0` (independent of `g`). `exists_diverging_iff_jamState`: if at the
+  shape of every state that satisfies the necessary condition some direction `e` has `α₁(e) < α₃(e) < 0`, the force diverges iff
+  a jam state exists. `isGLB_diverging_of_isGLB_jamState`: `μC` is the infimum over jam states under the same condition below it.
+  The condition holds if `∇p` and `B(·,G)` are linearly independent; it fails where `∇p = 0`.
+- `arm_isLeast_inconsistent`, `arm_isGLB_diverging`, `arm_ratio`: `μmin = μC = 8/15` for the arm, so `2/√3` is not universal.
+- `LeanPainleve/FiniteForce.lean`, `exists_finite_slipMotion` (statement 3): at a state with `p = b = 0`, `α₃ < α₁ < 0`, `α₂ < 0`
+  let `N₀ = α₂ / (α₃ - α₁)`. All slip motions that start close to it with `p > 0` and `|N - N₀| < ε` reach `p = b = 0` in finite
+  time with `|N - N₀| < ε`. `arm_finite_force`: the straight arm at `4/√3 < tan θ < 4`, `μ = (16 + tan² θ) / (15 tan θ)`.
+- `LeanPainleve/FiniteOnly.lean`: `expMechanism` (new example, `Y = φ`, `K = exp φ`, `X' = -(1 + exp φ)(2 + exp φ)`): for every
+  `0 < μ < 1/2` the paradox occurs, the force diverges in no motion with bounded shape, and singular states are reached with a
+  bounded force. No other new definitions.
 
 Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
 `JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) was approved on 2026-12-24 as well. The new definitions
 `SlipMotion` and `ForceDiverges` (same form as for the rigid body) were approved on 2026-12-24.
-Statements 1, 2 and the first half of 4 below are now theorems; the case of equality in 1, statement 3 and the last sentence
-of 4 are not proved.
+Statements 1, 2, 3 (existence, with the examples above) and the first half of 4 below are now theorems; the case of equality in 1
+and the last sentence of 4 are not proved. For the telescopic example statement 3 is numerical only.
 
 ## Setting
 
@@ -136,4 +148,7 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 2. Force equation `d/dt N` for a general mechanism; condition 1, "only if".
 3. The gap statement (done). 4. Existence of diverging motions (done).
 5. A concrete two-link arm in Lean (done). 6. The converse for motions (done, up to equality).
-7. Paper draft: `paper4/main.tex` (done, reviewed once by Astra).
+7. Paper draft: `paper4/main.tex` (done, reviewed twice by Astra).
+8. Possible extension: motor torques `Q(φ, w)` in the shape equation. The local theorems should carry over; the converse needs an
+   energy bound for bounded torques. This changes the approved definition `Mechanism`, so ask first. Two contacts, impacts of
+   mechanisms, 3D and compliance are separate projects.
