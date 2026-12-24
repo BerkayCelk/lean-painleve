@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, first proofs for general mechanisms
+- **Did:** read Peiret et al. (2019): static threshold only, does not solve the reachability question. Definition `Mechanism` (approved), force equation, solvability criterion, local gap theorem for one shape variable. Found that the gap claim fails if `β = 0` at the minimum and corrected the conjecture.
+- **Files:** `LeanPainleve/{Mechanism,OneShape}.lean`, `Audit.lean`, `docs/{GENERAL,NEXT,REFS}.md`
+- **Result:** build and checks pass
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** loss of the gap for two shape variables
+- **Open questions:** approval of `JamState`
+
 ## 2026-12-24 — Claude Code — Phase 9, literature and conjectures
 - **Did:** read Or & Rimon (2012) and Or (2014), supplied by Berkay. Or names the generalization of `μmin` and `μC` to `n` degrees of freedom an open problem. Extended the conjecture to several shape variables: the gap between `μmin` and `μC` can vanish. Numerical checks agree.
 - **Files:** `docs/GENERAL.md`, `numerics/explore_links.py`

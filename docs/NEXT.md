@@ -21,9 +21,9 @@ describes the library without Phase 7.
 `ContactMotion` still needs approval. The draft `paper3/main.tex` is complete; Berkay has
 to read it.
 
-**Phase 9 — general mechanisms**: `docs/GENERAL.md` has a precise conjecture with numerical evidence; nothing is
-proved yet. Work is on the local branch `mechanisms`. Next: Berkay approves the definition of a mechanism (Section "Setting"),
-then the force equation and the gap statement in Lean.
+**Phase 9 — general mechanisms**, on the local branch `mechanisms`; status in `docs/GENERAL.md`. The definition `Mechanism`
+is approved; the force equation and the local gap theorem for one shape variable are proved. Next: approval of `JamState`;
+then loss of the gap for two shape variables, and the link between `JamState` and diverging motions.
 
 ## Done
 

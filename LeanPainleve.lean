@@ -17,3 +17,5 @@ import LeanPainleve.Jump
 import LeanPainleve.ContactMotion
 import LeanPainleve.OneSided
 import LeanPainleve.LocalMotion
+import LeanPainleve.Mechanism
+import LeanPainleve.OneShape

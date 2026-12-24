@@ -1,4 +1,15 @@
-# Phase 9 — general mechanisms (conjectures, nothing proved in Lean yet)
+# Phase 9 — general mechanisms
+
+**Proved in Lean** (`LeanPainleve/Mechanism.lean`, any finite number of shape variables; `LeanPainleve/OneShape.lean`, one):
+
+- `Mechanism.Dynamics.normal_accel_eq`: the force equation; `Mechanism.exists_slipContact_iff`: consistent slip exists iff
+  `b ≥ 0` or `p > 0`.
+- `Mechanism.eventually_not_jamState`: the gap (statement 2) near one configuration, with the extra hypothesis `β ≠ 0`.
+- `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
+
+Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
+`JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) is a new definition and still needs approval. That `JamState` is
+equivalent to the existence of a diverging motion is **not** proved. Everything else below is conjecture.
 
 ## Setting
 
@@ -24,7 +35,9 @@ and `p = 0` iff `μ = μP(φ) = -(K + m Y'²) / (m X' Y')` (for `X' Y' < 0`).
    `m X' Y'² μP'(φ) / K > 2 β` (borderline case `=` open). The critical coefficient `μC` is the infimum of `μP` over
    these `φ`.
 2. **Gap:** at an interior minimum of `μP` the left side is `0 < 2β`. So `μC` is strictly larger than the
-   smallest friction coefficient of the paradox, for every such mechanism.
+   smallest friction coefficient of the paradox, provided `β ≠ 0` at the minimum.
+   *Corrected on 2026-12-24:* the first version claimed this for every mechanism. With `m = K = g = 1`, `Y' = 1 + φ²/2`,
+   `X' = -(1 + Y'²) / (Y' (1 + φ²))` one has `μP = 1 + φ²` and `β = -φ`, and integrated motions diverge at `1.0001 μmin`.
 3. Unlike for the rigid body, the singular state may be reached with a finite force below `μC` (Case III of Nordmark,
    Várkonyi & Champneys); the telescopic example below is one.
 
@@ -72,6 +85,9 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
   systems with any number of degrees of freedom, with the coefficients `α₁, α₂, α₃` taken constant to leading order.
   The condition above is `α₁ < α₃ < 0` written out. The local classification is theirs.
 - Kristiansen & Hogan (2018): formula for rigid bodies.
+- Peiret, Kövecses & Font-Llagunes (2019), Eq. (36): the friction coefficient `μjam` at which the paradox starts in a given
+  configuration, for any mechanism with one contact, also in 3D. For planar mechanisms it is our `μP`, so **that formula is
+  not new**. The paper treats one instant only: no motion that approaches the singular state, no analogue of `μC`.
 - Not found (search of 2026-12-24, limited): the explicit condition in terms of `X, Y, K`, and the gap statement. Still
   to be read: the double-pendulum paper (10.1115/1.4037033) and the P-R manipulator.
 - Or & Rimon (2012), Proposition 4.3 and Theorem 1: `μC = (2/√3) μmin` for a pendulum on a slider (IPOS), by linearization.

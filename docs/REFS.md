@@ -33,6 +33,15 @@
 - Index site: https://paperswithlean.com
 - Libraries: `raphos-com/lean-mechanics` (v4.34.1), `AnandGokhale/ControlLib`.
 
+## General mechanisms
+
+- A. Peiret, J. Kövecses, J. M. Font-Llagunes, Analysis of friction coupling and the Painlevé paradox in multibody systems,
+  Multibody Syst. Dyn. (2019), doi:10.1007/s11044-018-09656-y
+- Y. Or, Painlevé's paradox and dynamic jamming in simple models of passive dynamic walking, Regul. Chaotic Dyn. 19 (2014),
+  doi:10.1134/S1560354714010055
+- Y. Or, E. Rimon, Investigation of Painlevé's paradox and dynamic jamming during mechanism sliding motion, Nonlinear Dyn. 67
+  (2012), doi:10.1007/s11071-011-0094-3
+
 ## Lean search
 
 - https://loogle.lean-lang.org

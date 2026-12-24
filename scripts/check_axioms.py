@@ -12,6 +12,20 @@ ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def declarations(source):
+    """Names of the theorems in `source` relative to `LeanPainleve`, with the enclosing namespaces."""
+    names, open_namespaces = [], []
+    pattern = r"^(?:(namespace|end) (\S+)|(?:@\[[^\]]*\]\s*)?(?:private )?(?:theorem|lemma) (\S+))"
+    for keyword, block, theorem in re.findall(pattern, source, re.M):
+        if keyword == "namespace":
+            open_namespaces.append(block)
+        elif keyword == "end" and open_namespaces and open_namespaces[-1] == block:
+            open_namespaces.pop()
+        elif theorem:
+            names.append(".".join([*open_namespaces, theorem]).removeprefix("LeanPainleve."))
+    return names
+
+
 def main():
     text = sys.stdin.read()
     audited = {name: set() for name in re.findall(r"'LeanPainleve\.(\S+)' does not depend on any axioms", text)}
@@ -19,7 +33,7 @@ def main():
         audited[name] = set(re.split(r",\s*", axioms.strip()))
     declared = set()
     for path in (ROOT / "LeanPainleve").glob("*.lean"):
-        declared |= set(re.findall(r"^(?:@\[[^\]]*\]\s*)?(?:private )?(?:theorem|lemma) (\S+)", path.read_text(), re.M))
+        declared |= set(declarations(path.read_text()))
     errors = [f"not audited: {name}" for name in sorted(declared - audited.keys())]
     errors += [f"{name} uses {sorted(axioms - ALLOWED)}" for name, axioms in audited.items() if axioms - ALLOWED]
     if errors or not audited:
