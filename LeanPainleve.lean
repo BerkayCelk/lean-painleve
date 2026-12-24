@@ -19,3 +19,4 @@ import LeanPainleve.OneSided
 import LeanPainleve.LocalMotion
 import LeanPainleve.Mechanism
 import LeanPainleve.OneShape
+import LeanPainleve.GapLoss

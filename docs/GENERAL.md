@@ -5,10 +5,15 @@
 - `Mechanism.Dynamics.normal_accel_eq`: the force equation; `Mechanism.exists_slipContact_iff`: consistent slip exists iff
   `b ≥ 0` or `p > 0`.
 - `Mechanism.eventually_not_jamState`: the gap (statement 2) near one configuration, with the extra hypothesis `β ≠ 0`.
+- `Mechanism.exists_jamState_of_pos` (`LeanPainleve/GapLoss.lean`): loss of the gap (statement 4), any number of shape
+  variables. Assumptions: `φ₀` is a local minimum with `p = 0`, the second derivative of `p` is positive in the direction
+  `w₀`, `c · w₀ = 0`, `c ≠ 0`, `B(w₀, w₀) > 0`. Conclusion: jam states exist for `μ > μmin` arbitrarily close to `μmin`.
+  No mechanism has been shown in Lean to satisfy the assumptions; numerically the two-link arm does
+  (`H(w₀,w₀) = 1.48`, `B(w₀,w₀) = 0.15`), and the biped fails only `B(w₀,w₀) > 0`.
 - `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
 
 Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
-`JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) is a new definition and still needs approval. That `JamState` is
+`JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) was approved on 2026-12-24 as well. That `JamState` is
 equivalent to the existence of a diverging motion is **not** proved. Everything else below is conjecture.
 
 ## Setting
@@ -99,4 +104,4 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 1. Definitions (`Mechanism`, slip motion) — need Berkay's approval.
 2. Force equation `d/dt N` for a general mechanism; condition 1, "only if".
 3. The gap statement. 4. Existence of diverging motions.
-5. Statement 4 for `n = 2` (loss of the gap), with the two-link arm as an example.
+5. A concrete two-link arm in Lean that satisfies the assumptions of `exists_jamState_of_pos`.

@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 9, loss of the gap
+- **Did:** Berkay approved `JamState`. Proved that with several shape variables jam states can exist for friction coefficients arbitrarily close to the smallest paradoxical one.
+- **Files:** `LeanPainleve/GapLoss.lean`, `Audit.lean`, `docs/{GENERAL,NEXT}.md`
+- **Result:** build and checks pass
+- **Commit:** see `git log` on branch `mechanisms`, not pushed
+- **Next:** from `JamState` to a motion whose force diverges
+- **Open questions:** a concrete mechanism in Lean that satisfies the assumptions
+
 ## 2026-12-24 — Claude Code — Phase 9, first proofs for general mechanisms
 - **Did:** read Peiret et al. (2019): static threshold only, does not solve the reachability question. Definition `Mechanism` (approved), force equation, solvability criterion, local gap theorem for one shape variable. Found that the gap claim fails if `β = 0` at the minimum and corrected the conjecture.
 - **Files:** `LeanPainleve/{Mechanism,OneShape}.lean`, `Audit.lean`, `docs/{GENERAL,NEXT,REFS}.md`

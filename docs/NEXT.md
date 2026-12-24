@@ -22,8 +22,8 @@ describes the library without Phase 7.
 to read it.
 
 **Phase 9 — general mechanisms**, on the local branch `mechanisms`; status in `docs/GENERAL.md`. The definition `Mechanism`
-is approved; the force equation and the local gap theorem for one shape variable are proved. Next: approval of `JamState`;
-then loss of the gap for two shape variables, and the link between `JamState` and diverging motions.
+and `JamState` are approved; the force equation, the local gap theorem for one shape variable and the loss of the gap for
+several are proved. Next: the link between `JamState` and diverging motions, then a concrete two-link arm.
 
 ## Done
 
