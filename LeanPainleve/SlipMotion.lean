@@ -81,6 +81,49 @@ theorem fderiv_slipLoad_vel (hb : ContDiff ℝ 1 fun x : E × E ↦ M.slipLoad g
     (hasFDerivAt_prodMk_right (𝕜 := ℝ) φ w)
   exact (DFunLike.congr_fun h.fderiv G).symm
 
+/-- Velocity of the state `((φ, w), v)` during slip without contact force. -/
+noncomputable def drift (x : (E × E) × ℝ) : (E × E) × ℝ :=
+  ((x.1.2, -M.solve x.1.1 (M.inertial x.1.1 x.1.2)),
+    fderiv ℝ M.X x.1.1 (M.solve x.1.1 (M.inertial x.1.1 x.1.2)) -
+      fderiv ℝ (fderiv ℝ M.X) x.1.1 x.1.2 x.1.2)
+
+/-- Change of the velocity of the state per unit of normal force, up to sign. -/
+noncomputable def kick (μ : ℝ) (x : (E × E) × ℝ) : (E × E) × ℝ :=
+  ((0, M.response μ x.1.1), -(μ / M.mass + fderiv ℝ M.X x.1.1 (M.response μ x.1.1)))
+
+theorem contDiff_response (μ : ℝ) : ContDiff ℝ 1 (M.response μ) :=
+  M.contDiff_solve₂ contDiff_id (M.contDiff_fderiv_Y.add (M.contDiff_fderiv_X.const_smul μ))
+
+theorem contDiff_drift (hX : ContDiff ℝ 3 M.X) (hK : ContDiff ℝ 2 M.K) : ContDiff ℝ 1 M.drift := by
+  have hs : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ M.solve x.1.1 (M.inertial x.1.1 x.1.2) :=
+    (M.contDiff_solve₂ contDiff_fst (M.contDiff_inertial hK)).comp contDiff_fst
+  exact (contDiff_fst.snd.prodMk hs.neg).prodMk
+    (((M.contDiff_fderiv_X.comp contDiff_fst.fst).clm_apply hs).sub
+      ((contDiff_second hX).comp contDiff_fst))
+
+theorem contDiff_kick (μ : ℝ) : ContDiff ℝ 1 (M.kick μ) := by
+  have hG : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ M.response μ x.1.1 :=
+    (M.contDiff_response μ).comp contDiff_fst.fst
+  exact (contDiff_const.prodMk hG).prodMk
+    (contDiff_const.add ((M.contDiff_fderiv_X.comp contDiff_fst.fst).clm_apply hG)).neg
+
+theorem fderiv_slipCoeff_state (μ : ℝ) (x v : (E × E) × ℝ) :
+    fderiv ℝ (fun x : (E × E) × ℝ ↦ M.slipCoeff μ x.1.1) x v =
+      fderiv ℝ (M.slipCoeff μ) x.1.1 v.1.1 := by
+  have h1 := (((M.contDiff_slipCoeff_vec μ).differentiable (by norm_num) x.1.1).hasFDerivAt.comp x
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := x)).fst).fderiv
+  exact DFunLike.congr_fun h1 v
+
+theorem fderiv_slipLoad_state (hY : ContDiff ℝ 3 M.Y) (hK : ContDiff ℝ 2 M.K) (g μ : ℝ)
+    (x : (E × E) × ℝ) : fderiv ℝ (fun x : (E × E) × ℝ ↦ M.slipLoad g x.1.1 x.1.2) x (M.kick μ x) =
+      fderiv ℝ (M.slipLoad g x.1.1) x.1.2 (M.response μ x.1.1) := by
+  have hb := M.contDiff_slipLoad g hY hK
+  have h1 := ((hb.differentiable (by norm_num) x.1).hasFDerivAt.comp x
+    (hasFDerivAt_fst (𝕜 := ℝ) (p := x))).fderiv
+  refine (DFunLike.congr_fun h1 (M.kick μ x)).trans ?_
+  rw [← M.fderiv_slipLoad_vel hb]
+  rfl
+
 attribute [local irreducible] slipCoeff slipLoad response solve inertial
 
 /-- **From a jam state to a motion.** Close to every jam state, and for every initial sliding
@@ -91,45 +134,13 @@ theorem JamState.exists_slipMotion {M : Mechanism E} (h : M.JamState g μ φ w)
     ∃ (φ' w' : ℝ → E) (v N : ℝ → ℝ) (T : ℝ), 0 < T ∧ M.SlipMotion g μ φ' w' v N 0 T ∧
       (∀ t ∈ Ioo 0 T, ((φ' t, w' t), v t) ∈ U ∧ 0 < M.slipCoeff μ (φ' t)) ∧
       Tendsto N (𝓝[<] T) atTop := by
-  have hx1 : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ x.1 := contDiff_fst
-  have hq : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ x.1.1 := contDiff_fst.fst
-  have hw : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ x.1.2 := contDiff_fst.snd
-  have hX1 : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ fderiv ℝ M.X x.1.1 := M.contDiff_fderiv_X.comp hq
-  have hX2 : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ fderiv ℝ (fderiv ℝ M.X) x.1.1 x.1.2 x.1.2 :=
-    (contDiff_second hX).comp hx1
-  have hs : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ M.solve x.1.1 (M.inertial x.1.1 x.1.2) :=
-    (M.contDiff_solve₂ contDiff_fst (M.contDiff_inertial hK)).comp hx1
-  have hG : ContDiff ℝ 1 fun x : (E × E) × ℝ ↦ M.response μ x.1.1 := by
-    have := M.contDiff_solve₂ contDiff_id
-      (M.contDiff_fderiv_Y.add (M.contDiff_fderiv_X.const_smul μ))
-    unfold response
-    exact this.comp hq
-  have hp := M.contDiff_slipCoeff_vec μ
-  have hb := M.contDiff_slipLoad g hY hK
-  have dP (x v : (E × E) × ℝ) : fderiv ℝ (fun x : (E × E) × ℝ ↦ M.slipCoeff μ x.1.1) x v =
-      fderiv ℝ (M.slipCoeff μ) x.1.1 v.1.1 := by
-    have h1 := ((hp.differentiable (by norm_num) x.1.1).hasFDerivAt.comp x
-      (hasFDerivAt_fst (𝕜 := ℝ) (p := x)).fst).fderiv
-    exact DFunLike.congr_fun h1 v
-  have db (x v : (E × E) × ℝ) (hv : v.1.1 = 0) :
-      fderiv ℝ (fun x : (E × E) × ℝ ↦ M.slipLoad g x.1.1 x.1.2) x v =
-        fderiv ℝ (M.slipLoad g x.1.1) x.1.2 v.1.2 := by
-    have h1 := ((hb.differentiable (by norm_num) x.1).hasFDerivAt.comp x
-      (hasFDerivAt_fst (𝕜 := ℝ) (p := x))).fderiv
-    refine (DFunLike.congr_fun h1 v).trans ?_
-    rw [← M.fderiv_slipLoad_vel hb, ← hv]
-    rfl
   obtain ⟨T, x, N, hT, hx, hN⟩ := exists_singular_motion (x₀ := ((φ, w), v₀))
     (P := fun x : (E × E) × ℝ ↦ M.slipCoeff μ x.1.1) (b := fun x ↦ M.slipLoad g x.1.1 x.1.2)
-    (W₁ := fun x ↦ ((x.1.2, -M.solve x.1.1 (M.inertial x.1.1 x.1.2)),
-      fderiv ℝ M.X x.1.1 (M.solve x.1.1 (M.inertial x.1.1 x.1.2)) -
-        fderiv ℝ (fderiv ℝ M.X) x.1.1 x.1.2 x.1.2))
-    (W₂ := fun x ↦ ((0, M.response μ x.1.1),
-      -(μ / M.mass + fderiv ℝ M.X x.1.1 (M.response μ x.1.1))))
-    (hp.comp hq) (hb.comp hx1) ((hw.prodMk hs.neg).prodMk ((hX1.clm_apply hs).sub hX2))
-    ((contDiff_const.prodMk hG).prodMk (contDiff_const.add (hX1.clm_apply hG)).neg)
-    (fun x ↦ by rw [dP, map_zero]) h.coeff_eq h.load_eq
-    (by rw [dP, db _ _ rfl]; exact h.rate_lt) (by rw [db _ _ rfl]; exact h.rate_neg)
+    ((M.contDiff_slipCoeff_vec μ).comp contDiff_fst.fst)
+    ((M.contDiff_slipLoad g hY hK).comp contDiff_fst) (M.contDiff_drift hX hK) (M.contDiff_kick μ)
+    (fun x ↦ by rw [fderiv_slipCoeff_state]; exact map_zero _) h.coeff_eq h.load_eq
+    (by rw [fderiv_slipCoeff_state, M.fderiv_slipLoad_state hY hK]; exact h.rate_lt)
+    (by rw [M.fderiv_slipLoad_state hY hK]; exact h.rate_neg)
     (inter_mem hU ((continuous_snd.tendsto ((φ, w), v₀)).eventually_lt_const hv₀))
   refine ⟨fun t ↦ (x t).1.1, fun t ↦ (x t).1.2, fun t ↦ (x t).2, N, T, hT,
     ⟨fun t ht ↦ ?_, fun t ht ↦ (hx t ht).1.2, fun t ht ↦ ?_⟩,
@@ -137,18 +148,18 @@ theorem JamState.exists_slipMotion {M : Mechanism E} (h : M.JamState g μ φ w)
   · obtain ⟨-, -, -, -, hd⟩ := hx t ht
     refine (((ContinuousLinearMap.fst ℝ E E).comp
       (ContinuousLinearMap.fst ℝ (E × E) ℝ)).hasFDerivAt.comp_hasDerivAt t hd).congr_deriv ?_
-    simp
+    simp [drift, kick]
   · obtain ⟨-, -, hN0, he, hd⟩ := hx t ht
     have hdyn := dynamics_slip M g μ (x t).1.1 (x t).1.2 (N t)
     rw [he] at hdyn
     refine ⟨_, _, _, ?_, ?_, hdyn, rfl, hN0.le, le_rfl, mul_zero _⟩
     · refine (((ContinuousLinearMap.snd ℝ E E).comp
         (ContinuousLinearMap.fst ℝ (E × E) ℝ)).hasFDerivAt.comp_hasDerivAt t hd).congr_deriv ?_
-      simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
+      simp only [drift, kick, ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_fst',
         ContinuousLinearMap.coe_snd', Prod.snd_sub, Prod.fst_sub, Prod.smul_snd, Prod.smul_fst]
       abel
     · refine ((ContinuousLinearMap.snd ℝ (E × E) ℝ).hasFDerivAt.comp_hasDerivAt t hd).congr_deriv ?_
-      simp only [ContinuousLinearMap.coe_snd', Prod.snd_sub, Prod.smul_snd, map_neg, map_add,
+      simp only [drift, kick, ContinuousLinearMap.coe_snd', Prod.snd_sub, Prod.smul_snd, map_neg, map_add,
         map_smul, smul_eq_mul]
       ring
 

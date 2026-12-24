@@ -17,15 +17,15 @@ still has to read the draft. Tag the release for the first paper from `main` bef
 describes the library without Phase 7.
 
 **Phase 8 — third paper**, on the local branch `resolution` (on top of `reachability`). `exists_jump_and_motion` and
-`no_motion_of_paradox` are proved. Berkay approved the definitions up to `Jump.lean` on 2026-12-24; the new structure
-`ContactMotion` still needs approval. The draft `paper3/main.tex` is complete; Berkay has
+`no_motion_of_paradox` are proved. Berkay approved all definitions, including `ContactMotion`, on 2026-12-24. The draft `paper3/main.tex` is complete; Berkay has
 to read it.
 
 **Phase 9 — general mechanisms**, on the local branch `mechanisms`; status in `docs/GENERAL.md`. The definition `Mechanism`
 and `JamState` are approved; the force equation, the local gap theorem for one shape variable and the loss of the gap for
 several are proved, also as motions in time (`exists_diverging_slipMotion`) and for a concrete two-rod arm (`arm_no_gap`).
-`SlipMotion` and `ForceDiverges` for mechanisms need approval. Next: the converse for one shape variable (a diverging force
-needs a jam state), so that the gap is proved for motions; then the paper draft.
+`SlipMotion` and `ForceDiverges` for mechanisms were approved on 2026-12-24. The converse
+(`SlipMotion.exists_limit`) and the gap for motions (`exists_gap`) are proved too. Next: draft of the fourth paper; before
+that, read the double-pendulum paper (10.1115/1.4037033) and search once more for later work on Or's open problem.
 
 ## Done
 

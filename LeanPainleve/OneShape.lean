@@ -167,6 +167,46 @@ theorem eventually_not_jamState (h₀ : M.slipCoeff μ₀ φ₀ = 0)
       linarith
     exact absurd (lt_of_mul_lt_mul_right h3 (abs_nonneg w)) hq.not_gt
 
+/-- Close to a configuration where the paradox first appears, the rate of `slipLoad` exceeds the
+rate of `slipCoeff` wherever `slipLoad` vanishes. -/
+theorem eventually_rate_lt (h₀ : M.slipCoeff μ₀ φ₀ = 0)
+    (hmin : ∀ᶠ φ in 𝓝 φ₀, 0 ≤ M.slipCoeff μ₀ φ) (hβ : M.β φ₀ ≠ 0) :
+    ∀ᶠ q : ℝ × ℝ in 𝓝 (μ₀, φ₀), ∀ g w, 0 < g → M.slipLoad g q.2 w = 0 →
+      fderiv ℝ (M.slipCoeff q.1) q.2 w * fderiv ℝ (M.slipLoad g q.2) w (M.response q.1 q.2) <
+        fderiv ℝ (M.slipLoad g q.2) w (M.response q.1 q.2) ^ 2 := by
+  have hcβ : Continuous fun q : ℝ × ℝ ↦ M.β q.2 := M.continuous_β.comp continuous_snd
+  have hd : fderiv ℝ (M.slipCoeff μ₀) φ₀ = 0 :=
+    IsLocalMin.fderiv_eq_zero (by filter_upwards [hmin] with φ h; rwa [h₀])
+  have hG : M.response μ₀ φ₀ ≠ 0 := by
+    intro h
+    rw [slipCoeff, h, map_zero, add_zero] at h₀
+    exact (one_div_pos.2 M.mass_pos).ne' h₀
+  have hcG : Continuous fun q : ℝ × ℝ ↦ M.response q.1 q.2 := by
+    simp only [response_real]
+    exact ((M.contDiff_dY.continuous.comp continuous_snd).add (continuous_fst.mul
+      (M.contDiff_dX.continuous.comp continuous_snd))).div
+      (M.contDiff_k.continuous.comp continuous_snd) fun q ↦ (M.k_pos q.2).ne'
+  have key : |fderiv ℝ (M.slipCoeff μ₀) φ₀ 1| < |2 * M.β φ₀ * M.response μ₀ φ₀| := by
+    rw [hd, zero_apply, abs_zero]
+    exact abs_pos.2 (mul_ne_zero (mul_ne_zero two_ne_zero hβ) hG)
+  filter_upwards [(M.continuous_deriv_slipCoeff.abs.continuousAt (x := (μ₀, φ₀))).eventually_lt
+    (((continuous_const.mul hcβ).mul hcG).abs.continuousAt) key] with q hq g w hg h
+  have hw : w ≠ 0 := by
+    rintro rfl
+    rw [slipLoad_real] at h
+    simp [hg.ne'] at h
+  rw [fderiv_slipLoad_real, apply_real (fderiv ℝ (M.slipCoeff q.1) q.2)]
+  have h1 : |w * fderiv ℝ (M.slipCoeff q.1) q.2 1| < |2 * M.β q.2 * w * M.response q.1 q.2| := by
+    have h2 : 2 * M.β q.2 * w * M.response q.1 q.2 = w * (2 * M.β q.2 * M.response q.1 q.2) := by
+      ring
+    rw [h2, abs_mul, abs_mul w]
+    exact mul_lt_mul_of_pos_left hq (abs_pos.2 hw)
+  generalize w * fderiv ℝ (M.slipCoeff q.1) q.2 1 = x at h1
+  generalize 2 * M.β q.2 * w * M.response q.1 q.2 = y at h1
+  calc x * y ≤ |x| * |y| := (le_abs_self _).trans (abs_mul x y).le
+    _ < |y| * |y| := mul_lt_mul_of_pos_right h1 ((abs_nonneg x).trans_lt h1)
+    _ = y ^ 2 := by rw [abs_mul_abs_self, pow_two]
+
 end Mechanism
 
 /-! ### The rigid body as a mechanism -/

@@ -1,4 +1,4 @@
-import LeanPainleve.SlipMotion
+import LeanPainleve.LimitState
 
 /-!
 # Example: an arm of two uniform rods
@@ -198,14 +198,27 @@ theorem arm_slipCoeff_nonneg (φ : ℝ × ℝ) : 0 ≤ arm.slipCoeff (8 / 15) φ
       sq_nonneg (sin (2 * y) - 2 * sin (2 * x))]
   linarith
 
-/-- Below the friction coefficient `8 / 15` the arm has a consistent slip contact in every state. -/
-theorem arm_consistent {μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) (g : ℝ) (φ w : ℝ × ℝ) :
-    ∃ a aₜ aₙ N F, arm.SlipContact g μ φ w a aₜ aₙ N F := by
-  refine (Mechanism.exists_slipContact_iff arm g μ φ w).2 (.inr ?_)
+theorem arm_slipCoeff_pos {μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) (φ : ℝ × ℝ) :
+    0 < arm.slipCoeff μ φ := by
   have h1 := arm_slipCoeff_nonneg φ
   have h2 := arm.coeffA_pos φ
   rw [Mechanism.slipCoeff_eq_add] at h1 ⊢
   nlinarith
+
+/-- Below the friction coefficient `8 / 15` the arm has a consistent slip contact in every state. -/
+theorem arm_consistent {μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) (g : ℝ) (φ w : ℝ × ℝ) :
+    ∃ a aₜ aₙ N F, arm.SlipContact g μ φ w a aₜ aₙ N F :=
+  (Mechanism.exists_slipContact_iff arm g μ φ w).2 (.inr (arm_slipCoeff_pos h0 h φ))
+
+/-- Below the friction coefficient `8 / 15` the normal force does not diverge in any slip motion with
+bounded angles. -/
+theorem arm_not_diverging {g μ : ℝ} (h0 : 0 ≤ μ) (h : μ < 8 / 15) {φ w : ℝ → ℝ × ℝ} {v N : ℝ → ℝ}
+    {t₀ T : ℝ} (hT : t₀ < T) (hs : arm.SlipMotion g μ φ w v N t₀ T) {R : ℝ}
+    (hR : ∀ t ∈ Ioo t₀ T, ‖φ t‖ ≤ R) : ¬ Tendsto N (𝓝[<] T) atTop := by
+  intro hN
+  obtain ⟨φ₁, -, -, -, h1, -⟩ := hs.exists_limit (by unfold arm; fun_prop) (by unfold arm; fun_prop)
+    contDiff_armK h0 hT hR hN
+  exact (arm_slipCoeff_pos h0 h φ₁).ne' h1
 
 theorem hasDerivAt_quotient_deriv {n n₁ Q Q₁ : ℝ → ℝ} {n₂ q₂ : ℝ} (hQ : Q 0 ≠ 0)
     (hn : HasDerivAt n (n₁ 0) 0) (hQ₁ : HasDerivAt Q (Q₁ 0) 0) (hn₁ : HasDerivAt n₁ n₂ 0)

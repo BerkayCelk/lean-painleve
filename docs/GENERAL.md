@@ -19,12 +19,18 @@
   `8/15` there are motions with a diverging force, with the arm almost straight at the angle `arctan 4`. So this arm has no
   gap at all. `arm_energy` derives its inertia from the two rods; `tests/test_two_link_arm.py` checks the formulas and one
   diverging motion with an independently built model.
+- `Mechanism.SlipMotion.exists_limit` (`LeanPainleve/LimitState.lean`): the converse, any number of shape variables, `μ ≥ 0`.
+  If the force of a slip motion with bounded shape diverges in finite time, the state converges to one with `p = b = 0`
+  and `α₃² ≤ α₁ α₃`, that is `α₁ ≤ α₃ ≤ 0` (a jam state up to equality) or `0 ≤ α₃ ≤ α₁`. The velocities are bounded
+  because friction only removes energy; the integral of `N` is bounded by the vertical momentum.
+- `Mechanism.exists_gap`: hence the gap for one shape variable (`β ≠ 0`) holds for motions, not only for jam states.
+- `arm_not_diverging`: for `0 ≤ μ < 8/15` the force of the two-rod arm diverges in no slip motion with bounded angles. With
+  `arm_no_gap`, the critical coefficient of this arm is exactly `8/15`.
 - `rigidBody_slipContact_iff`: the definition contains the rigid body of the other papers.
 
 Berkay approved the definition `Mechanism` on 2026-12-24 (with `n` shape variables, no motors, no joint friction).
 `JamState` (the local condition `p = b = 0`, `α₁ < α₃ < 0`) was approved on 2026-12-24 as well. The new definitions
-`SlipMotion` and `ForceDiverges` (same form as for the rigid body) **wait for approval**. The converse, that a diverging motion
-needs a jam state, is **not** proved; so the gap for one shape variable is proved for jam states, not yet for motions.
+`SlipMotion` and `ForceDiverges` (same form as for the rigid body) were approved on 2026-12-24.
 Everything else below is conjecture.
 
 ## Setting
@@ -112,8 +118,8 @@ could not compare with the value `μmin ≈ 0.5533` of that paper, because we di
 
 ## Plan
 
-1. Definitions (`Mechanism`, slip motion) — need Berkay's approval.
+1. Definitions (`Mechanism`, slip motion): done, approved.
 2. Force equation `d/dt N` for a general mechanism; condition 1, "only if".
-3. The gap statement (done for jam states). 4. Existence of diverging motions (done).
-5. A concrete two-link arm in Lean (done). 6. The converse for motions: a diverging force needs a jam state in the limit.
+3. The gap statement (done). 4. Existence of diverging motions (done).
+5. A concrete two-link arm in Lean (done). 6. The converse for motions (done, up to equality).
 7. Paper draft.
