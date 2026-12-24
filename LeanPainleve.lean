@@ -30,3 +30,13 @@ import LeanPainleve.CriticalGeneral
 import LeanPainleve.FiniteForce
 import LeanPainleve.ArmFinite
 import LeanPainleve.FiniteOnly
+import LeanPainleve.TransversalFlow
+import LeanPainleve.SpatialMechanism
+import LeanPainleve.SpatialMotion
+import LeanPainleve.SpatialEnergy
+import LeanPainleve.RodInSpace
+import LeanPainleve.Motors
+import LeanPainleve.TwoContacts
+import LeanPainleve.MechanismImpact
+import LeanPainleve.StiffLimit
+import LeanPainleve.Compliance
