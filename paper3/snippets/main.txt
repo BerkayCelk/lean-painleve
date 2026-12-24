@@ -1,0 +1,8 @@
+theorem exists_jump_and_motion (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) (hμ : 0 ≤ μ)
+    (h₀ : 0 < θ₀) (h₁ : θ₀ < π / 2) (ω₀ u₀ v₀ : ℝ) :
+    ∃ Λt Λn ω' u' v', ImpulseStep m r l g μ θ₀ ω₀ u₀ v₀ 0 Λt Λn ω' u' v' ∧
+      kineticEnergy m r l θ₀ ω' u' v' ≤ kineticEnergy m r l θ₀ ω₀ u₀ v₀ ∧
+      ((ω' = ω₀ ∧ u' = u₀ ∧ v' = v₀) ∨ v₀ < 0 ∨ (v₀ = 0 ∧ u₀ < 0 ∧ contactCoeff r l μ θ₀ ≤ 0 ∧
+        (0 < press l g θ₀ ω₀ ∨ press l g θ₀ ω₀ = 0 ∧ ω₀ < 0))) ∧
+      ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω' ∧ u 0 = u' ∧ v 0 = v' ∧ y 0 = 0 ∧
+        ContactMotion m r l g μ θ ω u v y N F T

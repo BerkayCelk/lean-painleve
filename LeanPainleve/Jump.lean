@@ -72,6 +72,21 @@ theorem exists_jump (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (h₀ : 0 < θ) (h₁
   · rw [abs_of_nonneg (mul_nonneg hP.le hn.le)]
     gcongr
 
+/-- The kinetic energy that is lost when the contact point is stopped from the velocity `u`. The angular
+velocity after the jump is the one of `exists_jump`. -/
+theorem kineticEnergy_stop (hr : 0 < r) (m l θ ω u : ℝ) :
+    kineticEnergy m r l θ ω u 0 -
+        kineticEnergy m r l θ (ω + l * sin θ * (-u) / (r ^ 2 + l ^ 2)) 0 0 =
+      m * u ^ 2 * (r ^ 2 + l ^ 2 * cos θ ^ 2) / (2 * (r ^ 2 + l ^ 2)) := by
+  have hsum : r ^ 2 + l ^ 2 ≠ 0 := by positivity
+  rw [kineticEnergy, kineticEnergy]
+  field_simp
+  have hs : sin θ ^ 2 = 1 - cos θ ^ 2 := by linarith [sin_sq_add_cos_sq θ]
+  ring_nf
+  simp only [hs, show sin θ ^ 3 = sin θ * (1 - cos θ ^ 2) by rw [← hs]; ring,
+    show sin θ ^ 4 = (1 - cos θ ^ 2) ^ 2 by rw [← hs]; ring]
+  ring
+
 /-- Accelerations and contact forces at an instant at which the contact point is at rest on the
 floor. The friction force opposes the sliding that begins, and is bounded by `μ * N` otherwise. -/
 structure RestContact (m r l g μ θ ω a aₙ α N F : ℝ) : Prop where

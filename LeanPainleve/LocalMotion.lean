@@ -60,33 +60,36 @@ theorem StickSolution.continuousAt (H : StickSolution r l g θ ω) :
     ContinuousAt θ 0 ∧ ContinuousAt ω 0 :=
   ⟨H.self_of_nhds.1.continuousAt, H.self_of_nhds.2.continuousAt⟩
 
-/-- Lift-off: without contact force the contact point rises. -/
-theorem exists_motion_of_liftOff (θ₀ ω₀ u₀ : ℝ)
-    (h : ∀ᶠ t in 𝓝[≥] 0, press l g (θ₀ + ω₀ * t) ω₀ ≤ 0) :
-    ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω₀ ∧ u 0 = u₀ ∧ v 0 = 0 ∧ y 0 = 0 ∧
+/-- Normal velocity of the contact point in free flight. -/
+theorem hasDerivAt_freeVelocity (θ₀ ω₀ v₀ t : ℝ) :
+    HasDerivAt (fun t ↦ v₀ - g * t - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀))
+      (-press l g (θ₀ + ω₀ * t) ω₀) t := by
+  have hθ : HasDerivAt (fun t ↦ θ₀ + ω₀ * t) ω₀ t := by
+    simpa using ((hasDerivAt_id' t).const_mul ω₀).const_add θ₀
+  exact ((((hasDerivAt_id' t).const_mul g).const_sub v₀).sub
+    ((hθ.cos.sub_const _).const_mul _)).congr_deriv (by rw [press]; ring)
+
+/-- Free flight is a motion while the contact point does not move down. -/
+theorem exists_motion_of_free (θ₀ ω₀ u₀ v₀ : ℝ)
+    (h : ∀ᶠ t in 𝓝[≥] 0, 0 ≤ v₀ - g * t - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀)) :
+    ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω₀ ∧ u 0 = u₀ ∧ v 0 = v₀ ∧ y 0 = 0 ∧
       ContactMotion m r l g μ θ ω u v y N F T := by
-  obtain ⟨T, hT, H⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 h
+  obtain ⟨T, hT, hv₀⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 h
   have hθ (t) : HasDerivAt (fun t ↦ θ₀ + ω₀ * t) ω₀ t := by
     simpa using ((hasDerivAt_id' t).const_mul ω₀).const_add θ₀
   have hu (t) : HasDerivAt (fun t ↦ u₀ + l * ω₀ * (sin (θ₀ + ω₀ * t) - sin θ₀))
       (l * cos (θ₀ + ω₀ * t) * ω₀ ^ 2) t :=
     ((((hθ t).sin.sub_const _).const_mul _).const_add _).congr_deriv (by ring)
-  have hv (t) : HasDerivAt (fun t ↦ -(g * t) - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀))
-      (-press l g (θ₀ + ω₀ * t) ω₀) t :=
-    ((((hasDerivAt_id' t).const_mul g).neg).sub
-      (((hθ t).cos.sub_const _).const_mul _)).congr_deriv (by rw [press]; ring)
-  have hy (t) : HasDerivAt (fun t ↦ -(g * t ^ 2 / 2) - l * (sin (θ₀ + ω₀ * t) - sin θ₀) +
-      l * ω₀ * cos θ₀ * t) (-(g * t) - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀)) t :=
-    ((((((hasDerivAt_id' t).pow 2).const_mul g).div_const 2).neg.sub
+  have hv (t) := hasDerivAt_freeVelocity (l := l) (g := g) θ₀ ω₀ v₀ t
+  have hy (t) : HasDerivAt (fun t ↦ v₀ * t - g * t ^ 2 / 2 - l * (sin (θ₀ + ω₀ * t) - sin θ₀) +
+      l * ω₀ * cos θ₀ * t) (v₀ - g * t - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀)) t :=
+    (((((hasDerivAt_id' t).const_mul v₀).sub
+      ((((hasDerivAt_id' t).pow 2).const_mul g).div_const 2)).sub
       (((hθ t).sin.sub_const _).const_mul _)).add
         ((hasDerivAt_id' t).const_mul _)).congr_deriv (by push_cast; ring)
-  have hv₀ (t) (ht : t ∈ Ico 0 T) : 0 ≤ -(g * t) - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀) := by
-    have := monotoneOn_Ico (δ := T) (fun s _ ↦ hv s)
-      (fun s hs ↦ neg_nonneg.2 (H hs)) ⟨le_rfl, hT⟩ ht ht.1
-    simpa using this
-  have hy₀ (t) (ht : t ∈ Ico 0 T) : 0 ≤ -(g * t ^ 2 / 2) - l * (sin (θ₀ + ω₀ * t) - sin θ₀) +
-      l * ω₀ * cos θ₀ * t := by
-    have := monotoneOn_Ico (δ := T) (fun s _ ↦ hy s) hv₀ ⟨le_rfl, hT⟩ ht ht.1
+  have hy₀ (t) (ht : t ∈ Ico 0 T) : 0 ≤ v₀ * t - g * t ^ 2 / 2 -
+      l * (sin (θ₀ + ω₀ * t) - sin θ₀) + l * ω₀ * cos θ₀ * t := by
+    have := monotoneOn_Ico (δ := T) (fun s _ ↦ hy s) (fun s hs ↦ hv₀ hs) ⟨le_rfl, hT⟩ ht ht.1
     simpa using this
   refine ⟨_, fun _ ↦ ω₀, _, _, _, fun _ ↦ 0, fun _ ↦ 0, T, hT, ?_, rfl, ?_, ?_, ?_,
     fun t _ ↦ (hθ t).hasDerivWithinAt, fun t _ ↦ (hy t).hasDerivWithinAt,
@@ -101,6 +104,25 @@ theorem exists_motion_of_liftOff (θ₀ ω₀ u₀ : ℝ)
   · rw [press]
     ring
   · ring
+
+/-- Lift-off: without contact force the contact point rises. -/
+theorem exists_motion_of_liftOff (θ₀ ω₀ u₀ : ℝ)
+    (h : ∀ᶠ t in 𝓝[≥] 0, press l g (θ₀ + ω₀ * t) ω₀ ≤ 0) :
+    ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω₀ ∧ u 0 = u₀ ∧ v 0 = 0 ∧ y 0 = 0 ∧
+      ContactMotion m r l g μ θ ω u v y N F T := by
+  refine exists_motion_of_free θ₀ ω₀ u₀ 0 (eventually_nonneg_of_deriv (h.mono fun t ht ↦
+    ⟨hasDerivAt_freeVelocity θ₀ ω₀ 0 t, neg_nonneg.2 ht⟩) ?_)
+  simp
+
+/-- A contact point that moves up leaves the floor. -/
+theorem exists_motion_of_rising (θ₀ ω₀ u₀ : ℝ) {v₀ : ℝ} (hv : 0 < v₀) :
+    ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω₀ ∧ u 0 = u₀ ∧ v 0 = v₀ ∧ y 0 = 0 ∧
+      ContactMotion m r l g μ θ ω u v y N F T := by
+  refine exists_motion_of_free θ₀ ω₀ u₀ v₀ ?_
+  have h : ∀ᶠ t in 𝓝 0, 0 < v₀ - g * t - l * ω₀ * (cos (θ₀ + ω₀ * t) - cos θ₀) :=
+    (hasDerivAt_freeVelocity (l := l) (g := g) θ₀ ω₀ v₀ 0).continuousAt.tendsto.eventually_const_lt
+      (by simpa using hv)
+  exact (h.filter_mono nhdsWithin_le_nhds).mono fun _ ht ↦ ht.le
 
 /-- The two sliding accelerations are related; `press` measures the gap between them. -/
 theorem slipAcc_mul (μ θ ω : ℝ) :
@@ -618,26 +640,28 @@ theorem no_motion_of_paradox {v y N F : ℝ → ℝ} {T : ℝ} (hm : 0 < m) (hr 
     linarith [mul_pos hm hD, mul_nonpos_of_nonpos_of_nonneg hb hN]
 
 /-- **Every state can be continued.** The body has its contact point on the floor, at an acute
-angle, with any angular velocity `ω₀`, any tangential velocity `u₀`, and a normal velocity `v₀ ≤ 0`.
-Then there is a velocity jump that obeys the impulse laws and does not increase the kinetic energy,
+angle, with any angular velocity `ω₀` and any velocity `(u₀, v₀)` of the contact point. Then there is a velocity jump that obeys the impulse laws and does not increase the kinetic energy,
 and from the state after the jump a motion that obeys all the laws on a time interval of positive
 length. The velocities jump only if the contact point hits the floor or if the state is paradoxical;
 see `no_motion_of_paradox`. -/
 theorem exists_jump_and_motion (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) (hμ : 0 ≤ μ)
-    (h₀ : 0 < θ₀) (h₁ : θ₀ < π / 2) (ω₀ u₀ : ℝ) {v₀ : ℝ} (hv : v₀ ≤ 0) :
-    ∃ Λt Λn ω' u', ImpulseStep m r l g μ θ₀ ω₀ u₀ v₀ 0 Λt Λn ω' u' 0 ∧
-      kineticEnergy m r l θ₀ ω' u' 0 ≤ kineticEnergy m r l θ₀ ω₀ u₀ v₀ ∧
-      ((ω' = ω₀ ∧ u' = u₀ ∧ v₀ = 0) ∨ v₀ < 0 ∨ (u₀ < 0 ∧ contactCoeff r l μ θ₀ ≤ 0 ∧
+    (h₀ : 0 < θ₀) (h₁ : θ₀ < π / 2) (ω₀ u₀ v₀ : ℝ) :
+    ∃ Λt Λn ω' u' v', ImpulseStep m r l g μ θ₀ ω₀ u₀ v₀ 0 Λt Λn ω' u' v' ∧
+      kineticEnergy m r l θ₀ ω' u' v' ≤ kineticEnergy m r l θ₀ ω₀ u₀ v₀ ∧
+      ((ω' = ω₀ ∧ u' = u₀ ∧ v' = v₀) ∨ v₀ < 0 ∨ (v₀ = 0 ∧ u₀ < 0 ∧ contactCoeff r l μ θ₀ ≤ 0 ∧
         (0 < press l g θ₀ ω₀ ∨ press l g θ₀ ω₀ = 0 ∧ ω₀ < 0))) ∧
-      ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω' ∧ u 0 = u' ∧ v 0 = 0 ∧ y 0 = 0 ∧
+      ∃ θ ω u v y N F, ∃ T > 0, θ 0 = θ₀ ∧ ω 0 = ω' ∧ u 0 = u' ∧ v 0 = v' ∧ y 0 = 0 ∧
         ContactMotion m r l g μ θ ω u v y N F T := by
-  obtain hv | rfl := hv.lt_or_eq
+  have zero : ImpulseStep m r l g μ θ₀ ω₀ u₀ v₀ 0 0 0 ω₀ u₀ v₀ ∨ v₀ < 0 := by
+    refine (le_or_gt 0 v₀).imp_left fun hv ↦ ?_
+    exact ⟨by ring, by ring, by ring, le_rfl, hv, by ring, by simp, by simp, by simp⟩
+  obtain hv | rfl | hv := lt_trichotomy v₀ 0
   · obtain ⟨Λt, Λn, ω', u', v', H⟩ := exists_impulseStep hm hr hμ l g θ₀ ω₀ u₀ v₀ 0
     have K := H.contactStep hm hr
     have hv' : v₀ - 0 * (g - l * sin θ₀ * ω₀ ^ 2) < 0 := by linarith
     have h2 := K.velocity_eq_zero hv'
     subst h2
-    refine ⟨Λt, Λn, ω', u', H, H.kineticEnergy_le hm, Or.inr (Or.inl hv),
+    refine ⟨Λt, Λn, ω', u', 0, H, H.kineticEnergy_le hm, Or.inr (Or.inl hv),
       exists_motion_of_state hm hr hl hg hμ h₀ h₁ ω' u' fun hu hb ↦ absurd hb (not_le.2 ?_)⟩
     have h3 := (K.of_neg hv' hu).2.1
     rw [respN_add hm] at h3
@@ -646,10 +670,9 @@ theorem exists_jump_and_motion (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < 
         (0 < press l g θ₀ ω₀ ∨ press l g θ₀ ω₀ = 0 ∧ ω₀ < 0)
     · obtain ⟨Λt, ω', H⟩ := exists_jump hm hr hl h₀ h₁
         ((contactCoeff_nonpos_iff hr hl h₀ h₁).1 hu.2.1) hu.1 g ω₀
-      exact ⟨Λt, _, ω', 0, H, H.kineticEnergy_le hm, Or.inr (Or.inr hu),
+      exact ⟨Λt, _, ω', 0, 0, H, H.kineticEnergy_le hm, Or.inr (Or.inr ⟨rfl, hu⟩),
         exists_motion_of_state hm hr hl hg hμ h₀ h₁ ω' 0 fun h ↦ absurd h (lt_irrefl _)⟩
-    · refine ⟨0, 0, ω₀, u₀, ⟨by ring, by ring, by ring, le_rfl, le_rfl, by ring, by simp, by simp,
-        by simp⟩, le_rfl, Or.inl ⟨rfl, rfl, rfl⟩,
+    · refine ⟨0, 0, ω₀, u₀, 0, zero.resolve_right (lt_irrefl _), le_rfl, Or.inl ⟨rfl, rfl, rfl⟩,
         exists_motion_of_state hm hr hl hg hμ h₀ h₁ ω₀ u₀ fun h hb ↦ ?_⟩
       by_contra! h'
       refine hu ⟨h, hb, h'.1.lt_or_eq.imp_right fun h2 ↦ ⟨h2.symm, (h'.2 h2.symm).lt_of_ne ?_⟩⟩
@@ -657,5 +680,7 @@ theorem exists_jump_and_motion (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < 
       simp only [press, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
         sub_zero] at h2
       exact hg.ne h2
+  · exact ⟨0, 0, ω₀, u₀, v₀, zero.resolve_right hv.not_gt, le_rfl, Or.inl ⟨rfl, rfl, rfl⟩,
+      exists_motion_of_rising θ₀ ω₀ u₀ hv⟩
 
 end LeanPainleve

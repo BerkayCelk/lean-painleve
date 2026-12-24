@@ -10,19 +10,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_impulse import steps
+from test_impulse import steps  # also adds `numerics` to the path
+
+from contact_modes import MODES, admissible, forces
 
 TOL = 1e-10
-
-
-def forces(theta, omega, mode, mu, r):
-    """`(a, a_n, alpha, N, F)` in a contact mode, with `m = l = g = 1`."""
-    s, c = np.sin(theta), np.cos(theta)
-    rows = [[1, 0, -s, 0, -1], [0, 1, c, -1, 0], [0, 0, r**2, c, -s]]
-    rhs = [c * omega**2, s * omega**2 - 1, 0]
-    extra = {"free": ([0, 0, 0, 1, 0], [0, 0, 0, 0, 1]), "stick": ([1, 0, 0, 0, 0], [0, 1, 0, 0, 0]),
-             "left": ([0, 1, 0, 0, 0], [0, 0, 0, -mu, 1]), "right": ([0, 1, 0, 0, 0], [0, 0, 0, mu, 1])}[mode]
-    return np.linalg.solve(np.array([*rows, *extra], float), [*rhs, 0, 0])
 
 
 def obeys_laws(theta, omega, u, mode, mu, r, time, n=20):
@@ -48,8 +40,7 @@ def obeys_laws(theta, omega, u, mode, mu, r, time, n=20):
 
 def modes(theta, omega, u, mu, r):
     """Modes that obey all laws on some short time interval."""
-    return {m for m in ("free", "stick", "left", "right") for time in (1e-2, 1e-3, 1e-4)
-            if obeys_laws(theta, omega, u, m, mu, r, time)}
+    return {m for m in MODES if any(obeys_laws(theta, omega, u, m, mu, r, time) for time in (1e-2, 1e-3, 1e-4))}
 
 
 def random_body(rng):
@@ -104,3 +95,19 @@ def test_zero_pressure_can_be_continued():
         for u in (0.0, 1.0):
             assert "free" in modes(theta, omega, u, mu, r)
             assert "right" in modes(theta, -omega, u, mu, r)
+        # sliding to the left with omega < 0: sliding goes on where b > 0, else the jump leads to a motion
+        b = 1 + np.cos(theta) * (np.cos(theta) - mu * np.sin(theta)) / r**2
+        if b > 0.05:
+            assert "left" in modes(theta, -omega, -1.0, mu, r)
+        elif b <= 0:
+            _, _, after, u, _ = max(steps(theta, -omega, -1.0, 0, 0, mu, r), key=lambda x: x[1])
+            assert abs(u) < 1e-9 and modes(theta, after, 0.0, mu, r)
+
+
+def test_modes_of_the_figure():
+    """The instantaneous criteria behind `figures/modes.pdf` agree with the integration in time."""
+    rng = np.random.default_rng(4)
+    for i in range(150):
+        theta, r, mu = random_body(rng)
+        omega, u = rng.normal(), -float(i % 2)
+        assert {m for m in MODES if admissible(theta, omega, u, m, mu, r)} == modes(theta, omega, u, mu, r)

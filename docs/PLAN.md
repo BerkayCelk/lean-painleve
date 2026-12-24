@@ -74,8 +74,8 @@ that `N` determines the rest of the solution.
   rest always has consistent accelerations and forces (`exists_restContact`); together `paradox_continuation`
 - `ContactMotion.lean`: motions in time with sliding, sticking and lift-off (structure `ContactMotion`), contact modes
 - `OneSided.lean`: one-sided sign of an analytic function, comparison of Grönwall type
-- `LocalMotion.lean`: **`exists_jump_and_motion`**: from every state on the floor at an acute angle, a jump (zero unless
-  the point hits the floor or the state is paradoxical) and then a motion for a positive time;
+- `LocalMotion.lean`: **`exists_jump_and_motion`**: from every state with the contact point on the floor, at an acute angle, a jump (zero unless
+  the point hits the floor or the state is paradoxical, or a limiting case with zero pressure) and then a motion for a positive time;
   `no_motion_of_paradox`: in a paradoxical state there is no motion without a jump
 - Not proved: motion on a given time interval, accumulation of impacts, uniqueness, convergence of many steps.
 - Known: Stewart (1998), Theorem 1 with Lemma 16, covers one planar contact completely, by Brouwer's and Helly's

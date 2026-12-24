@@ -1,0 +1,3 @@
+theorem no_motion_of_paradox {v y N F : ℝ → ℝ} {T : ℝ} (hm : 0 < m) (hr : 0 < r) (hT : 0 < T)
+    (hD : 0 < press l g (θ 0) (ω 0)) (hb : contactCoeff r l μ (θ 0) ≤ 0) (hu : u 0 < 0)
+    (hv : v 0 = 0) (hy : y 0 = 0) : ¬ ContactMotion m r l g μ θ ω u v y N F T

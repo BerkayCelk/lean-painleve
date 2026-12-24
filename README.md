@@ -7,7 +7,7 @@ A rigid body, such as a rod, slides on a rough floor with one point in contact. 
 push always determine its motion? No: if the friction coefficient is large enough, no motion satisfies
 all of them, and for a rotating body there can also be two.
 
-Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/` and `paper2/`.
+Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/`, `paper2/` and `paper3/`.
 
 ## Results
 
@@ -43,6 +43,17 @@ while sliding; for the uniform rod it is `8/(3√3) ≈ 1.54` (Génot and Brogli
 | `forceDiverges_iff` | some sliding motion has a contact force that tends to infinity in finite time iff `μ > μ_C` |
 | `SlidingMotion.force_bounded` | for `μ ≤ μ_C` the contact force of a sliding motion stays bounded near the end of a bounded time interval |
 
+After the paradox (`paper3/`): what the body does if the velocities may jump.
+
+![Modes in which the rod continues](figures/modes.png)
+
+| Theorem | Statement |
+|---|---|
+| `exists_impulseStep` | a time step with contact impulses always has a solution |
+| `tendsto_impulse_of_paradox` | in a paradoxical state its impulse has a positive limit as the step size tends to zero |
+| `no_motion_of_paradox` | from a paradoxical state no motion without a velocity jump exists |
+| `exists_jump_and_motion` | from every state on the floor (acute `θ`) a motion exists for a positive time, if necessary after a jump that does not increase the kinetic energy |
+
 | File | Content |
 |---|---|
 | `LeanPainleve/Defs.lean` | equations of motion, Coulomb friction, unilateral contact |
@@ -56,7 +67,7 @@ while sliding; for the uniform rod it is `8/(3√3) ≈ 1.54` (Génot and Brogli
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
-| `paper/`, `paper2/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
+| `paper/`, `paper2/`, `paper3/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
 | `numerics/`, `tests/` | independent numerical check and the figure |
 
 ## Build
@@ -66,7 +77,7 @@ lake exe cache get   # prebuilt Mathlib
 lake build
 make check         # build, no sorry, axioms, leanchecker
 make numerics      # Python checks and figure (numpy, matplotlib, pytest)
-make paper         # paper/main.pdf and paper2/main.pdf (tectonic)
+make paper         # the three papers (tectonic)
 ```
 
 ## Use of AI

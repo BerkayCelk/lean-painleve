@@ -17,6 +17,11 @@ SNIPPETS = {
     "paper2/reach": ("Reachable", ["theorem reachesThreshold_iff", "theorem rod_reachesThreshold_iff"]),
     "paper2/force": ("Force", ["theorem forceDiverges_iff"]),
     "paper2/bounded": ("Bounded", ["theorem SlidingMotion.force_bounded"]),
+    "paper3/motion": ("ContactMotion", ["structure ContactMotion"]),
+    "paper3/nomotion": ("LocalMotion", ["theorem no_motion_of_paradox"]),
+    "paper3/main": ("LocalMotion", ["theorem exists_jump_and_motion"]),
+    "paper3/step": ("Impulse", ["structure ImpulseStep", "theorem exists_impulseStep"]),
+    "paper3/limit": ("Impulse", ["noncomputable def stopImpulse", "theorem tendsto_impulse_of_paradox"]),
 }
 
 

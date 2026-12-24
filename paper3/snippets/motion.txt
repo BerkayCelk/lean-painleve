@@ -1,0 +1,14 @@
+structure ContactMotion (m r l g μ : ℝ) (θ ω u v y N F : ℝ → ℝ) (T : ℝ) : Prop where
+  angle : ∀ t ∈ Ico 0 T, HasDerivWithinAt θ (ω t) (Ici 0) t
+  height : ∀ t ∈ Ico 0 T, HasDerivWithinAt y (v t) (Ici 0) t
+  dynamics : ∀ t ∈ Ico 0 T, ∃ a aₙ α, HasDerivWithinAt u a (Ici 0) t ∧
+    HasDerivWithinAt v aₙ (Ici 0) t ∧ HasDerivWithinAt ω α (Ici 0) t ∧
+    m * (a - l * cos (θ t) * ω t ^ 2 - l * sin (θ t) * α) = F t ∧
+    m * (aₙ + l * cos (θ t) * α - l * sin (θ t) * ω t ^ 2) = N t - m * g ∧
+    m * r ^ 2 * α = l * (F t * sin (θ t) - N t * cos (θ t))
+  height_nonneg : ∀ t ∈ Ico 0 T, 0 ≤ y t
+  normal_nonneg : ∀ t ∈ Ico 0 T, 0 ≤ N t
+  complementarity : ∀ t ∈ Ico 0 T, N t * y t = 0
+  cone : ∀ t ∈ Ico 0 T, |F t| ≤ μ * N t
+  slides_left : ∀ t ∈ Ico 0 T, u t < 0 → F t = μ * N t
+  slides_right : ∀ t ∈ Ico 0 T, 0 < u t → F t = -(μ * N t)

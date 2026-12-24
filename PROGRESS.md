@@ -24,7 +24,8 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 - **Definition added (NOT yet approved by Berkay):** `ContactMotion`; auxiliary formulas `press`, `slip…`, `stick…`
 - **Result:** `make check` ok, 36 tests ok
 - **Commit:** see `git log` on branch `resolution`, not pushed
-- **Next:** draft of the third paper, then Phase 9
+- **Third paper:** `paper3/main.tex` is a full draft. Astra refereed it: a missing hypothesis in one theorem of the text, a wrong claim in a figure caption, too strong a comparison with Stewart, and a gap (points that move up) that is now closed in Lean. All corrected.
+- **Next:** Berkay approves `ContactMotion` and reads the draft; Phase 9
 - **Open questions:** none
 
 ## 2026-12-24 — Claude Code — Phase 8, impulses

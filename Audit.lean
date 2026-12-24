@@ -152,3 +152,7 @@ import LeanPainleve
 #print axioms LeanPainleve.exists_motion_of_state
 #print axioms LeanPainleve.no_motion_of_paradox
 #print axioms LeanPainleve.exists_jump_and_motion
+#print axioms LeanPainleve.kineticEnergy_stop
+#print axioms LeanPainleve.hasDerivAt_freeVelocity
+#print axioms LeanPainleve.exists_motion_of_free
+#print axioms LeanPainleve.exists_motion_of_rising
