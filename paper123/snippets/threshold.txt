@@ -1,0 +1,5 @@
+noncomputable def μP (r l θ : ℝ) : ℝ := (r ^ 2 + l ^ 2 * cos θ ^ 2) / (l ^ 2 * (sin θ * cos θ))
+
+noncomputable def μMin (r l : ℝ) : ℝ := 2 * r * √(r ^ 2 + l ^ 2) / l ^ 2
+
+noncomputable def μCrit (r l : ℝ) : ℝ := 2 / √3 * μMin r l

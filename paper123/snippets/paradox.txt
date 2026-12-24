@@ -1,0 +1,6 @@
+theorem hasConsistentSolution_iff (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (h₀ : 0 < θ)
+    (h₁ : θ < π / 2)
+    (hg : l * sin θ * ω ^ 2 < g) : HasConsistentSolution m r l g μ θ ω ↔ μ < μP r l θ
+
+theorem exists_paradox_iff (hm : 0 < m) (hr : 0 < r) (hl : 0 < l) (hg : 0 < g) :
+    (∃ θ, 0 < θ ∧ θ < π / 2 ∧ ¬ HasConsistentSolution m r l g μ θ 0) ↔ μMin r l ≤ μ

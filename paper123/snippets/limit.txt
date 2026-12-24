@@ -1,0 +1,7 @@
+noncomputable def stopImpulse (m r l θ u : ℝ) : ℝ :=
+  m * l ^ 2 * (sin θ * cos θ) * (-u) / (r ^ 2 + l ^ 2)
+
+theorem tendsto_impulse_of_paradox {Λt Λn ω' u' v' : ℝ → ℝ} (hm : 0 < m) (hr : 0 < r) (hl : 0 < l)
+    (h₀ : 0 < θ) (h₁ : θ < π / 2) (hg : l * sin θ * ω ^ 2 < g) (hμ : μP r l θ ≤ μ) (hu : u < 0)
+    (H : ∀ᶠ h in 𝓝[>] 0, ImpulseStep m r l g μ θ ω u 0 h (Λt h) (Λn h) (ω' h) (u' h) (v' h)) :
+    Tendsto Λn (𝓝[>] 0) (𝓝 (stopImpulse m r l θ u)) ∧ ∀ᶠ h in 𝓝[>] 0, u' h = 0

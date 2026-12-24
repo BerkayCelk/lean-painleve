@@ -1,0 +1,14 @@
+structure SlidingDynamics (m r l g μ θ ω a aₙ α N F : ℝ) : Prop where
+  newton_x : m * (a - l * cos θ * ω ^ 2 - l * sin θ * α) = F
+  newton_y : m * (aₙ + l * cos θ * α - l * sin θ * ω ^ 2) = N - m * g
+  euler : m * r ^ 2 * α = l * (F * sin θ - N * cos θ)
+  coulomb : F = μ * N
+
+structure SlidingContact (m r l g μ θ ω a aₙ α N F : ℝ) : Prop
+    extends SlidingDynamics m r l g μ θ ω a aₙ α N F where
+  normal_nonneg : 0 ≤ N
+  accel_nonneg : 0 ≤ aₙ
+  complementarity : N * aₙ = 0
+
+def HasConsistentSolution (m r l g μ θ ω : ℝ) : Prop :=
+  ∃ a aₙ α N F, SlidingContact m r l g μ θ ω a aₙ α N F

@@ -1,0 +1,877 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,fancyvrb,newunicodechar,microtype}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\newunicodechar{¬}{\ensuremath{\neg}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ω}{\ensuremath{\omega}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{₁}{\ensuremath{{}_1}}
+\newunicodechar{ₙ}{\ensuremath{{}_n}}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{ᶠ}{\ensuremath{{}^{\mathrm f}}}
+\newunicodechar{Λ}{\ensuremath{\Lambda}}
+\newunicodechar{∨}{\ensuremath{\vee}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal N}}
+
+\usepackage{needspace}
+
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\snippet}[1]{\VerbatimInput[samepage=true,fontsize=\fontsize{8}{10}\selectfont,xleftmargin=0.5em]{snippets/#1.txt}}
+\newcommand{\muP}{\mu_{\mathrm P}}
+\newcommand{\muC}{\mu_{\mathrm C}}
+\newcommand{\mumin}{\mu_{\min}}
+\newcommand{\ts}{\theta_*}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\title{The Painlev\'e paradox in Lean:\\ when it occurs, which motions reach it, and what can follow}
+\author{Berkay \c{C}elik\\[2pt]
+  \small Department of Mechanical Engineering, Manisa Celal Bayar University, Manisa, T\"urkiye}
+\date{December 2026}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\emergencystretch=1.5em
+\maketitle
+
+\begin{abstract}
+A rigid rod that slides on a rough floor can be in a state in which no contact force satisfies Newton's laws, Coulomb's law of friction and the
+condition that the floor can only push. This is the Painlev\'e paradox. We present a machine-checked theory of it in the Lean~4 proof assistant, for a planar
+body with one fixed contact point and arbitrary radius of gyration. It answers three questions. (1)~When does the paradox occur? We prove the exact threshold for the friction coefficient $\mu$, its
+minimum $\mumin$ over all acute angles, which is $4/3$ for a uniform rod, and the number of solutions in every case. (2)~Which sliding motions reach it? We prove the critical value of G\'enot and Brogliato
+in a sharp form: a motion can reach the threshold, and its contact force can tend to infinity, if and only if $\mu>\frac2{\sqrt3}\mumin$; otherwise the
+force stays bounded. The proof uses a differential equation for the contact force instead of a linearization. (3)~What can follow? In a paradoxical state no motion with
+differentiable velocities exists, not even for a short time. After a jump that obeys the laws of inelastic impact with friction a motion exists for a positive time, and the proof covers all
+borderline states between sliding, sticking and lift-off. The mechanical results are mostly known. New are the formal development, the proofs for the second and third question, and the explicit hypotheses. All
+theorems depend only on the three standard axioms of Lean.
+\end{abstract}
+
+\section{Introduction}
+
+Hold a uniform rod at an angle to a rough floor and let its lower end slide in the direction away from
+the side to which the rod leans. At one instant, take the angle $\theta$ with
+$\tan\theta=2$, a friction coefficient $\mu=1.6$, and no rotation. If the end stays on
+the floor, the equations of motion require a normal force $N=-3.125\,mg$: the floor would have to
+pull. If the end leaves the floor, then $N=0$, and gravity accelerates the end into the floor. Both
+options are impossible, so rigid-body mechanics with Coulomb friction has no answer
+(Figure~\ref{fig:overview}).
+
+\begin{figure}[t]
+\centering
+\newcommand{\scene}{%
+  \fill[black!8] (-1.5,-0.22) rectangle (2.9,0);
+  \draw[thick] (-1.5,0) -- (2.9,0);}
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},every node/.style={font=\small}]
+  \begin{scope}
+    \scene
+    \draw[line width=4pt,black!30,line cap=round] (0,0) -- (63.43:2.5);
+    \draw[->,very thick,red!75!black] (0,0) -- (0,-1.05) node[right] {$N=-3.125\,mg$};
+    \fill (0,0) circle (2pt);
+    \node[anchor=north,align=center] at (0.7,-1.3) {\textbf{The end stays on the floor.}\\
+      The floor would have to pull.};
+  \end{scope}
+  \begin{scope}[xshift=7.2cm]
+    \scene
+    \draw[line width=4pt,black!30,line cap=round] (0,0) -- (63.43:2.5);
+    \draw[->,very thick,red!75!black] (0,0) -- (0,-1.05) node[right] {$\dot v=-g$};
+    \fill (0,0) circle (2pt);
+    \node[anchor=north,align=center] at (0.7,-1.3) {\textbf{The end leaves the floor, $N=0$.}\\
+      The end would accelerate into the floor.};
+  \end{scope}
+\end{tikzpicture}
+\caption{The paradox for a uniform rod with $\tan\theta=2$, $\mu=1.6$ and no rotation, whose lower end
+slides to the left. The arrows show the force that would act on the end (left) and the acceleration it
+would have (right).}
+\label{fig:overview}
+\end{figure}
+
+
+This is the Painlev\'e paradox \cite{painleve1895}. Champneys and V\'arkonyi \cite{champneys2016} review its history and its modern theory. It limits what rigid-body models can predict, and it
+is one reason why the existence of solutions is a delicate question in contact dynamics \cite{lotstedt1982,stewart2000}. Three questions arise.
+
+\begin{enumerate}
+\item \emph{When does it occur?} For which angles, angular velocities and friction coefficients is there no consistent contact force?
+\item \emph{Which motions reach it?} A state can exist on paper without ever being reached. G\'enot and Brogliato \cite{genot1999} showed for the uniform rod that the
+  contact force of a sliding motion can become infinite only above a second critical value, $\muC=8/(3\sqrt3)\approx1.54$, which is larger than $4/3$. Kristiansen and Hogan \cite{kristiansen2018} determined $\muC$ for a large class of rigid bodies.
+\item \emph{What can follow?} One proposal is an impact without collision: the contact force acts like a blow and changes the velocities at once. Stewart \cite{stewart1998} turned this idea into an existence
+  theorem for a large class of systems, as the limit of a time-stepping method.
+\end{enumerate}
+
+We answer all three questions in the proof assistant Lean~4 \cite{lean4} with its library Mathlib \cite{mathlib}, for a planar body with one fixed contact point.
+
+\paragraph{Why formalize it?} The arguments are short, but they depend on signs: the direction of sliding, the direction of friction, the sign of the moment, and the side on
+which the floor acts. An error in any of them gives a different theorem that may look just as
+plausible. They also have many borderline cases, in which an inequality of the generic argument becomes an equality. A proof assistant forces each sign to be written down and each case to be treated.
+
+\paragraph{Contributions.} All of the following are proved in Lean.
+\begin{itemize}
+\item A definition of a consistent contact at one instant, the threshold $\muP(\theta)$ of the paradox with its minimum, and a complete count of the solutions including the boundary cases (Section~\ref{sec:instant}).
+\item A definition of sliding motions in time and the theorem that a motion can reach the threshold, and that its force can diverge, exactly for $\mu>\muC$, for every radius of gyration (Section~\ref{sec:reach}). The proof needs no
+  linearization and no centre manifold. Its core is the differential equation of the contact force.
+\item The theorem that a paradoxical state admits no classical motion, an explicit formula for the impulse that stops the contact point, and a continuation theorem for every initial state with an acute angle (Section~\ref{sec:continue}). We build the motion
+  directly from the contact modes, without a limit of time steps, and treat the borderline states with analytic functions.
+\end{itemize}
+
+\paragraph{What is not new.} The reduction to one linear complementarity problem, the threshold, the value $4/3$ and the distinction between inconsistent and indeterminate states are found in \cite{champneys2016}. The value of $\muC$ is due to
+\cite{genot1999,kristiansen2018}. That the paradox disappears when velocities may jump is Stewart's result, for a much larger class of systems. New are the formal development and, as far as we know, the form of the proofs in
+Sections~\ref{sec:reach} and~\ref{sec:continue}. We searched arXiv, GitHub and the web in December 2026 and found no earlier formalization of the paradox or of motions with contact and friction. Such a search cannot exclude that one exists.
+
+Results marked (Lean) are proved in Lean; the proofs in the text are for the reader. Appendix~\ref{app:names} gives the name of
+each formal statement.
+
+\section{Model}\label{sec:model}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},scale=1.05]
+  \fill[black!8] (-2.6,-0.25) rectangle (4.6,0);
+  \draw[thick] (-2.6,0) -- (4.6,0);
+  \draw[line width=4pt,black!30,line cap=round] (0,0) -- (50:4.4);
+  \draw[densely dashed] (0,0) -- (50:2.2);
+  \draw (0.9,0) arc (0:50:0.9);
+  \node at (25:1.2) {$\theta$};
+  \node[anchor=south east] at (50:1.35) {$\ell$};
+  \fill (50:2.2) circle (2pt);
+  \node[anchor=west] at ([xshift=4pt]50:2.2) {centre of mass};
+  \draw[->,thick] (50:2.2) -- ++(0,-0.95) node[right] {$mg$};
+  \draw[->,thick] (0,0) -- (0,1.5) node[left] {$N$};
+  \draw[->,thick] (0,0) -- (1.7,0) node[below=3pt] {$F$};
+  \draw[->] (-0.5,0.3) -- (-1.7,0.3) node[midway,above] {$u<0$};
+  \fill (0,0) circle (2pt);
+  \node[anchor=north] at (0,-0.25) {$P$};
+\end{tikzpicture}
+\caption{The body, here a rod, with the forces that act on it. The velocity of $P$ is $(u,v)$; for $u<0$
+friction acts to the right.}
+\label{fig:model}
+\end{figure}
+
+
+A rigid body of mass $m>0$ moves in a vertical plane above a horizontal floor. One point $P$, which is fixed in the body, touches the floor (Figure~\ref{fig:model}). The centre of mass has distance $\ell>0$ from $P$, and the line
+from $P$ to it makes the angle $\theta$ with the floor. The moment of inertia about
+the centre of mass is $mr^2$ with the radius of gyration $r>0$; a uniform rod of length $2\ell$ has $r=\ell/\sqrt3$. The gravitational acceleration is
+$g>0$ and the friction coefficient $\mu\ge0$. We write $\omega=\dot\theta$, $(u,v)$ for the velocity of $P$ along and normal to the floor, and $y$ for its height, so
+$\dot y=v$.
+
+The centre of mass is at the position $\ell(\cos\theta,\sin\theta)$ relative to $P$, and two time derivatives give its acceleration. The contact force $(F,N)$ has the moment $\ell(F\sin\theta-N\cos\theta)$ about it. The Newton--Euler equations are therefore
+\begin{align}
+m\,(\dot u-\ell\omega^2\cos\theta-\ell\dot\omega\sin\theta)&=F,\label{eq:x}\\
+m\,(\dot v+\ell\dot\omega\cos\theta-\ell\omega^2\sin\theta)&=N-mg,\label{eq:y}\\
+mr^2\dot\omega&=\ell(F\sin\theta-N\cos\theta).\label{eq:moment}
+\end{align}
+They are part of the formal definitions; their derivation is given here only in the text.
+
+Let $q=\ell^2/r^2$. Two quantities occur in all three parts of the paper:
+\begin{equation}\label{eq:Db}
+D=g-\ell\omega^2\sin\theta,\qquad b_\tau=b_\tau(\theta)=1+q\cos\theta\,(\cos\theta-\tau\sin\theta).
+\end{equation}
+Without contact force $P$ has the vertical acceleration $-D$. The number $b_\tau$ measures how the floor acts on $P$ if $F=\tau N$. The normal force pushes the body up, but for large $\tau$ friction turns the body and thereby moves $P$ down.
+
+\section{When does the paradox occur?}\label{sec:instant}
+
+\subsection{Consistent contact at one instant}
+
+We look at one instant. The angle $\theta\in(0,\pi/2)$ and the angular velocity $\omega$ are given, $P$ is on the floor with $v=0$, and it slides in the negative direction, $u<0$. The unknowns are the
+accelerations $\dot u,\dot v,\dot\omega$ and the forces $N,F$. Friction acts against the sliding direction. The floor does not pull, $P$ does not accelerate into the floor, and a force acts only if $P$ does not
+accelerate away. So the conditions are
+\begin{equation}\label{eq:contact}
+F=\mu N,\qquad N\ge 0,\qquad \dot v\ge 0,\qquad N\dot v=0.
+\end{equation}
+A \emph{consistent solution} is a tuple $(\dot u,\dot v,\dot\omega,N,F)$ that satisfies \eqref{eq:x}--\eqref{eq:moment} and \eqref{eq:contact}. The last condition is essential for the meaning of the paradox. If one only asked for maintained
+contact, $\dot v=0$ and $N\ge0$, the absence of a solution might simply mean that the body lifts
+off. Condition \eqref{eq:contact} allows lift-off, so its failure leaves no option. In Lean, \lean{l} stands for $\ell$, and \lean{a}, \lean{aₙ}, \lean{α} for $\dot u$, $\dot v$, $\dot\omega$:
+
+\snippet{defs}
+
+\subsection{Reduction to one unknown}
+
+Let
+\[
+\muP(\theta)=\frac{r^2+\ell^2\cos^2\theta}{\ell^2\sin\theta\cos\theta}.
+\]
+
+\begin{lemma}[Lean]\label{lem:reduction}
+Equations \eqref{eq:x}--\eqref{eq:moment} and $F=\mu N$ imply $m\dot v=b_\mu N-mD$. Conversely, for every real $N$ there
+is exactly one tuple $(\dot u,\dot v,\dot\omega,F)$ that satisfies them. Moreover,
+\[
+b_\mu=q\sin\theta\cos\theta\,\bigl(\muP(\theta)-\mu\bigr),
+\]
+so $b_\mu$ is positive, zero or negative exactly when $\mu$ is below, at or above $\muP(\theta)$.
+\end{lemma}
+\begin{proof}
+Equation \eqref{eq:moment} gives
+$m\dot\omega=(\ell/r^2)\,N(\mu\sin\theta-\cos\theta)$. Inserting this into \eqref{eq:y} yields the formula
+for $\dot v$. For given $N$ the equations determine $F$, $\dot\omega$, $\dot v$ and $\dot u$ in this order. The last formula follows from the definition of $\muP$.
+\end{proof}
+
+So consistent solutions correspond to the numbers $N$ with
+\begin{equation}
+  N\ge0,\qquad b_\mu N-mD\ge0,\qquad N(b_\mu N-mD)=0, \label{eq:lcp}
+\end{equation}
+a linear complementarity problem \cite{cottle2009} in one variable. If $b_\mu<0$, the harder the floor pushes, the faster $P$ accelerates downwards.
+
+\needspace{18\baselineskip}
+\subsection{Counting the solutions}
+
+\begin{theorem}[Lean]\label{thm:count}
+For $m,r,\ell>0$, $0<\theta<\pi/2$ and real $g,\mu,\omega$, the consistent solutions are the following.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & $\mu<\muP(\theta)$ & $\mu=\muP(\theta)$ & $\mu>\muP(\theta)$\\
+\midrule
+$D>0$ (slow rotation) & one, $N=mD/b_\mu$ & none & none\\
+$D=0$ & one, $N=0$ & every $N\ge0$ & one, $N=0$\\
+$D<0$ (fast rotation) & one, $N=0$ & one, $N=0$ & two, $N=0$ and $N=mD/b_\mu$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, if $D>0$, a consistent solution exists if and only if $\mu<\muP(\theta)$.
+\end{theorem}
+\begin{proof}
+A solution of \eqref{eq:lcp} has $N=0$, which requires $D\le0$, or $N>0$ and $b_\mu N=mD$. In the second
+case $b_\mu$ and $D$ are both positive, both negative, or both zero. If they are nonzero, then $N=mD/b_\mu$; if
+both vanish, every $N>0$ is allowed. Lemma~\ref{lem:reduction} translates the sign of $b_\mu$.
+\end{proof}
+
+\snippet{paradox}
+
+The Painlev\'e paradox is the entry ``none''. For slow rotation, the threshold itself belongs to the
+paradoxical range. The second form of the paradox is indeterminacy: for fast rotation above the threshold,
+both lift-off and maintained contact are consistent at this instant, and the model does not decide between
+them. Figure~\ref{fig:regions} shows the regions for the uniform rod.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/regions.pdf}
+\caption{Consistent solutions of the uniform rod. The colours come from a numerical solution of
+\eqref{eq:x}--\eqref{eq:moment} and \eqref{eq:contact}; the black curves are the boundaries of Theorem~\ref{thm:count}.
+Left: no rotation. Right: $\mu=1.6$.}
+\label{fig:regions}
+\end{figure}
+
+
+\subsection{The smallest friction coefficient}
+
+\begin{theorem}[Lean]\label{thm:min}
+For $0<\theta<\pi/2$,
+\begin{equation*}
+  \muP(\theta)\ \ge\ \mumin:=\frac{2r\sqrt{r^2+\ell^2}}{\ell^2},
+\end{equation*}
+with equality if and only if $\tan\theta=\sqrt{r^2+\ell^2}/r$. Hence, if $g>0$ and $\omega=0$, there is an
+angle $\theta\in(0,\pi/2)$ without a consistent solution if and only if $\mu\ge\mumin$.
+\end{theorem}
+\begin{proof}
+With $x=\tan\theta$ and $s=\sqrt{r^2+\ell^2}$ we have $\muP(\theta)=(r^2x^2+s^2)/(\ell^2x)$, and
+$r^2x^2+s^2-2rsx=(rx-s)^2\ge0$, with equality exactly for $x=s/r$. The angle $\arctan(s/r)$ lies in
+$(0,\pi/2)$, so the minimum is attained. The second claim follows from Theorem~\ref{thm:count}, because $D=g>0$ for $\omega=0$.
+\end{proof}
+
+For the uniform rod, $r=\ell/\sqrt3$ gives $s=2r$, so $\mumin=4/3$ at $\tan\theta=2$. A friction
+coefficient of $4/3$ is large, but $\mumin$ tends to zero with $r/\ell$: bodies whose mass is
+concentrated near the centre show the paradox at small friction, for suitable angles \cite{champneys2016}.
+
+\section{Which sliding motions reach it?}\label{sec:reach}
+
+\subsection{Results}
+
+We now follow a motion during which $P$ stays on the floor and slides in the negative direction. A \emph{sliding motion} on a bounded time interval $(t_0,T)$, $t_0<T$, consists of functions $\theta,\omega,u,N$
+with $0<\theta<\pi/2$, $\dot\theta=\omega$, $u<0$ and $N\ge0$ that satisfy
+\eqref{eq:x}--\eqref{eq:moment} with $\dot v=0$ and $F=\mu N$ at every instant. Nothing is assumed about the
+continuity of $N$ or about the motion at the time $T$. By Lemma~\ref{lem:reduction},
+\begin{equation}\label{eq:nb}
+\frac Nm\,b_\mu(\theta)=D .
+\end{equation}
+A motion \emph{reaches the threshold} if $\theta(t)\to\ts$ as $t\to T$ for some $\ts\in(0,\pi/2)$ with
+$\muP(\ts)=\mu$, that is, $b_\mu(\ts)=0$. By \eqref{eq:nb} this is the
+configuration in which the force can become infinite. In Lean the velocity $u$ of $P$ is called \lean{v}. The structure \lean{SlidingContact} is the one of Section~\ref{sec:instant}, and its argument \lean{0} says that $\dot v=0$.
+
+\snippet{sliding}
+\snippet{reaches}
+
+Here \lean{Ioo t₀ T} is the open interval, \lean{Tendsto} expresses convergence, \lean{𝓝[<] T} stands for times that
+approach $T$ from below, \lean{atTop} for $+\infty$, and \lean{∀ᶠ} below for ``at all times close enough to $T$''. Let
+\[
+\muC=\frac2{\sqrt3}\,\mumin=\frac{4r\sqrt{r^2+\ell^2}}{\sqrt3\,\ell^2},
+\]
+which is $8/(3\sqrt3)$ for the uniform rod. The following results hold for every real $\mu$.
+
+\begin{theorem}[Lean]\label{thm:reach}
+Let $m,r,\ell,g>0$. Some sliding motion reaches the threshold if and only if $\mu>\muC$. Moreover, for
+$\mu\le\muC$ every sliding motion satisfies $\muP(\theta(t))\ne\mu$ at all times.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:force}
+Let $m,r,\ell,g>0$. Some sliding motion on a bounded time interval $(t_0,T)$ has $N(t)\to\infty$ as
+$t\to T$ if and only if $\mu>\muC$. For $\mu\le\muC$ the normal force of every sliding motion on
+$(t_0,T)$ is bounded near $T$.
+\end{theorem}
+
+\snippet{reach}
+
+Friction coefficients between $\mumin$ and $\muC$ therefore allow inconsistent states, but a sliding
+motion cannot arrive at them through the threshold. The interval is short: $\muC/\mumin=2/\sqrt3\approx1.15$ for
+every body. Figure~\ref{fig:orbits} shows a value of $\mu$ on each side of $\muC$.
+
+The inconsistent states with $\mu>\muP(\theta)$ have a second boundary, where $D=0$ and $b_\mu<0$.
+Theorem~\ref{thm:reach} does not exclude it. A motion with $\omega<0$ can arrive there for every $\mu>\mumin$: at such a
+point $N=0$ and $\dot\omega=0$, so $\dot D=-\ell\omega^3\cos\theta>0$, and $D$ was negative just
+before, with $N>0$. The contact force then tends to zero, not to infinity. This remark is not part of the formalization.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/orbits.pdf}
+\caption{Numerical sliding motions of the uniform rod, for which $\muC\approx1.54$. The vertical line is the
+smaller angle $\ts$ with $\muP(\ts)=\mu$. On the dashed curve $g=\ell\omega^2\sin\theta$, so the contact
+force vanishes, except at the marked point, where \eqref{eq:nb} reads $0=0$ and leaves the force open. The force of the blue motions vanishes
+before the threshold; orange motions come closer than $10^{-10}$ to the threshold angle with a positive force. In the left panel some blue motions end very close
+to the marked point.}
+\label{fig:orbits}
+\end{figure}
+
+
+\subsection{The equation of the contact force}
+
+We write $n=N/m$ and $\gamma(\theta)=(\ell/r^2)(\mu\sin\theta-\cos\theta)$. By \eqref{eq:moment} and
+\eqref{eq:x},
+\begin{equation}\label{eq:rates}
+\dot\omega=\gamma(\theta)\,n,\qquad \frac{d}{dt}(u-\ell\omega\sin\theta)=\mu n .
+\end{equation}
+The second equation says that friction pushes the centre of mass in the positive direction.
+
+\begin{lemma}[Lean]\label{lem:force}
+Where $b_\mu(\theta)\ne0$, the normal force is differentiable and
+\begin{equation}\label{eq:force}
+\dot n=-\frac{\omega}{b_\mu(\theta)}\bigl(\ell\omega^2\cos\theta+n\,E(\theta)\bigr)+\omega n\,X(\theta),
+\end{equation}
+where
+\[
+E(\theta)=\frac{3\sin^2\theta-(1+q)\cos^2\theta}{\sin\theta\cos\theta},\qquad
+X(\theta)=\frac{3\sin^2\theta-\cos^2\theta}{\sin\theta\cos\theta}.
+\]
+\end{lemma}
+\begin{proof}
+A prime denotes the derivative with respect to $\theta$. Differentiate $n=D/b_\mu(\theta)$ and insert $\dot\omega=\gamma(\theta)n$. The factor of
+$-\omega n/b_\mu$ is $2\ell \gamma(\theta)\sin\theta+b_\mu'(\theta)$, which equals $E(\theta)-b_\mu(\theta)X(\theta)$.
+\end{proof}
+
+The friction coefficient has disappeared from $E$, whose sign changes at $\tan^2\theta=(1+q)/3$.
+
+\begin{lemma}[Lean]\label{lem:angle}
+If $\ts\in(0,\pi/2)$ and $\muP(\ts)=\mu\le\muC$, then $\tan^2\ts\ge(1+q)/3$. If $\mu>\muC$, then some $\ts\in(0,\pi/2)$ has
+$\muP(\ts)=\mu$ and $\tan^2\ts<(1+q)/3$.
+\end{lemma}
+\begin{proof}
+With $x=\tan\theta$, the equation $\muP(\theta)=\mu$ reads $x^2-\mu qx+(1+q)=0$. At $x_0=\sqrt{(1+q)/3}$ the left side is
+$4(1+q)/3-\mu qx_0$, which vanishes for $\mu=\muC$ and is negative for $\mu>\muC$. In the second case there is a root in
+$(0,x_0)$. For $\mu\le\muC$ a root satisfies $x^2+(1+q)\le\muC qx$, that is $(x-x_0)(x-3x_0)\le0$, hence
+$x\ge x_0$.
+\end{proof}
+
+\subsection{No motion reaches the threshold for \texorpdfstring{$\mu\le\muC$}{mu <= muC}}\label{sec:unreach}
+
+Suppose that $\theta(t)\to\ts$ with $b_\mu(\ts)=0$ and $\mu\le\muC$, and first that $\theta\ne\ts$ before $T$.
+Then the motion approaches $\ts$ from one side. Let $\delta=|\theta-\ts|$. All statements below hold for
+times close to $T$, and $c,c',M$ denote positive constants. Since $b_\mu(\ts)=0$, we have $\gamma(\ts)>0$, so
+$\omega$ is nondecreasing by \eqref{eq:rates}. The motion moves towards $\ts$; therefore $\omega$ does
+not vanish, $\dot\delta=-|\omega|$, and $|b_\mu(\theta)|\le K\delta$ for some $K>0$.
+
+\emph{Case 1: $\omega/b_\mu>0$.} Here $\ell\omega^2\cos\theta\ge c$: if $\omega>0$ because $\omega$ is
+nondecreasing, and if $\omega<0$ because then $b_\mu<0$ and \eqref{eq:nb} gives $\ell\omega^2\sin\theta\ge g$.
+Lemma~\ref{lem:angle} and the factorization
+\[
+b_\mu(\theta)=\cos^2\theta\,(\tan\theta-\tan\ts)\Bigl(\tan\theta-\frac{1+q}{\tan\ts}\Bigr)
+\]
+show that $E/|b_\mu|\ge-M$. Indeed, if $E(\ts)>0$ the quotient is positive near $\ts$; this includes the double zero of $b_\mu$ at
+$\mu=\mumin$. If $E(\ts)=0$, then $\mu=\muC$ and $\ts$ is a simple zero of both $E$ and $b_\mu$. Since $X$ is bounded near $\ts$, \eqref{eq:force} gives, with a
+larger $M$,
+\[
+\frac{d}{dt}\bigl(n\,e^{M\delta}\bigr)\le-\frac{c\,|\omega|}{K\delta}=\frac cK\,\frac{d}{dt}\log\delta .
+\]
+The right side integrates to $-\infty$, so $n$ becomes negative, a contradiction.
+
+\emph{Case 2: $\omega/b_\mu<0$.} By \eqref{eq:nb}, $D=nb_\mu$. Its derivative is
+$-\omega\,(2\ell\dot\omega\sin\theta+\ell\omega^2\cos\theta)$, where the bracket is positive. So $\dot D$ has the sign of $-\omega$, which is the sign of $b_\mu$, and $D$
+has this sign or vanishes. Hence $|D|$ is strictly increasing, $|D|\ge c$ close to $T$, and $n\ge c/(K\delta)$. The velocity
+$\omega$ is bounded: if $\omega<0$ because it is nondecreasing, and if $\omega>0$ because $u<0$ and
+\eqref{eq:rates} bound $\ell\omega\sin\theta$ from above. Hence
+$\dot\omega=\gamma(\theta)n\ge c'|\omega|/\delta=-c'\frac{d}{dt}\log\delta$, and $\omega$ is unbounded, a
+contradiction.
+
+It remains to exclude that $\theta(t_1)=\ts$ at some time $t_1<T$. At such a time \eqref{eq:nb} gives
+$\ell\omega^2\sin\theta=g$, so $\omega\ne0$ and $\theta\ne\ts$ shortly before $t_1$. The argument above, applied with $t_1$ in place of
+$T$, gives a contradiction. This proves one half of Theorem~\ref{thm:reach}, including $\mu=\muC$.
+
+\subsection{Some motions reach the threshold for \texorpdfstring{$\mu>\muC$}{mu > muC}}\label{sec:construct}
+
+Take $\ts$ with $E(\ts)<0$ from Lemma~\ref{lem:angle}. To the left of $\ts$ we have $b_\mu>0$, and
+$2\ell\gamma\sin\theta+b_\mu'\le-k$ and $\gamma\ge k$ near $\ts$ for some $k>0$. As a function of the angle, $z=\omega^2$ satisfies the linear equation
+\begin{equation}\label{eq:z}
+\frac{dz}{d\theta}=2\gamma(\theta)\,\frac{g-\ell z\sin\theta}{b_\mu(\theta)},
+\end{equation}
+which has a solution on an interval $(\theta_1,\ts)$ with $b_\mu>0$ for each initial value $z(\theta_0)$, $\theta_1<\theta_0<\ts$. We need a solution
+with positive force $n=(g-\ell z\sin\theta)/b_\mu$ up to $\ts$. Let $\kappa=2g/k^2$, with $k$ so small that also
+$\sin\theta\cos\theta\ge k$. The function $w=g-\ell z\sin\theta-\kappa b_\mu$ satisfies a linear differential
+inequality $w'\ge p\,w$ on $[\theta_0,\ts)$ with the continuous function $p=\cot\theta-2\ell\gamma\sin\theta/b_\mu$, because the terms without $w$ add up to
+$-\kappa(2\ell\gamma\sin\theta+b_\mu')-(g-\kappa b_\mu)\cot\theta\ge\kappa k-g/k>0$. Choose $\theta_0$ so close to $\ts$ that $\kappa b_\mu(\theta_0)<g$, and
+$z(\theta_0)>0$ with $w(\theta_0)=0$. Then $w\ge0$, that is $n\ge\kappa$, on $[\theta_0,\ts)$, and $z$ is
+nondecreasing and positive. Moreover $n'\ge g/(kb_\mu)$ there, and $b_\mu\le K(\ts-\theta)$; the integral of $1/(\ts-\theta)$ diverges, so $n\to\infty$.
+
+Finally $dt=d\theta/\sqrt z$ defines time as a function of the angle, with a finite value at $\ts$ since
+$z\ge z(\theta_0)$. Its inverse is $\theta(t)$. The integral of $n$ over time is finite, because $\dot\omega\ge kn$ and
+$\ell\omega^2\sin\theta\le g$ bounds $\omega$. A sufficiently negative initial velocity of $P$ therefore keeps $u<0$ up to the end. This
+completes Theorem~\ref{thm:reach} and gives one direction of Theorem~\ref{thm:force}.
+
+\subsection{Boundedness of the force}
+
+\begin{lemma}[Lean]\label{lem:limit}
+For every sliding motion on a bounded interval $(t_0,T)$, $\omega$ is bounded near $T$ and $\theta(t)$ has a
+limit as $t\to T$.
+\end{lemma}
+\begin{proof}
+If $\gamma(\theta)<0$ then $b_\mu(\theta)\ge1$, so $n\le g$ by \eqref{eq:nb}. Hence $\dot\omega$ is bounded from below, and so is
+$\omega$. For $\mu\le0$ we have $\gamma<0$, and $\omega$ does not increase. Let $\mu>0$, fix a time $s$ and let
+$A=|u(s)-\ell\omega(s)\sin\theta(s)|$. After $s$, \eqref{eq:rates} and $u<0$ give $\ell\omega\sin\theta\le A$. Where $\omega$ increases,
+$\gamma(\theta)>0$, that is $\cos\theta<\mu\sin\theta$, so $\sin\theta>1/(1+\mu)$ and, if $\omega\ge0$, $\omega\le A(1+\mu)/\ell$. Hence $\omega$ cannot increase above
+this level and stays below $\max\{\omega(s),A(1+\mu)/\ell\}$. A bounded $\omega$ gives a limit of $\theta$.
+\end{proof}
+
+Let $\mu\le\muC$ and let $\ts\in[0,\pi/2]$ be the limit of $\theta$. Then $b_\mu(\ts)\ne0$: inside $(0,\pi/2)$ by
+Theorem~\ref{thm:reach}, and at the ends because $b_\mu(0)=1+q$ and $b_\mu(\pi/2)=1$. By \eqref{eq:nb}, $n$ is bounded
+near $T$. This proves Theorem~\ref{thm:force}.
+
+
+\section{What can follow?}\label{sec:continue}
+
+We call a state with $y=v=0$ and an acute angle \emph{paradoxical} if
+\begin{equation}\label{eq:paradox}
+u<0,\qquad b_\mu\le0,\qquad D>0 .
+\end{equation}
+By Theorem~\ref{thm:count} these are the sliding states without consistent solution.
+
+\subsection{Impulses}\label{sec:step}
+
+A time step of length $h$ leads from the velocities $(\omega,u,v)$ to $(\omega',u',v')$. The impulses $(\Lambda_t,\Lambda_n)$ of the contact force during the step are unknown, and the angle and the
+centripetal terms are taken at the beginning of the step:
+\begin{align}
+m\,(u'-u-h\,\ell\omega^2\cos\theta-\ell(\omega'-\omega)\sin\theta)&=\Lambda_t,\label{eq:sx}\\
+m\,(v'-v+\ell(\omega'-\omega)\cos\theta-h\,\ell\omega^2\sin\theta)&=\Lambda_n-h\,mg,\label{eq:sy}\\
+mr^2(\omega'-\omega)&=\ell(\Lambda_t\sin\theta-\Lambda_n\cos\theta).\label{eq:sm}
+\end{align}
+The impulses obey
+\begin{equation}\label{eq:implaws}
+\Lambda_n\ge0,\quad v'\ge0,\quad \Lambda_nv'=0,\qquad |\Lambda_t|\le\mu\Lambda_n,\quad
+\Lambda_t=\mu\Lambda_n\text{ if }u'<0,\quad \Lambda_t=-\mu\Lambda_n\text{ if }u'>0,
+\end{equation}
+with the velocities at the end of the step. For $h=0$ the terms with gravity and $\omega^2$ drop out, and \eqref{eq:sx}--\eqref{eq:implaws} are the laws of an inelastic impact with
+friction: they relate the velocities before and after a jump at one instant.
+
+\begin{theorem}[Lean]\label{thm:step}
+Let $m,r>0$ and $\mu\ge0$. For all $\theta,\omega,u,v,h$ the step has a solution. If $v=0$, $h>0$ and $D>0$, there is only one.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:limit}
+Let $0<\theta<\pi/2$, $u<0$, $v=0$ and $D>0$. If $b_\mu\le0$, the solutions of the steps satisfy $u'=v'=0$ for all small $h>0$, and
+\begin{equation}\label{eq:stop}
+\Lambda_n\to\Lambda^*=\frac{m\ell^2\sin\theta\cos\theta}{r^2+\ell^2}\,|u|>0\qquad(h\downarrow0).
+\end{equation}
+If $b_\mu>0$, then $u'<0$ and $\Lambda_n=h\,mD/b_\mu$ for all small $h>0$.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:jump}
+A step with $h=0$ does not increase the kinetic energy. If $u<0$, $v=0$, $0<\theta<\pi/2$ and $b_\mu\le0$, there is one with $\Lambda_n=\Lambda^*$ and
+$u'=v'=0$.
+\end{theorem}
+
+So in the ordinary case the impulse is the contact force times the length of the step. In the paradoxical case it does not become
+small with the step: a finite impulse stops the point $P$, although $P$ does not hit the floor. The angular velocity jumps to $\omega'=\omega+\ell\sin\theta\,|u|/(r^2+\ell^2)$, and the body loses the energy
+$mu^2(r^2+\ell^2\cos^2\theta)/(2(r^2+\ell^2))$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:step}--\ref{thm:jump}]
+Eliminating $\omega'$ gives
+\[
+u'=\hat u+A\Lambda_t+B\Lambda_n,\qquad v'=\hat v+B\Lambda_t+C\Lambda_n,
+\]
+where $\hat u=u+h\ell\omega^2\cos\theta$ and $\hat v=v-hD$ are the final velocities without contact, and
+$mA=1+q\sin^2\theta$, $mB=-q\sin\theta\cos\theta$, $mC=1+q\cos^2\theta$. This matrix is positive definite, with $\Delta=AC-B^2>0$, and $m(C+\tau B)=b_\tau$.
+If $\hat v\ge0$, zero impulses solve the step. Let $\hat v<0$. Then $v'=0$, since $v'>0$ would imply zero impulses, and $\Lambda_n>0$. Let
+\[
+L=\hat u(C+\mu B)-(A\mu+B)\hat v,\qquad R=\hat u(C-\mu B)+(A\mu-B)\hat v .
+\]
+If $P$ slides to the left at the end, then $\Lambda_t=\mu\Lambda_n$, and $v'=0$ gives $\Lambda_n(C+\mu B)=-\hat v$ and $u'(C+\mu B)=L$. So this solution exists if and only if
+$C+\mu B>0$ and $L<0$, and it is unique. In the same way there is a solution that slides to the right if and only if $C-\mu B>0$ and $R>0$. The solution with
+$u'=v'=0$ is
+\[
+\Lambda_t=\frac{B\hat v-C\hat u}{\Delta},\quad \Lambda_n=\frac{B\hat u-A\hat v}{\Delta},\qquad\text{with}\quad
+\Delta(\mu\Lambda_n-\Lambda_t)=L,\quad \Delta(\mu\Lambda_n+\Lambda_t)=-R ,
+\]
+and it satisfies $|\Lambda_t|\le\mu\Lambda_n$ if and only if $L\ge0\ge R$. The identity
+\begin{equation}\label{eq:LR}
+R\,(C+\mu B)=L\,(C-\mu B)+2\mu\Delta\hat v
+\end{equation}
+decides between the three cases. At least one of $C\pm\mu B$ is positive, since $C>0$. If $C+\mu B\le0$, then $C-\mu B>0$ and $\mu>0$, and \eqref{eq:LR} shows that $R\le0$ implies $L>0$; so $P$ slides to the right if $R>0$ and stops if
+$R\le0$. The case $C-\mu B\le0$ is symmetric. If both are positive, $L<0$ implies $R\le0$ for $\mu>0$, and $R<0$ for $\mu=0$; so exactly one of $L<0$, $R>0$ and $L\ge0\ge R$ holds. For $\mu=0$ and $L=R=0$ we have $\hat u=-B\Lambda_n$ with
+$\Lambda_t=0$, and $\Lambda_n=-\hat v/C>0$. This proves
+Theorem~\ref{thm:step}.
+
+Under the hypotheses of Theorem~\ref{thm:limit}, $\hat v=-hD<0$ and $\hat u<0$ for small $h$. If $C+\mu B\le0$, $P$ does not slide to the left, and it does not slide to the
+right because then $\mu>0$, $C-\mu B>0$, $B<0$ and $R<0$. So $P$ stops, and $\Lambda_n=(B\hat u-A\hat v)/\Delta$ tends to $Bu/\Delta=\Lambda^*$. If $C+\mu B>0$, then
+$L\to u(C+\mu B)<0$, and $P$ slides to the left with $\Lambda_n=hD/(C+\mu B)$.
+
+For Theorem~\ref{thm:jump}, the impulses $\Lambda_n=\Lambda^*$ and $\Lambda_t=m(r^2+\ell^2\cos^2\theta)|u|/(r^2+\ell^2)$ solve \eqref{eq:sx}--\eqref{eq:sm} with $h=0$ and
+$u'=v'=0$, whatever the sign of $D$. Their quotient $\Lambda_t/\Lambda_n=\muP(\theta)$ is at most $\mu$ because $b_\mu\le0$. For the energy, let $\mathcal E$ and $\mathcal E'$ be the kinetic energies before and after the jump. The equations give
+$\mathcal E'-\mathcal E=\Lambda_tu'+\Lambda_nv'-K$, where $K\ge0$ is the kinetic energy of the velocity differences. By \eqref{eq:implaws} the
+first term is not positive and the second is zero.
+\end{proof}
+
+
+\subsection{Motions}
+
+After a jump $P$ may stick, slide in either direction or lift off. We therefore need the full contact laws
+\begin{equation}\label{eq:laws}
+y\ge0,\quad N\ge0,\quad Ny=0,\qquad |F|\le\mu N,\quad F=\mu N\text{ if }u<0,\quad F=-\mu N\text{ if }u>0 .
+\end{equation}
+A \emph{motion} on $[0,T)$, $T>0$, consists of functions $\theta,\omega,u,v,y,N,F$ that satisfy
+$\dot\theta=\omega$, $\dot y=v$, \eqref{eq:x}--\eqref{eq:moment} and \eqref{eq:laws} at every instant, where the derivatives at $0$ are one-sided.
+In particular $u$, $v$ and $\omega$ are differentiable, so this is a classical motion without jumps. Nothing is assumed about the continuity of $N$ and $F$. The formal definition \lean{ContactMotion} is in Appendix~\ref{app:names}. The model constrains only the point $P$. That the other points of the body stay above the floor is an
+additional assumption; for a straight rod it holds as long as the angle is acute.
+
+\begin{theorem}[Lean]\label{thm:no}
+From a paradoxical state no motion exists, for any $T>0$.
+\end{theorem}
+
+\begin{theorem}[Lean]\label{thm:main}
+Let $m,r,\ell,g>0$, $\mu\ge0$, $0<\theta_0<\pi/2$ and $y_0=0$, and let $\omega_0$, $u_0$, $v_0$ be arbitrary. There is a jump
+$(\omega_0,u_0,v_0)\mapsto(\omega',u',v')$ that obeys \eqref{eq:implaws} with $h=0$ and does not increase the kinetic energy, and there is a
+motion on some interval $[0,T)$, $T>0$, that starts from $(\theta_0,\omega',u',v')$ with $y=0$. The velocities do not change in the jump, unless $v_0<0$ or
+\[
+v_0=0,\qquad u_0<0,\qquad b_\mu\le0,\qquad\text{and}\quad D>0\ \text{ or }\ (D=0\text{ and }\omega_0<0).
+\]
+\end{theorem}
+
+\snippet{nomotion}
+\snippet{main}
+
+In Lean, \lean{contactCoeff r l \textmu{} θ₀} is $b_\mu$ and \lean{press l g θ₀ ω₀} is $D$. So a jump is used only when $P$ hits the floor, when the state is
+paradoxical, and in the limiting case $D=0$, $\omega_0<0$, where $D$ becomes positive at once; we do not claim that the jump is necessary in this last case.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/modes.pdf}
+\caption{How a uniform rod with its end on the floor continues, for $\mu=1.6$. Left: the end slides to the left. In the
+orange region the only possibility is a jump, after which the end is at rest and the right panel applies, at the new angular
+velocity. Right: the end is at rest. Above the black curve $D<0$ and lift-off is possible. In the left panel, between the two angles where $b_\mu=0$, sliding is
+then possible as well; the figure shows only lift-off. The colours come from a numerical solution of
+\eqref{eq:x}--\eqref{eq:moment} and \eqref{eq:laws} at one instant and do not decide what happens on the boundary curves, where the sign of $\omega$ matters.}
+\label{fig:modes}
+\end{figure}
+
+Figure~\ref{fig:modes} shows the modes in which the rod continues. After the jump of a paradoxical state it may stick, slide to the right or
+lift off, depending on the new angular velocity $\omega'=\omega+\ell\sin\theta\,|u|/(r^2+\ell^2)$.
+
+
+\subsection{No motion from a paradoxical state}
+
+Suppose that a motion starts from a paradoxical state, and let $a=\dot v(0)$. If $a<0$, then $v<0$ and hence $y<0$ shortly after $0$, which is
+excluded. If $a>0$, then $y>0$ shortly after $0$, so $N=F=0$ there by \eqref{eq:laws}. Then $\dot\omega=0$ and
+$\dot v=-D$, and $D>0$ shortly after $0$ by continuity. So $v$ decreases from $0$, which contradicts $a>0$. If $a=0$, then \eqref{eq:y}, \eqref{eq:moment} and
+$F=\mu N$ at the time $0$ give $mD=N(0)\,b_\mu\le0$, a contradiction. This proves Theorem~\ref{thm:no}. The case $a>0$ needs an argument on
+an interval, because $N(0)$ alone could have any value.
+
+\subsection{The contact modes}
+
+A motion from a state with $y=v=0$ is built from one of three modes.
+
+\emph{Free flight.} $N=F=0$, $\omega$ is constant and $\dot v=-D$. This is a motion as long as $D\le0$.
+
+\emph{Sliding with $F=\tau N$, $\tau=\pm\mu$.} Where $b_\tau>0$, the equations with $\dot v=0$ give
+\begin{equation}\label{eq:slip}
+\frac Nm=\frac D{b_\tau},\qquad
+\dot\omega=\frac\ell{r^2}\,(\tau\sin\theta-\cos\theta)\frac D{b_\tau},\qquad
+\dot u=\frac{Q_\tau}{b_\tau},
+\end{equation}
+where $Q_\tau=b_\tau\ell\omega^2\cos\theta+D\,(q\sin\theta(\tau\sin\theta-\cos\theta)+\tau)$. The equations for $\theta$ and $\omega$ have a solution for a short time by the
+Picard--Lindel\"of theorem. It is a motion as long as $D\ge0$ and $u$ does not have the wrong sign.
+
+\emph{Sticking.} With $u=v=0$ the body is a pendulum:
+\begin{equation}\label{eq:stick}
+\dot\omega=-\frac{g\ell\cos\theta}{r^2+\ell^2},\qquad
+\frac{N}{m}=D+\ell\dot\omega\cos\theta,\qquad \frac Fm=-\ell\omega^2\cos\theta-\ell\dot\omega\sin\theta .
+\end{equation}
+This is a motion as long as $|F|\le\mu N$.
+
+\begin{lemma}[Lean]\label{lem:modes}
+Let $(F_{\mathrm s},N_{\mathrm s})$ be the force in \eqref{eq:stick}, and $\dot\omega_\tau$, $\dot\omega_{\mathrm s}$ the angular accelerations in
+\eqref{eq:slip} and \eqref{eq:stick}, all at the same $(\theta,\omega)$. Then
+\begin{align}
+mQ_\tau&=(1+q)(\tau N_{\mathrm s}-F_{\mathrm s}),\label{eq:Q}\\
+\dot\omega_\tau-\dot\omega_{\mathrm s}&=\frac{\ell\sin\theta}{r^2+\ell^2}\,\frac{Q_\tau}{b_\tau}\qquad(b_\tau\ne0),\label{eq:diff}\\
+Q_\mu\,b_{-\mu}&=Q_{-\mu}\,b_\mu+2\mu(1+q)D.\label{eq:QQ}
+\end{align}
+\end{lemma}
+
+By \eqref{eq:Q}, sticking is possible at an instant if and only if $Q_{-\mu}\le0\le Q_\mu$ (for $\mu>0$).
+
+\subsection{Choice of the mode}
+
+Let $v_0=0$, and suppose that the state is not one of those for which Theorem~\ref{thm:main} allows a jump.
+\begin{enumerate}
+\item If $D<0$, or $D=0$ and $\omega_0>0$, free flight is a motion; in the second case because $\sin\theta$ increases.
+\item Otherwise $D>0$, or $D=0$ and $\omega_0<0$. The value $D=0=\omega_0$ is impossible since $g>0$. If $D>0$, it stays positive for a short time. If $D=0$ and $\omega_0<0$, then along
+the sliding mode
+\[
+\dot D=-\ell\omega^3\cos\theta-2\ell\omega\dot\omega\sin\theta ,
+\]
+where the first term is positive and the second is a continuous multiple of $D$ by \eqref{eq:slip}. Hence $D\ge0$ for a
+short time after $0$.
+\item If $u_0>0$, sliding with $\tau=-\mu$ is a motion, since $b_{-\mu}>0$. If $u_0<0$, then $b_\mu>0$ by assumption, and sliding with $\tau=\mu$ is a motion.
+\item Let $u_0=0$. If $\mu=0$, sliding with $\tau=0$ is a motion for every sign of $u$. Let $\mu>0$.
+If $Q_{-\mu}>0$, then $\dot u>0$ in the mode $\tau=-\mu$, which is a motion. This includes $D=0$, where $Q_{-\mu}=b_{-\mu}\ell\omega_0^2\cos\theta_0>0$.
+\item Now $Q_{-\mu}\le0$ and $D>0$. If $Q_\mu\le0$, then \eqref{eq:QQ} implies $b_\mu>0$, and if in addition $Q_\mu<0$, the mode
+$\tau=\mu$ has $\dot u<0$ and is a motion. If $Q_{-\mu}<0<Q_\mu$, sticking is a motion.
+\item There remain $Q_\mu=0$ and $Q_{-\mu}=0$, which cannot hold together by \eqref{eq:QQ}.
+\end{enumerate}
+
+\subsection{The borderline states}
+
+In the last case the instant $0$ does not decide between sticking and sliding. Let $\sigma Q_\tau$ be the quantity that has to be nonnegative for sticking: $\tau=\sigma\mu$ with
+$\sigma=\pm1$, and $Q_\tau=0$ at the initial state.
+
+\begin{lemma}[Lean]\label{lem:border}
+If $b_\tau(\theta_0)>0$ and $Q_\tau(\theta_0,\omega_0)=0$, then $\sigma Q_\tau\ge0$ for a short time along the sticking mode, or $\sigma Q_\tau\le0$ for a short time along the sliding mode with ratio $\tau$.
+\end{lemma}
+\begin{proof}
+While $P$ sticks, the energy of the pendulum is constant, so $\omega^2=U(\theta)$ with
+\[
+U(\theta)=\omega_0^2+\frac{2g\ell}{r^2+\ell^2}(\sin\theta_0-\sin\theta).
+\]
+As $Q_\tau$ depends on $\omega$ only through $\omega^2$ and is affine in it, there are functions $G$, $w$ of the angle with
+\[
+Q_\tau=G(\theta)+w(\theta)\,e,\qquad e=\omega^2-U(\theta).
+\]
+Here $G$ is a polynomial in $\sin\theta$ and $\cos\theta$, hence analytic, and $G(\theta_0)=0$. In both modes the angle moves in the same direction for a short time: in the direction of $\omega_0$ if $\omega_0\neq0$, and
+downwards if $\omega_0=0$, because by \eqref{eq:diff} both modes have the same, negative, angular acceleration at the initial state. On the side of $\theta_0$ to which the angle moves, $\sigma G$ is near
+$\theta_0$ either nonnegative or strictly decreasing in $|\theta-\theta_0|$, since a zero of a nonconstant analytic function is isolated, and so are the zeros of its derivative.
+
+In the first case consider the sticking mode. There $e=0$ and $\sigma Q_\tau=\sigma G\ge0$.
+
+In the second case consider the sliding mode. There $\sigma G\le0$, and $|G|$ does not decrease in time. By \eqref{eq:diff}
+\[
+\dot e=2\omega(\dot\omega_\tau-\dot\omega_{\mathrm s})=\frac{2\omega\ell\sin\theta}{(r^2+\ell^2)\,b_\tau}\,\bigl(G+we\bigr),\qquad e(0)=0 .
+\]
+With constants $c,W>0$ that bound the factor of the bracket and $|w|$, Gr\"onwall's inequality gives $W|e(t)|\le|G(\theta(t))|(\mathrm e^{cWt}-1)\le|G(\theta(t))|$ for small $t$. So
+$we$ cannot reverse the sign of $G$, and $\sigma Q_\tau\le0$.
+\end{proof}
+
+In the first alternative sticking is a motion, because the other inequality in $Q_{-\mu}\le0\le Q_\mu$ is strict. In the second
+alternative $\dot u=Q_\tau/b_\tau$ has the sign $-\sigma$ or vanishes, so $u$ does not get the wrong sign, and sliding with ratio $\tau$ is a motion. In the numerical check of Section~\ref{sec:num} we found borderline states of both kinds, with and without sticking. So at the
+border the accelerations and forces at the initial instant do not select the mode; one has to follow their evolution.
+
+\subsection{The jump}
+
+If $v_0>0$, free flight is a motion, because $v$ stays positive for a short time. If $v_0<0$, Theorem~\ref{thm:step} with $h=0$ gives a jump, after which $v'=0$. If $u'<0$ after it, then $b_\mu>0$ by the proof of Theorem~\ref{thm:step},
+so the previous subsections apply. If $v_0=0$ and the state is one for which a jump is allowed, take the jump of Theorem~\ref{thm:jump}; after it
+$u'=0$. In all other cases no jump is needed. The energy does not increase by Theorem~\ref{thm:jump}. This proves Theorem~\ref{thm:main}.
+
+
+\section{Formalization}\label{sec:lean}
+
+The proofs are in 18 files of about 3800 lines (Table~\ref{tab:files}). They are part of a larger library on the paradox, which also treats mechanisms and bodies in space \cite{celik2026mech,celik2026space}.
+
+\begin{table}[!ht]
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Section & Files & Content\\
+\midrule
+\ref{sec:instant} & \lean{Defs}, \lean{Threshold}, \lean{Inconsistency}, & definitions, $\muP$ and $\mumin$, reduction, paradox,\\
+ & \lean{Classification}, \lean{UniformRod} & number of solutions, uniform rod\\
+\ref{sec:reach} & \lean{Critical}, \lean{Motion}, \lean{Unreachable}, & $\muC$, sliding motions, the two halves of\\
+ & \lean{Reachable}, \lean{Force}, \lean{Bounded}, \lean{Analysis} & Theorem~\ref{thm:reach}, Theorem~\ref{thm:force}, open intervals\\
+\ref{sec:continue} & \lean{ContactStep}, \lean{Impulse}, \lean{Jump}, & impulses and jumps, motions and contact modes,\\
+ & \lean{ContactMotion}, \lean{OneSided}, \lean{LocalMotion} & analytic functions, Theorems~\ref{thm:no} and~\ref{thm:main}\\
+\bottomrule
+\end{tabular}
+\caption{Files of the formal development.}
+\label{tab:files}
+\end{table}
+
+\paragraph{Counting.} Lean counts elements of sets, so we collect the normal forces of all consistent
+solutions in a set. By the uniqueness part of
+Lemma~\ref{lem:reduction} the normal force determines the rest of the solution. Counting normal
+forces therefore counts solutions. One theorem
+describes this set for each region of Theorem~\ref{thm:count}.
+
+\paragraph{Non-vacuity.} A theorem of the form ``no solution exists'' is worthless if the definition
+of a solution can never be satisfied. Theorem~\ref{thm:count} rules this out, because it also proves
+that solutions exist in all other cases. In the same way Theorem~\ref{thm:main} complements Theorem~\ref{thm:no}: from every state that is not paradoxical a motion exists, if $P$ does not hit the floor and the state is not in the limiting
+case $D=0$, $b_\mu\le0$, $\omega_0<0$, $u_0<0$. The theorem \lean{rod\_example} gives concrete values: the uniform
+rod with $m=\ell=g=1$, $\omega=0$ and $\tan\theta=2$ has a consistent solution for $\mu=1$ and none for
+$\mu=1.6$.
+
+\paragraph{Both sides at once.} In Section~\ref{sec:unreach} the motion may approach $\ts$ from below or from
+above, and $b_\mu$ may have either sign. A factor $\varepsilon=\pm1$ for the side reduces the four combinations to
+the two cases of the text, each of which is one lemma. The logarithm enters through a third: a nonnegative
+function cannot decrease as fast as $\log\delta$ when $\delta\to0$.
+
+\paragraph{Differential equations.} The construction in Section~\ref{sec:construct} needs no general existence theorem.
+A linear equation on an open interval is solved with two primitives, the comparison $w\ge0$ follows from
+the monotonicity of $w$ times an integrating factor, and the change from angle to time is an inverse function. Section~\ref{sec:continue} uses Mathlib's
+Picard--Lindel\"of theorem for $C^1$ vector fields, a form of Gr\"onwall's inequality, and the
+theorem that the zeros of an analytic function are isolated. It needs neither measure theory nor a fixed-point theorem of Brouwer's type.
+
+\paragraph{Borderline cases.} Without Lemma~\ref{lem:border} the continuation theorem would need the hypothesis $Q_{\pm\mu}\neq0$, which excludes a set of states of
+measure zero. Such a gap is easy to pass over on paper. Lean asks for it. The same holds for $\mu=\muC$ in Theorem~\ref{thm:reach} and for the equalities in Theorem~\ref{thm:count}.
+
+\paragraph{What is checked.} The library contains no \lean{sorry}, Lean's marker for a missing proof. A script verifies that
+every theorem depends only on the axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, the three standard axioms of Lean, and \lean{leanchecker} replays the
+compiled proofs in the kernel. Continuous integration repeats these checks on each change. The kernel checks the proofs. Whether the definitions describe the mechanics must be judged by reading them.
+
+\section{Numerical checks}\label{sec:num}
+
+As an independent test of the definitions, Python programs solve the linear equations \eqref{eq:x}--\eqref{eq:moment} directly, without the formulas for $b_\mu$, $\muP$, $\muC$ and $Q_\tau$ that the proofs use.
+
+\paragraph{One instant.} For each of three radii of gyration ($r=0.2\,\ell$,
+$r=\ell/\sqrt3$, $r=1.5\,\ell$) and 200\,000 random states the program tests which contact modes satisfy \eqref{eq:contact}. In every state these were the modes of Theorem~\ref{thm:count}. The boundary cases $b_\mu=0$ and $D=0$ are not tested.
+
+\paragraph{Reaching the threshold.} For the same radii we started 300 random motions
+below the smaller threshold angle for each of the values $\mu/\muC=0.9$, $0.95$, $1.1$ and $1.3$ and integrated $\theta$ and $\omega$ with a Runge--Kutta method. The velocity $u$ does not influence them, and the condition $u<0$ is not tested. A motion counts as reaching the
+threshold if the computed force is still positive when the distance to this angle falls below $10^{-10}$. For the first two values no motion did, for the last two
+some motions did. The distance matters. For $\mu=0.95\,\muC$ and $r=0.2\,\ell$, 56 of the 300 motions come closer than $10^{-6}$ before
+the force vanishes, and a program that stops there would report that they reach the threshold.
+
+\paragraph{Continuation.} For random bodies and states the program integrates every contact mode over the times $10^{-2}$, $10^{-3}$ and $10^{-4}$ (in units of
+$\sqrt{\ell/g}$) and tests the laws \eqref{eq:laws} at 21 instants with a relative tolerance of $10^{-10}$. A mode passes if it passes for one of these times. In each of 400 random states some mode passed, or the state was paradoxical and
+some mode passed after the jump. Random states
+are never borderline, so a second test constructs states with $Q_\tau=0$: in each of 796 such states sticking or sliding with ratio $\tau$ passed; sticking passed in 422
+of them. A third test treats $D=0$. For single steps the program tries every contact mode in 4000 random
+cases; each had a solution, and exactly one when the point would enter the floor.
+
+\section{Related work and discussion}
+
+\paragraph{Formalized mechanics.} In Lean, physics has been formalized in several areas, among them chemical physics \cite{bobbin2024}
+and high energy physics \cite{toobysmith2024}. Closest to our topic are the library
+\lean{lean-mechanics} \cite{leanmechanics}, which includes Coulomb friction for a block on an incline,
+and the work of Milehins and Marghitu \cite{milehins2026}, who verify properties of a hybrid model of
+repeated collinear impacts. We found no treatment of the Painlev\'e paradox in either.
+
+\paragraph{Earlier proofs for the critical value.} G\'enot and Brogliato \cite{genot1999} rescale time so that the singular point becomes an equilibrium, linearize there
+and use the centre-manifold theorem. The quotient of the two eigenvalues decides which
+direction the motions follow. In our proof the sign of $E(\ts)$ plays this role. Their analysis gives more than ours: it describes how the motions enter the singular point and
+identifies one exceptional motion with a finite limit force. Or and Rimon \cite{or2012} study the same phenomenon, called dynamic jamming, for a sliding mechanism. Kristiansen and Hogan \cite{kristiansen2018} and Nordmark, V\'arkonyi and Champneys \cite{nordmark2018} study what happens beyond the singular point when the contact is slightly
+compliant.
+
+\paragraph{Stewart's theorem.} Stewart \cite{stewart1998} proves existence on a given time interval, for more general systems and as a limit of a time-stepping method. That a single step of such a method is solvable was
+proved before by Anitescu and Potra \cite{anitescu1997}, with linear complementarity problems. Theorem~\ref{thm:main} is weaker in these respects: the motion exists for some positive time, about which it
+says nothing. In particular it does not treat a sequence of impacts that accumulates. In return the motion is classical after the initial instant and explicit up to the solution of an ordinary differential
+equation, and the jump of a paradoxical state has a formula. The library also contains a formal proof, by the convergence of a time-stepping scheme, that a motion in a weaker sense exists for all time. It is not part of this paper.
+
+\paragraph{Uniqueness and the real world.} Theorem~\ref{thm:main} does not say that the motion is unique, and it is not: where $D<0$ and $b_\mu<0$, a point that slides
+to the left can lift off or stay in contact. Several authors resolve this question by making the contact slightly
+compliant \cite{champneys2016,hogan2017,nordmark2018}. The paradox is a statement about the model, not about real bodies. A jump is one way to continue the paradoxical states within
+rigid-body mechanics. Whether real bodies behave like this is a question for experiments, not for this proof.
+
+\paragraph{Limitations.} We consider planar bodies whose contact point is fixed in the body, an acute angle, and Coulomb's law with
+one friction coefficient for sliding and sticking. Curved surfaces that roll, several contacts and three dimensions are not covered. Theorem~\ref{thm:reach} says that some motions reach
+the threshold for $\mu>\muC$, not which ones, and we do not classify how a sliding motion ends. The derivation of the equations \eqref{eq:x}--\eqref{eq:moment} and the choice of the laws \eqref{eq:implaws} are part of
+the model and not proved in Lean.
+
+\section*{Use of AI}
+
+The author chose the problem and the scope, decided on the contact conditions and on the generalization to an arbitrary
+radius of gyration, approved the definitions, and is responsible for the content. The Lean development, the
+proofs, the numerical programs and the draft of this paper were written with an AI system (Claude Opus~5.6, Anthropic). A
+second system (GPT-6.3 Astra, OpenAI) was used to check the formal statements and the draft. The correctness of the formal proofs does not depend on these systems, because they are checked by the Lean kernel.
+
+\section*{Code}
+
+The library, the numerical programs and the source of this paper are in the repository
+\url{https://github.com/BerkayCelk/lean-painleve} under the MIT license. The development uses Lean 4.37.1 and Mathlib
+4.37.1. The command \lean{make check} runs all formal checks, and \lean{make numerics} runs the numerical tests
+and draws Figures~\ref{fig:regions}--\ref{fig:modes}.
+
+\appendix
+\section{Formal statements}\label{app:names}
+
+All names are in the namespace \lean{LeanPainleve}.
+\begin{center}
+\footnotesize
+\begin{tabular}{ll}
+\toprule
+Result & Lean name\\
+\midrule
+Lemma~\ref{lem:reduction}, formula for $\dot v$ & \lean{SlidingDynamics.normal\_accel\_eq}\\
+\quad existence and uniqueness for given $N$ & \lean{exists\_slidingDynamics}, \lean{SlidingDynamics.unique\_of\_normal}\\
+\quad formula and sign of $b_\mu$ & \lean{contactCoeff\_eq}, \lean{contactCoeff\_pos\_iff},\\
+ & \lean{contactCoeff\_eq\_zero\_iff}, \lean{contactCoeff\_neg\_iff}\\
+Condition \eqref{eq:lcp} & \lean{mem\_normalForces\_iff}\\
+Theorem~\ref{thm:count}, $D>0$ & \lean{normalForces\_of\_slow\_of\_lt}, \lean{normalForces\_of\_slow\_of\_ge},\\
+ & \lean{hasConsistentSolution\_iff}, \lean{painleve\_paradox}\\
+\quad $D=0$ & \lean{normalForces\_of\_eq\_of\_ne}, \lean{normalForces\_of\_eq\_of\_eq}\\
+\quad $D<0$ & \lean{normalForces\_of\_fast\_of\_le}, \lean{normalForces\_of\_fast\_of\_gt}\\
+Theorem~\ref{thm:min} & \lean{μMin\_le\_μP}, \lean{μP\_eq\_μMin\_iff}, \lean{exists\_paradox\_iff}\\
+Uniform rod, $4/3$ and $N=-3.125\,mg$ & \lean{four\_thirds\_le\_μP}, \lean{μP\_eq\_four\_thirds\_iff},\\
+ & \lean{normal\_force\_arctan\_two}\\
+\midrule
+Equations \eqref{eq:nb}, \eqref{eq:rates} & \lean{SlidingMotion.force\_eq}, \lean{SlidingMotion.hasDerivAt\_ω},\\
+ & \lean{SlidingMotion.hasDerivAt\_centre}\\
+Lemma~\ref{lem:force} & \lean{SlidingMotion.hasDerivAt\_force}\\
+Lemma~\ref{lem:angle}, factorization of $b_\mu$ & \lean{le\_tan\_sq\_of\_le\_μCrit}, \lean{exists\_angle},\\
+ & \lean{contactCoeff\_eq\_mul}\\
+Section~\ref{sec:unreach}, cases 1 and 2 & \lean{SlidingMotion.false\_of\_force\_falls},\\
+ & \lean{SlidingMotion.false\_of\_force\_rises}\\
+Section~\ref{sec:construct}, construction & \lean{exists\_orbit}, \lean{exists\_motion}\\
+Theorem~\ref{thm:reach} & \lean{reachesThreshold\_iff}, \lean{SlidingMotion.μP\_ne}\\
+Lemma~\ref{lem:limit} & \lean{SlidingMotion.exists\_abs\_ω\_le}, \lean{SlidingMotion.exists\_tendsto}\\
+Theorem~\ref{thm:force} & \lean{forceDiverges\_iff}, \lean{SlidingMotion.force\_bounded}\\
+Uniform rod & \lean{μCrit\_rod}, \lean{rod\_reachesThreshold\_iff}, \lean{rod\_forceDiverges\_iff}\\
+\midrule
+Theorem~\ref{thm:step} & \lean{exists\_impulseStep}, \lean{ImpulseStep.unique}\\
+Theorem~\ref{thm:limit}, paradoxical state & \lean{ImpulseStep.stops}, \lean{tendsto\_impulse\_of\_paradox}\\
+\quad other states & \lean{impulse\_eq\_of\_consistent}\\
+Theorem~\ref{thm:jump}, loss of energy & \lean{ImpulseStep.kineticEnergy\_le}, \lean{exists\_jump},\\
+ & \lean{kineticEnergy\_stop}\\
+Theorem~\ref{thm:no} & \lean{no\_motion\_of\_paradox}\\
+Theorem~\ref{thm:main} & \lean{exists\_jump\_and\_motion}, \lean{exists\_motion\_of\_state}\\
+Lemma~\ref{lem:modes} & \lean{slipAcc\_eq}, \lean{slipAngAcc\_sub}, \lean{slipAcc\_mul}\\
+Lemma~\ref{lem:border} & \lean{stick\_or\_slip}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Not formalized are the derivation of \eqref{eq:x}--\eqref{eq:moment} from the laws of mechanics, the
+limit of $\mumin$ for small $r/\ell$, the numerical checks, and the results cited from the literature.
+
+\paragraph{Definitions for Section~\ref{sec:instant}.} The thresholds:
+\snippet{threshold}
+
+\paragraph{Definitions for Section~\ref{sec:continue}.} In \lean{ContactMotion}, \lean{Ico 0 T} is the interval $[0,T)$. The proposition \lean{HasDerivWithinAt f f' (Ici 0) t} says that $f$ has the derivative $f'$ at $t$, one-sided for $t=0$.
+\snippet{motion}
+\snippet{step}
+\snippet{limit}
+
+\bibliographystyle{plainurl}
+\bibliography{../paper/refs}
+\end{document}

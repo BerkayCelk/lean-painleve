@@ -172,7 +172,7 @@ In Lean \lean{E} is a finite-dimensional space, \lean{fderiv ℝ f φ} is the de
 \snippet{mechanism}
 
 A rigid body is the case $n=1$ with the angle $\theta$ of the centre of mass as shape variable, $X=\ell\cos\theta$, $Y=\ell\sin\theta$ and $K=mr^2$ with the radius of
-gyration $r$. Lean checks that \lean{SlipContact} is then equivalent to the definition used for rigid bodies in \cite{celik2026}. If a mechanism can turn freely, its orientation is one of the shape variables, so for $n=1$ it is a rigid body. The case $n=1$ also covers
+gyration $r$. Lean checks that \lean{SlipContact} is then equivalent to the definition used for rigid bodies in \cite{celik2026lean}. If a mechanism can turn freely, its orientation is one of the shape variables, so for $n=1$ it is a rigid body. The case $n=1$ also covers
 linkages with one variable on a foot that stays flat on the floor and does not turn. Then $(F,N)$ is the resultant of the contact forces, and one has to assume that the foot does not tip. The pendulum on a slider \cite{or2012} is of this type. The theorems hold for all functions $X$, $Y$, $K$ with the
 stated properties; whether a linkage realizes them is a separate question.
 
@@ -272,7 +272,7 @@ slip motion with bounded $\varphi$ diverges. By the theorem
 If both bounds have the same value, it is $\muC$ (Lean). We do not claim that the force can diverge for \emph{every} $\mu>\muC$. What happens for $2\beta=R$ is open.
 
 For a rigid body $\beta=\ell\sin\theta$. If $\theta$ is acute and $\mu=\muP(\theta)$, then $2\beta<R_\mu$ is equivalent to $3r^2\tan^2\theta<r^2+\ell^2$ (Lean), the condition from which $\muC=\frac2{\sqrt3}\,\mumin$ follows
-\cite{kristiansen2018,celik2026reach}. For the pendulum on a slider $K$ is constant and the centre of mass moves on a circle relative to $P$. So $X'$, $Y'$ and $K$ have the same form as for a rigid body, which explains the same ratio in \cite{or2012}.
+\cite{kristiansen2018,celik2026lean}. For the pendulum on a slider $K$ is constant and the centre of mass moves on a circle relative to $P$. So $X'$, $Y'$ and $K$ have the same form as for a rigid body, which explains the same ratio in \cite{or2012}.
 
 At a local minimum of $\muP$ we have $R=0$. This is the reason for the gap: near it, $2\beta\le R$ fails if $\beta>0$, and if $\beta<0$, $b$ cannot vanish.
 
@@ -525,7 +525,7 @@ $N_0=w^2/(2\mu)=g/\mu$. \qed
 
 \section{Formalization}
 
-The definitions and proofs are in 13 files of about 3700 lines, added to the library of \cite{celik2026}. The shape space is an arbitrary finite-dimensional normed space, and the arm uses $\R\times\R$. The inverse of $K_\varphi$ is Mathlib's
+The definitions and proofs are in 13 files of about 3700 lines, added to the library of \cite{celik2026lean}. The shape space is an arbitrary finite-dimensional normed space, and the arm uses $\R\times\R$. The inverse of $K_\varphi$ is Mathlib's
 inverse of continuous linear maps, which is differentiable where the map is invertible.
 
 \paragraph{Used from Mathlib.} The Picard--Lindel\"of theorem, smooth functions with bounded support, comparison lemmas for derivatives, and compactness arguments. In the proof of Theorem~\ref{thm:exists} the vector field is multiplied by such a function. The new field is bounded and has solutions for all times, which we glue from solutions on
@@ -577,7 +577,7 @@ it completely, and at the same time lower the friction coefficient from which ja
 mechanism of Theorem~\ref{thm:exp} this is possible although no motion with bounded shape jams. So the absence of jamming does not imply that the singular states are avoided. The motions of Theorem~\ref{thm:arm} start close to jam states, and we make no statement about how likely they are.
 
 \paragraph{Limitations.} The models are planar with one contact point that is fixed in the mechanism, without motors and without friction in the joints. The other points of the mechanism are not prevented from entering the floor. In the converse theorem the shape is assumed to be bounded. The case of equality in
-\eqref{eq:limit} is open where \eqref{eq:rate} fails; for rigid bodies no divergence occurs there \cite{celik2026reach}. Formula \eqref{eq:muCn} needs a minimization over the configurations, and its assumption has to be checked for each mechanism. The equations \eqref{eq:x}--\eqref{eq:shape} are part of the model and not derived in Lean. We do not say how a motion continues after it has reached a singular state with a bounded force. After the force has diverged, a velocity jump is one way to continue the motion \cite{stewart1998}.
+\eqref{eq:limit} is open where \eqref{eq:rate} fails; for rigid bodies no divergence occurs there \cite{celik2026lean}. Formula \eqref{eq:muCn} needs a minimization over the configurations, and its assumption has to be checked for each mechanism. The equations \eqref{eq:x}--\eqref{eq:shape} are part of the model and not derived in Lean. We do not say how a motion continues after it has reached a singular state with a bounded force. After the force has diverged, a velocity jump is one way to continue the motion \cite{stewart1998}.
 
 \section*{Use of AI}
 

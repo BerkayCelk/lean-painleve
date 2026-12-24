@@ -7,7 +7,7 @@ A rigid body, such as a rod, slides on a rough floor with one point in contact. 
 push always determine its motion? No: if the friction coefficient is large enough, no motion satisfies
 all of them, and for a rotating body there can also be two.
 
-Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper/`, `paper2/`, `paper3/`, `paper4/` and `paper5/`.
+Status: theorems proved and checked numerically (Lean 4.37.1 + Mathlib v4.37.1); preprint drafts in `paper123/`, `paper4/` and `paper5/`.
 
 ## Results
 
@@ -115,7 +115,7 @@ Extensions (no paper yet): space, motors, two contacts, impacts and a compliant 
 | `LeanPainleve/Analysis.lean` | auxiliary facts about functions on open intervals |
 | `LeanPainleve/Warmup.lean` | warm-up: singularities of the planar 2R arm |
 | `Audit.lean` | axioms used by each theorem |
-| `paper/` to `paper5/` | preprints; Lean statements are copied from the sources by `paper/make_snippets.py` |
+| `paper123/`, `paper4/`, `paper5/` | preprints; `paper123/` merges the earlier drafts in `paper/`, `paper2/` and `paper3/`; Lean statements are copied from the sources by `paper/make_snippets.py` |
 | `numerics/`, `tests/` | independent numerical check and the figure |
 
 ## Build

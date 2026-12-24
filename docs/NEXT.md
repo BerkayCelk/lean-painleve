@@ -7,6 +7,9 @@ Session protocol: see `AGENTS.md`.
 
 ## Now
 
+**Current plan: three publications, no new theorems** (see the end of this section). Phases 6 to 8 below describe the three earlier drafts, which
+`paper123/main.tex` replaces.
+
 **Phase 6 — write-up.** `paper/main.tex` is a complete draft (`make paper`). Berkay is the only
 author and reads it (affiliation is set, no e-mail in the paper, ORCID to be added later); then tag a release, cite the tag in the paper, and submit to
 arXiv (cs.LO, cross-list physics.class-ph).
@@ -33,7 +36,7 @@ They need no new definitions except the example `expMechanism`, which Berkay has
 
 **Phase 10 — extensions**, on the branch `extensions` (on top of `mechanisms`): mechanisms in space, motors, two contacts, impacts, compliant
 floor. The Lean proofs are complete; summary in `docs/GENERAL.md`. The draft `paper5/main.tex` (rigid bodies and mechanisms in space) is
-complete; Berkay has to read it. Berkay has to approve the new definitions
+complete; Berkay has to read it. Berkay approved the new definitions on 2026-12-24
 (`SpatialMechanism` with `Dynamics`, `SlipContact`, `SlipMotion`, `RestContact`, `Impact`, `CompliantSlip`; `ContactPair`, `LadderDynamics`, `LadderContact`,
 `floorResponse`; `RigidBody` with `Dynamics`, `SlipContact`, `SlipMotion`, `resp`, `μMin`, `IsRodLike`; `turnForm`, `onset`, `Skew`;
 the examples `rodInSpace`, `railMechanism`, `forceControl`). Motors, two contacts, impacts and compliant floors are not in a paper.
@@ -42,8 +45,11 @@ the examples `rodInSpace`, `railMechanism`, `forceControl`). Motors, two contact
 (done), (3) existence of a motion for all time (done, `exists_weakMotion`; on paper this is a theorem of Stewart 1998). Berkay has to approve the definitions
 `WeakMotion` and `Steps`.
 
-**No new theorems.** Berkay decided on 2026-12-24 to stop after paper 5. Open decision: how many papers to publish. Proposal: three. (A) papers 1, 2 and 3
-merged into one formalization paper, (B) paper 4, (C) paper 5. Merging is a rewrite and needs Berkay's decision first.
+**No new theorems, three publications.** Berkay decided on 2026-12-24 to stop after paper 5 and to merge papers 1, 2 and 3. (A) `paper123/main.tex`, one
+formalization paper (draft complete, replaces the drafts in `paper/`, `paper2/`, `paper3/`; `paper/` also holds `refs.bib` and `make_snippets.py` for all papers),
+(B) `paper4/`, (C) `paper5/`. Berkay reads A, B and C. A literature search (Astra) found two closely related works that C now cites: Batlle and Cardona 1998 (turning of the sliding
+direction in impacts) and Peiret et al. 2019 (threshold for a fixed configuration). No earlier version of the main theorems was found. Berkay runs a second search with Hermes.
+Submit C first to an expert in mechanics.
 
 ## Done
 

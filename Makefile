@@ -37,6 +37,7 @@ paper:
 	cd paper && tectonic main.tex
 	cd paper2 && tectonic main.tex
 	cd paper3 && tectonic main.tex
+	cd paper123 && tectonic main.tex
 	cd paper4 && tectonic main.tex
 	cd paper5 && tectonic main.tex
 

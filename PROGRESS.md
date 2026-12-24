@@ -17,6 +17,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — papers 1 to 3 merged
+- **Did:** merged the first three drafts into one paper with one notation (`paper123/`); papers 4 and 5 cite it. Berkay approved the definitions of paper 5. Literature search on the novelty of paper 5 (Astra with sub-agents; a second one by Berkay with Hermes).
+- **Files:** `paper123/`, `paper4/main.tex`, `paper5/main.tex`, `paper/{refs.bib,make_snippets.py}`, `Makefile`, `README.md`, `docs/NEXT.md`
+- **Result:** papers build, all Lean names in the appendix exist; paper 5 cites four more works and states its novelty more narrowly
+- **Commit:** see `git log` on branch `extensions`, not pushed
+- **Next:** Berkay reads `paper123`, `paper4`, `paper5`
+- **Open questions:** approval of `WeakMotion` and `Steps`; when to delete the old drafts; push of `extensions`
+
 ## 2026-12-24 — Claude Code — fifth paper
 - **Did:** draft of the paper on rigid bodies in space with a table of example bodies, a figure and the snippets from Lean; the model functions of the test moved to `numerics/rigid_body.py`. Independent review by Astra.
 - **Files:** `paper5/`, `numerics/{rigid_body,run_spatial}.py`, `tests/test_rigid_body.py`, `figures/spatial.*`, `paper/{refs.bib,make_snippets.py}`, `Makefile`, `README.md`, `docs/NEXT.md`
