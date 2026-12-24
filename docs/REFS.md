@@ -15,8 +15,10 @@
 - **Or & Rimon (2012)**, *Investigation of Painlevé's paradox and dynamic jamming during mechanism sliding
   motion*, Nonlinear Dyn. 67:1647–1668, doi:10.1007/s11071-011-0094-3 — read only through later citations.
 - **Stewart (1998)**, *Convergence of a time-stepping scheme for rigid-body dynamics and resolution of Painlevé's
-  problem*, Arch. Rational Mech. Anal. 145:215–260, doi:10.1007/s002050050129 — existence of solutions with impulses;
-  only the abstract read.
+  problem*, Arch. Rational Mech. Anal. 145:215–260, doi:10.1007/s002050050129 — main parts read. Lemma 2:
+  one time step has a solution (Brouwer). Theorem 1: a subsequence of the time steps converges to a solution of the
+  measure differential inclusion, with nonincreasing energy; Lemma 16: Coulomb's law holds in the limit for one planar contact, which
+  covers Painlevé's examples. Uniqueness is not treated.
 - **Anitescu & Potra (1997)**, *Formulating dynamic multi-rigid-body contact problems with friction as solvable linear
   complementarity problems*, Nonlinear Dyn. 14:231–247, doi:10.1023/A:1008292328909 — solvability of one time step;
   only the abstract read.

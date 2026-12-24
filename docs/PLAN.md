@@ -70,9 +70,11 @@ that `N` determines the rest of the solution.
 - `Impulse.lean`: the same for the body (`exists_impulseStep`); in a paradoxical state the contact point stops and the
   impulse has a positive limit as `h → 0` (`tendsto_impulse_of_paradox`); otherwise the step reproduces the contact
   force (`impulse_eq_of_consistent`)
-- Only single steps are treated. Before calling the paradox resolved: energy balance of the jump, a valid continuation
-  after it, and convergence of many steps to a motion.
-- Known: Stewart (1998), Anitescu & Potra (1997).
+- `Jump.lean`: the jump at `h = 0` obeys the impulse laws and does not increase the kinetic energy; a contact point at
+  rest always has consistent accelerations and forces (`exists_restContact`); together `paradox_continuation`
+- Not proved: a motion over a time interval after the jump, and convergence of many steps to a motion.
+- Known: Stewart (1998), Theorem 1 with Lemma 16, covers one planar contact completely, by Brouwer's and Helly's
+  theorems and weak* convergence. Anitescu & Potra (1997) solve one step.
 
 ## Phase 9 — general mechanisms (fourth paper, only if there is a new result)
 

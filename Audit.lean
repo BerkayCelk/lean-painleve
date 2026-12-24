@@ -118,3 +118,7 @@ import LeanPainleve
 #print axioms LeanPainleve.ImpulseStep.stops
 #print axioms LeanPainleve.tendsto_impulse_of_paradox
 #print axioms LeanPainleve.impulse_eq_of_consistent
+#print axioms LeanPainleve.ImpulseStep.kineticEnergy_le
+#print axioms LeanPainleve.exists_jump
+#print axioms LeanPainleve.exists_restContact
+#print axioms LeanPainleve.paradox_continuation

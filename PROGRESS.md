@@ -19,13 +19,14 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ## 2026-12-24 — Claude Code — Phase 8, impulses
 - **Did:** literature scan; proved that one implicit time step with contact impulses always has a solution, that the paradoxical states give an impact without collision, and that the other states give the usual contact force.
-- **Files:** `LeanPainleve/{ContactStep,Impulse}.lean`, `Audit.lean`, `docs/`
+- **Added after reading Stewart (1998):** the jump does not increase the energy, and the state after it has consistent forces.
+- **Files:** `LeanPainleve/{ContactStep,Impulse,Jump}.lean`, `Audit.lean`, `tests/test_impulse.py`, `docs/`
 - **Review by GPT-6.3 Astra:** no wrong statement; docstrings no longer speak of a resolution, since only single steps are treated.
-- **Definitions added (need Berkay's approval):** `ContactStep`, `ImpulseStep`, `stopImpulse`
+- **Definitions added (need Berkay's approval):** `ContactStep`, `ImpulseStep`, `stopImpulse`, `kineticEnergy`, `RestContact`
 - **Result:** `make check` ok
 - **Commit:** see `git log` on branch `resolution`, not pushed
 - **Next:** approval of the definitions; scope of the third paper (one step, or convergence of many steps)
-- **Open questions:** hypotheses of Stewart's theorem (paper not read yet)
+- **Open questions:** none
 
 ## 2026-12-24 — Claude Code — Phase 7, sliding motions in time
 - **Did:** formalized the Génot–Brogliato result for any radius of gyration: a sliding motion can reach the threshold, and its force can diverge, iff `μ > μCrit = (2/√3) μMin`; otherwise the force stays bounded. The proof uses a differential equation for the force instead of linearization. Independent time integration, figure, draft of the second paper.
