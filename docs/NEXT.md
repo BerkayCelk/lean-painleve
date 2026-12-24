@@ -16,8 +16,9 @@ arXiv (cs.LO, cross-list physics.class-ph).
 still has to read the draft. Tag the release for the first paper from `main` before merging this branch: that paper
 describes the library without Phase 7.
 
-**Phase 8 — third paper**, on the local branch `resolution` (on top of `reachability`). `paradox_continuation` is proved;
-Berkay approved the definitions on 2026-12-24.
+**Phase 8 — third paper**, on the local branch `resolution` (on top of `reachability`). `exists_jump_and_motion` and
+`no_motion_of_paradox` are proved. Berkay approved the definitions up to `Jump.lean` on 2026-12-24; the new structure
+`ContactMotion` still needs approval. Next: the draft `paper3/main.tex`, then Phase 9.
 
 ## Done
 

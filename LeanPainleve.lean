@@ -14,3 +14,6 @@ import LeanPainleve.Bounded
 import LeanPainleve.ContactStep
 import LeanPainleve.Impulse
 import LeanPainleve.Jump
+import LeanPainleve.ContactMotion
+import LeanPainleve.OneSided
+import LeanPainleve.LocalMotion

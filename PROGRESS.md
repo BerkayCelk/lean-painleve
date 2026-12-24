@@ -17,6 +17,16 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 
 ---
 
+## 2026-12-24 — Claude Code — Phase 8, motion after the jump
+- **Did:** proved that from every state with the contact point on the floor and an acute angle a motion exists for a positive time, after a velocity jump if the point hits the floor or the state is paradoxical (`exists_jump_and_motion`), and that a paradoxical state admits no motion without a jump (`no_motion_of_paradox`). All borderline cases are included.
+- **Files:** `LeanPainleve/{ContactMotion,OneSided,LocalMotion}.lean`, `Audit.lean`, `tests/test_continuation.py`, `docs/`
+- **Review by GPT-6.3 Astra:** `ContactMotion` states the laws correctly; the first version of the theorem used a jump also where the body lifts off by itself. The statement now says when a jump is used.
+- **Definition added (NOT yet approved by Berkay):** `ContactMotion`; auxiliary formulas `press`, `slip…`, `stick…`
+- **Result:** `make check` ok, 36 tests ok
+- **Commit:** see `git log` on branch `resolution`, not pushed
+- **Next:** draft of the third paper, then Phase 9
+- **Open questions:** none
+
 ## 2026-12-24 — Claude Code — Phase 8, impulses
 - **Did:** literature scan; proved that one implicit time step with contact impulses always has a solution, that the paradoxical states give an impact without collision, and that the other states give the usual contact force.
 - **Added after reading Stewart (1998):** the jump does not increase the energy, and the state after it has consistent forces.
