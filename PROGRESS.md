@@ -23,7 +23,7 @@ Current task always lives in `docs/NEXT.md` — update it too when the task chan
 - **Result:** papers build, all Lean names in the appendix exist; paper 5 cites four more works and states its novelty more narrowly
 - **Commit:** see `git log` on branch `extensions`, not pushed
 - **Next:** Berkay reads `paper123`, `paper4`, `paper5`
-- **Open questions:** approval of `WeakMotion` and `Steps`; when to delete the old drafts; push of `extensions`
+- **Open questions:** approval of `WeakMotion` and `Steps` (`expMechanism` was approved on 2026-12-24); when to delete the old drafts; push of `extensions`
 
 ## 2026-12-24 — Claude Code — fifth paper
 - **Did:** draft of the paper on rigid bodies in space with a table of example bodies, a figure and the snippets from Lean; the model functions of the test moved to `numerics/rigid_body.py`. Independent review by Astra.

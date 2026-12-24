@@ -31,7 +31,7 @@ several are proved, also as motions in time (`exists_diverging_slipMotion`) and 
 characterization of `μC` for one shape variable (`CriticalShape.lean`; `jamRate`, `critCoeff` approved on 2026-12-24; equality case open).
 On 2026-12-24 the characterization for several
 shape variables (`CriticalGeneral.lean`) and motions with a bounded force (`FiniteForce.lean`, `ArmFinite.lean`, `FiniteOnly.lean`) were added.
-They need no new definitions except the example `expMechanism`, which Berkay has to approve. The draft
+They need no new definitions except the example `expMechanism`, which Berkay approved on 2026-12-24. The draft
 `paper4/main.tex` is complete; Berkay has to read it.
 
 **Phase 10 — extensions**, on the branch `extensions` (on top of `mechanisms`): mechanisms in space, motors, two contacts, impacts, compliant
@@ -49,7 +49,8 @@ the examples `rodInSpace`, `railMechanism`, `forceControl`). Motors, two contact
 formalization paper (draft complete, replaces the drafts in `paper/`, `paper2/`, `paper3/`; `paper/` also holds `refs.bib` and `make_snippets.py` for all papers),
 (B) `paper4/`, (C) `paper5/`. Berkay reads A, B and C. A literature search (Astra) found two closely related works that C now cites: Batlle and Cardona 1998 (turning of the sliding
 direction in impacts) and Peiret et al. 2019 (threshold for a fixed configuration). No earlier version of the main theorems was found. Berkay runs a second search with Hermes.
-Submit C first to an expert in mechanics.
+Order: C first. Berkay reads it, shows it to an expert in mechanics, then arXiv and a journal. ASME journals prohibit content made with
+generative AI, SIAM journals require a disclosure; check the policy of a journal before submission.
 
 ## Done
 
